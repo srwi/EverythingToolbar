@@ -132,6 +132,9 @@ namespace Peter
             var invoke = new CMINVOKECOMMANDINFOEX
             {
                 cbSize = cbInvokeCommand,
+                // Commands open their dialogs and, like Copy as path, the clipboard with this window. Without one,
+                // Copy as path fails with E_FAIL: EmptyClipboard leaves no owner, so SetClipboardData is refused.
+                hwnd = GetOwnerWindow(),
                 lpVerb = (IntPtr)(nCmd - CMD_FIRST),
                 lpDirectory = strFolder,
                 lpVerbW = (IntPtr)(nCmd - CMD_FIRST),
@@ -146,6 +149,18 @@ namespace Peter
             };
 
             oContextMenu.InvokeCommand(ref invoke);
+        }
+
+        /// <summary>
+        /// The window the menu was opened from when it is ours (the search window), so dialogs a command opens
+        /// come up in front of it; otherwise this menu's own window.
+        /// </summary>
+        private IntPtr GetOwnerWindow()
+        {
+            var foreground = GetForegroundWindow();
+            if (foreground != IntPtr.Zero && GetWindowThreadProcessId(foreground, out _) == GetCurrentThreadId())
+                return foreground;
+            return Handle;
         }
         #endregion
 
@@ -557,6 +572,15 @@ namespace Peter
         // The CreatePopupMenu function creates a drop-down menu, submenu, or shortcut menu. The menu is initially empty. You can insert or append menu items by using the InsertMenuItem function. You can also use the InsertMenu function to insert menu items and the AppendMenu function to append menu items.
         [DllImport("user32", SetLastError = true, CharSet = CharSet.Auto)]
         private static extern IntPtr CreatePopupMenu();
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetForegroundWindow();
+
+        [DllImport("user32.dll")]
+        private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
+
+        [DllImport("kernel32.dll")]
+        private static extern uint GetCurrentThreadId();
 
         // The DestroyMenu function destroys the specified menu and frees any memory that the menu occupies.
         [DllImport("user32", SetLastError = true, CharSet = CharSet.Auto)]
