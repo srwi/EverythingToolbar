@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
@@ -32,12 +33,19 @@ namespace EverythingToolbar
 
         private WINEVENTPROC? _taskbarEventCallback;
         private HWINEVENTHOOK _taskbarLocationHook;
+        private WINEVENTPROC? _windowEventCallback;
+        private HWINEVENTHOOK _windowShowHideHook;
+        private HWINEVENTHOOK _windowCloakHook;
+        private readonly HashSet<HWND> _taskbarButtonWindows = [];
         private readonly DispatcherTimer _repositionTimer;
         private readonly TaskbarLayoutProbe _layoutProbe = new();
         private DateTime _settleDeadline;
         private bool _refreshLayoutElements = true;
         private int? _lastTrayLeft;
         private int? _lastGapLeft;
+        private bool _isMeasuring;
+        private bool? _pendingMeasurement;
+        private int _failedMeasurements;
 
         private const double MaxSearchBoxWidthDip = 240;
 
@@ -54,6 +62,13 @@ namespace EverythingToolbar
         private const double HorizontalPaddingDip = 8;
 
         private const int RepositionIntervalMilliseconds = 150;
+
+        // A measurement can fail while the taskbar rebuilds the elements it reads. Retried a few times
+        // rather than waiting for the next taskbar event, which may not come.
+        private const int MaxMeasurementRetries = 3;
+
+        private const int ObjIdWindow = 0;
+        private const int ChildIdSelf = 0;
 
         // Getting out of the way of a growing tray is a little quicker than the usual move, so the box
         // clears the tray right away.
@@ -185,6 +200,7 @@ namespace EverythingToolbar
                 IsAttachedToTaskbar = true;
 
                 HookTaskbarEvents();
+                HookWindowEvents();
             }
             catch (Exception ex)
             {
@@ -216,14 +232,120 @@ namespace EverythingToolbar
             );
         }
 
-        private void UnhookTaskbarEvents()
+        /// <summary>
+        /// Windows 11 lays the task buttons out in XAML, so a button that comes or goes moves no window the
+        /// location hook can see. Windows that get a taskbar button appearing, disappearing or being cloaked
+        /// (another virtual desktop, a suspended app) are what changes the icon cluster, so those are watched too.
+        /// </summary>
+        private void HookWindowEvents()
         {
-            if (_taskbarEventCallback == null)
+            if (_windowEventCallback != null)
                 return;
 
-            PInvoke.UnhookWinEvent(_taskbarLocationHook);
-            _taskbarLocationHook = default;
-            _taskbarEventCallback = null;
+            _windowEventCallback = OnWindowEvent;
+            const uint flags = PInvoke.WINEVENT_OUTOFCONTEXT | PInvoke.WINEVENT_SKIPOWNPROCESS;
+            _windowShowHideHook = PInvoke.SetWinEventHook(
+                PInvoke.EVENT_OBJECT_DESTROY,
+                PInvoke.EVENT_OBJECT_HIDE,
+                default(HMODULE),
+                _windowEventCallback,
+                0,
+                0,
+                flags
+            );
+            _windowCloakHook = PInvoke.SetWinEventHook(
+                PInvoke.EVENT_OBJECT_CLOAKED,
+                PInvoke.EVENT_OBJECT_UNCLOAKED,
+                default(HMODULE),
+                _windowEventCallback,
+                0,
+                0,
+                flags
+            );
+        }
+
+        private void UnhookTaskbarEvents()
+        {
+            if (_taskbarEventCallback != null)
+            {
+                PInvoke.UnhookWinEvent(_taskbarLocationHook);
+                _taskbarLocationHook = default;
+                _taskbarEventCallback = null;
+            }
+
+            if (_windowEventCallback != null)
+            {
+                PInvoke.UnhookWinEvent(_windowShowHideHook);
+                PInvoke.UnhookWinEvent(_windowCloakHook);
+                _windowShowHideHook = default;
+                _windowCloakHook = default;
+                _windowEventCallback = null;
+                _taskbarButtonWindows.Clear();
+            }
+        }
+
+        private void OnWindowEvent(
+            HWINEVENTHOOK hWinEventHook,
+            uint eventType,
+            HWND hwnd,
+            int idObject,
+            int idChild,
+            uint idEventThread,
+            uint dwmsEventTime
+        )
+        {
+            if (idObject != ObjIdWindow || idChild != ChildIdSelf || hwnd.IsNull)
+                return;
+
+            bool changed;
+            if (eventType == PInvoke.EVENT_OBJECT_DESTROY)
+            {
+                // A destroyed window can no longer be inspected, so only one seen with a button counts.
+                changed = _taskbarButtonWindows.Remove(hwnd);
+            }
+            else if (!HasTaskbarButton(hwnd))
+            {
+                changed = false;
+            }
+            else if (eventType is PInvoke.EVENT_OBJECT_SHOW or PInvoke.EVENT_OBJECT_UNCLOAKED)
+            {
+                _taskbarButtonWindows.Add(hwnd);
+                changed = true;
+            }
+            else
+            {
+                _taskbarButtonWindows.Remove(hwnd);
+                changed = true;
+            }
+
+            if (!changed)
+                return;
+
+            if (!Dispatcher.CheckAccess())
+            {
+                Dispatcher.BeginInvoke(RestartRepositionTimer);
+                return;
+            }
+
+            RestartRepositionTimer();
+        }
+
+        /// <summary>
+        /// The taskbar's own rule: a top-level window that is either unowned and not a tool window, or asks for a
+        /// button with WS_EX_APPWINDOW. Visibility is left out because a window that is being hidden still counts.
+        /// </summary>
+        private static bool HasTaskbarButton(HWND hwnd)
+        {
+            var style = (WINDOW_STYLE)PInvoke.GetWindowLong(hwnd, WINDOW_LONG_PTR_INDEX.GWL_STYLE);
+            if ((style & WINDOW_STYLE.WS_CHILD) != 0)
+                return false;
+
+            var exStyle = (WINDOW_EX_STYLE)PInvoke.GetWindowLong(hwnd, WINDOW_LONG_PTR_INDEX.GWL_EXSTYLE);
+            if ((exStyle & WINDOW_EX_STYLE.WS_EX_APPWINDOW) != 0)
+                return true;
+
+            return (exStyle & WINDOW_EX_STYLE.WS_EX_TOOLWINDOW) == 0
+                && PInvoke.GetWindow(hwnd, GET_WINDOW_CMD.GW_OWNER).IsNull;
         }
 
         private void OnTaskbarEvent(
@@ -251,6 +373,12 @@ namespace EverythingToolbar
         {
             FollowTray();
             _settleDeadline = DateTime.UtcNow + TaskbarSettleWindow;
+
+            // Measure on the first event of a burst instead of only once it has died down, so a growing icon
+            // cluster pushes the box aside while it grows. The settle loop below follows the rest of the reflow.
+            if (!_repositionTimer.IsEnabled && !_isMeasuring)
+                UpdatePosition(refreshLayoutElements: false);
+
             _repositionTimer.Stop();
             _repositionTimer.Start();
         }
@@ -288,6 +416,16 @@ namespace EverythingToolbar
                 return;
             }
 
+            // One measurement at a time: the probe's element cache is not shared between threads, and a result
+            // that is dropped because a newer one started would leave the box behind for as long as events keep
+            // coming. A request that arrives meanwhile runs once the current one is applied.
+            if (_isMeasuring)
+            {
+                _pendingMeasurement = (_pendingMeasurement ?? false) || refreshLayoutElements;
+                return;
+            }
+
+            _isMeasuring = true;
             var taskbarHandle = _taskbarHandle;
             var generation = ++_positionGeneration;
 
@@ -295,7 +433,17 @@ namespace EverythingToolbar
             Task.Run(() =>
             {
                 var layout = _layoutProbe.Measure(taskbarHandle, refreshLayoutElements);
-                Dispatcher.BeginInvoke(() => ApplyMeasuredLayout(taskbarHandle, layout, generation));
+                Dispatcher.BeginInvoke(() =>
+                {
+                    _isMeasuring = false;
+                    ApplyMeasuredLayout(taskbarHandle, layout, generation);
+
+                    if (_pendingMeasurement is { } refresh)
+                    {
+                        _pendingMeasurement = null;
+                        UpdatePosition(refresh);
+                    }
+                });
             });
         }
 
@@ -311,6 +459,20 @@ namespace EverythingToolbar
                 _refreshLayoutElements = false;
                 _repositionTimer.Start();
             }
+
+            // A measurement that failed halfway holds only part of the taskbar, which would let the box run over
+            // the icons it missed. Keep the last good position and look again soon with freshly found elements.
+            if (layout.Failed)
+            {
+                if (++_failedMeasurements <= MaxMeasurementRetries)
+                {
+                    _refreshLayoutElements = true;
+                    _repositionTimer.Start();
+                }
+                return;
+            }
+
+            _failedMeasurements = 0;
 
             // While the taskbar is auto-hidden or mid-reveal nothing on it is measurable. Keep the last
             // good position instead of collapsing onto the far-left corner.
