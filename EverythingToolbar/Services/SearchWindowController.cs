@@ -1,4 +1,5 @@
 using System;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.DependencyInjection;
@@ -16,6 +17,10 @@ namespace EverythingToolbar.Services
         }
 
         private const double DebounceMs = 500;
+
+        // How long a Windows context menu command has to hand the focus back before the window decides to close.
+        private static readonly TimeSpan ShellCommandSettleTime = TimeSpan.FromMilliseconds(300);
+
         private static readonly ILogger Logger = ToolbarLogger.GetLogger<SearchWindowController>();
 
         private SearchWindow? _window;
@@ -23,6 +28,7 @@ namespace EverythingToolbar.Services
         private bool _structuralIconMode;
         private bool _temporaryPopupMode;
         private DateTime _lastHideStart = DateTime.MinValue;
+        private int _runningShellCommands;
 
         private Func<bool>? _toolbarBoxIsFocused;
         private Action? _toolbarBoxFocus;
@@ -127,7 +133,7 @@ namespace EverythingToolbar.Services
                 Window.Dispatcher.BeginInvoke(
                     new Action(() =>
                     {
-                        if (_toolbarBoxIsFocused?.Invoke() == true)
+                        if (_runningShellCommands > 0 || _toolbarBoxIsFocused?.Invoke() == true)
                             return;
 
                         HideInternal();
@@ -168,6 +174,52 @@ namespace EverythingToolbar.Services
         {
             if (ReferenceEquals(_focusSelectedResult, focusSelected))
                 _focusSelectedResult = null;
+        }
+
+        /// <summary>
+        /// Shows the Windows context menu and runs the command picked from it. Some commands show a window of
+        /// their own in this process, such as the progress window of Delete, which takes the focus without
+        /// another app being involved. Losing the focus therefore doesn't close the search window while the
+        /// command runs. Once it is done, the window closes only if another window has come to the front, as
+        /// when the command opened the file.
+        /// </summary>
+        public void RunShellCommand(Action showMenu)
+        {
+            _runningShellCommands++;
+            try
+            {
+                showMenu();
+            }
+            finally
+            {
+                // The focus comes back only after the progress window has gone, so look a moment later.
+                new DispatcherTimer(
+                    ShellCommandSettleTime,
+                    DispatcherPriority.Background,
+                    (sender, _) =>
+                    {
+                        ((DispatcherTimer)sender!).Stop();
+                        if (--_runningShellCommands == 0)
+                            CloseIfAnotherWindowTookOver();
+                    },
+                    Window.Dispatcher
+                );
+            }
+        }
+
+        private void CloseIfAnotherWindowTookOver()
+        {
+            if (_state != WindowState.Visible || _toolbarBoxIsFocused?.Invoke() == true)
+                return;
+
+            var foreground = NativeMethods.GetForegroundWindow();
+            if (foreground == new WindowInteropHelper(Window).Handle)
+                return;
+
+            if (foreground == IntPtr.Zero || foreground == NativeMethods.FindTaskbarHandle())
+                Window.Show(new ShowOptions(Activate: true, AtCursor: false));
+            else
+                HideInternal();
         }
 
         private void ShowInternal(bool atCursor)
