@@ -4,7 +4,6 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Threading;
-using CommunityToolkit.Mvvm.DependencyInjection;
 using EverythingToolbar.Controls;
 using EverythingToolbar.ViewModels;
 using Windows.Win32;
@@ -40,13 +39,14 @@ namespace EverythingToolbar
         private readonly SearchWindowViewModel _viewModel;
         private readonly SearchWindowController _controller;
         private readonly SearchWindowAnimator _animator;
-        private readonly ISettings _settings = Ioc.Default.GetRequiredService<ISettings>();
+        private readonly ISettings _settings;
 
-        public SearchWindow(SearchWindowViewModel viewModel, SearchWindowController controller)
+        public SearchWindow(SearchWindowViewModel viewModel, SearchWindowController controller, ISettings settings)
             : base(viewModel.ThemeService, viewModel.WindowsPolicy)
         {
             _viewModel = viewModel;
             _controller = controller;
+            _settings = settings;
             InitializeComponent();
             PreviewPane.Width = _settings.PreviewPaneWidth;
 
