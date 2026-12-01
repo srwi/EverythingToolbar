@@ -45,6 +45,7 @@ namespace EverythingToolbar.Settings
             new(Resources.ItemTemplateCompactDetailed, "CompactDetailed"),
             new(Resources.ItemTemplateNormal, "Normal"),
             new(Resources.ItemTemplateNormalDetailed, "NormalDetailed"),
+            new(Resources.ItemTemplateDetails, "Details"),
         ];
         public List<KeyValuePair<string, string>> Languages { get; } = CultureHelper.GetAvailableLanguages();
         public List<KeyValuePair<string, string>> SearchWindowBackgroundOptions { get; } =
