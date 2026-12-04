@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -163,6 +164,23 @@ namespace EverythingToolbar
 
             _hwndSource = PresentationSource.FromVisual(this) as HwndSource;
             _hwndSource?.AddHook(WndProc);
+        }
+
+        /// <summary>
+        /// The search window is created once and shown again every time, and a closed WPF window can't be shown
+        /// again. Alt+F4 or the window menu would leave the toolbar without a search window until it restarts,
+        /// so the window is dismissed the way Escape does it. Application.Shutdown ignores the cancellation.
+        /// </summary>
+        protected override void OnClosing(CancelEventArgs e)
+        {
+            base.OnClosing(e);
+            e.Cancel = true;
+
+            if (IsVisible)
+            {
+                Keyboard.ClearFocus();
+                _controller.Dismiss();
+            }
         }
 
         protected override void OnClosed(EventArgs e)
