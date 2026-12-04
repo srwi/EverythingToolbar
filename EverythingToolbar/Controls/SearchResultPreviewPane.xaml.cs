@@ -140,7 +140,8 @@ namespace EverythingToolbar.Controls
             var template = _viewModel.Settings.ItemTemplate ?? "";
             bool isDetailed =
                 template.Equals("NormalDetailed", StringComparison.OrdinalIgnoreCase)
-                || template.Equals("CompactDetailed", StringComparison.OrdinalIgnoreCase);
+                || template.Equals("CompactDetailed", StringComparison.OrdinalIgnoreCase)
+                || template.Equals("Details", StringComparison.OrdinalIgnoreCase);
 
             ShowPathInfo = !isDetailed;
             ShowSizeInfo = !isDetailed && SelectedResult?.IsFile == true;
