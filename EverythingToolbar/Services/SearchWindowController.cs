@@ -1,8 +1,12 @@
 using System;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using NLog;
+using Windows.Win32;
+using Windows.Win32.Foundation;
+using Windows.Win32.UI.Accessibility;
 
 namespace EverythingToolbar.Services
 {
@@ -16,6 +20,7 @@ namespace EverythingToolbar.Services
         }
 
         private const double DebounceMs = 500;
+        private const uint EventSystemForeground = 0x0003;
         private static readonly ILogger Logger = ToolbarLogger.GetLogger<SearchWindowController>();
 
         private SearchWindow? _window;
@@ -23,6 +28,8 @@ namespace EverythingToolbar.Services
         private bool _structuralIconMode;
         private bool _temporaryPopupMode;
         private DateTime _lastHideStart = DateTime.MinValue;
+        private HWINEVENTHOOK _foregroundHook;
+        private WINEVENTPROC? _foregroundHookCallback;
 
         private Func<bool>? _toolbarBoxIsFocused;
         private Action? _toolbarBoxFocus;
@@ -35,6 +42,8 @@ namespace EverythingToolbar.Services
         public event EventHandler? SearchBoxFocused;
 
         public bool IsIconMode => _structuralIconMode || _temporaryPopupMode;
+
+        internal IntPtr WindowHandle => _window != null ? new WindowInteropHelper(_window).Handle : IntPtr.Zero;
 
         private SearchWindow Window
         {
@@ -130,6 +139,16 @@ namespace EverythingToolbar.Services
                         if (_toolbarBoxIsFocused?.Invoke() == true)
                             return;
 
+                        var foreground = NativeMethods.GetForegroundWindow();
+                        if (foreground == WindowHandle)
+                            return;
+
+                        if (IsShellDialog(foreground))
+                        {
+                            WatchForegroundAfterShellDialog();
+                            return;
+                        }
+
                         HideInternal();
                     }),
                     DispatcherPriority.Input
@@ -184,8 +203,71 @@ namespace EverythingToolbar.Services
             ShowInternal(atCursor: true);
         }
 
+        private bool IsShellDialog(IntPtr hwnd)
+        {
+            // Walk the owner chain: matches dialogs owned by SearchWindow as well as Windows 11's unowned
+            // OperationStatusWindow in our process (and any confirmation/error dialogs owned by it).
+            for (var current = hwnd; current != IntPtr.Zero; current = NativeMethods.GetWindowOwner(current))
+            {
+                if (current == WindowHandle)
+                    return true;
+
+                NativeMethods.GetWindowThreadProcessId(current, out var pid);
+                if (pid == Environment.ProcessId && NativeMethods.GetWindowClassName(current) == "OperationStatusWindow")
+                    return true;
+            }
+
+            return false;
+        }
+
+        private void WatchForegroundAfterShellDialog()
+        {
+            if (!_foregroundHook.IsNull)
+                return;
+
+            _foregroundHookCallback = (_, _, _, _, _, _, _) => OnForegroundChanged();
+            _foregroundHook = PInvoke.SetWinEventHook(
+                EventSystemForeground,
+                EventSystemForeground,
+                default(HMODULE),
+                _foregroundHookCallback,
+                0,
+                0,
+                0
+            );
+        }
+
+        private void StopWatchingForeground()
+        {
+            if (_foregroundHook.IsNull)
+                return;
+
+            PInvoke.UnhookWinEvent(_foregroundHook);
+            _foregroundHook = default;
+            _foregroundHookCallback = null;
+        }
+
+        private void OnForegroundChanged()
+        {
+            var foreground = NativeMethods.GetForegroundWindow();
+            if (_state == WindowState.Visible && foreground != WindowHandle && IsShellDialog(foreground))
+                return;
+
+            StopWatchingForeground();
+
+            if (_state != WindowState.Visible || foreground == WindowHandle || _toolbarBoxIsFocused?.Invoke() == true)
+                return;
+
+            if (foreground == IntPtr.Zero || NativeMethods.IsTaskbarWindow(foreground))
+                Window.Show(new ShowOptions(Activate: true, AtCursor: false));
+            else
+                HideInternal();
+        }
+
         private void HideInternal()
         {
+            StopWatchingForeground();
+
             if (_state != WindowState.Visible)
                 return;
 
@@ -214,6 +296,7 @@ namespace EverythingToolbar.Services
 
         private void OnWindowActivated(object? sender, EventArgs e)
         {
+            StopWatchingForeground();
             ActiveChanged?.Invoke(this, true);
 
             if (IsIconMode)
@@ -232,6 +315,7 @@ namespace EverythingToolbar.Services
 
         private void OnWindowHidden(object? sender, EventArgs e)
         {
+            StopWatchingForeground();
             _state = WindowState.Hidden;
             SetTemporaryPopupMode(false);
             Hidden?.Invoke(this, EventArgs.Empty);

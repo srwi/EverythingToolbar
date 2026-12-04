@@ -8,10 +8,12 @@ namespace EverythingToolbar.Services
     public sealed class ShellDialogsAdapter : IShellDialogs
     {
         private readonly ThemeService _themeService;
+        private readonly SearchWindowController _windowController;
 
-        public ShellDialogsAdapter(ThemeService themeService)
+        public ShellDialogsAdapter(ThemeService themeService, SearchWindowController windowController)
         {
             _themeService = themeService;
+            _windowController = windowController;
         }
 
         public void OpenWith(string filePath)
@@ -31,7 +33,7 @@ namespace EverythingToolbar.Services
 
         public void ShowWindowsContextMenu(string filePath)
         {
-            var menu = new ShellContextMenu(_themeService.IsLightTheme);
+            var menu = new ShellContextMenu(_themeService.IsLightTheme, _windowController.WindowHandle);
             var arrFi = new FileInfo[1];
             arrFi[0] = new FileInfo(filePath);
             menu.ShowContextMenu(arrFi, Control.MousePosition);

@@ -22,6 +22,9 @@ namespace EverythingToolbar.Platform.Helpers
             return FindWindow("Shell_TrayWnd", null);
         }
 
+        public static bool IsTaskbarWindow(IntPtr handle) =>
+            GetWindowClassName(handle) is "Shell_TrayWnd" or "Shell_SecondaryTrayWnd";
+
         public static bool IsClassicTaskbar()
         {
             var taskbarHandle = FindTaskbarHandle();
@@ -53,6 +56,12 @@ namespace EverythingToolbar.Platform.Helpers
 
             return false;
         }
+
+        public static string GetWindowClassName(IntPtr handle) =>
+            handle == IntPtr.Zero ? string.Empty : GetWindowClassName((HWND)handle);
+
+        public static IntPtr GetWindowOwner(IntPtr handle) =>
+            handle == IntPtr.Zero ? IntPtr.Zero : PInvoke.GetWindow((HWND)handle, GET_WINDOW_CMD.GW_OWNER);
 
         private static unsafe string GetWindowClassName(HWND handle)
         {
