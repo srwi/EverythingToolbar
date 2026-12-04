@@ -85,7 +85,8 @@ namespace EverythingToolbar.Launcher.Settings
             _isTaskbarIconPinned = File.Exists(_taskbarShortcutPath);
 
             // Assign the field, not the property: the change handler would re-pin the taskbar icon on open.
-            _selectedIconItem = IconItems.FirstOrDefault(item => item.Value == _settings.IconName);
+            var iconName = string.IsNullOrEmpty(_settings.IconName) ? Utils.GetThemedAppIconPath() : _settings.IconName;
+            _selectedIconItem = IconItems.FirstOrDefault(item => item.Value == iconName) ?? IconItems[0];
 
             InitializeComponent();
             DataContext = this;
