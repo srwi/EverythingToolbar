@@ -88,8 +88,8 @@ namespace EverythingToolbar.App.Services
 
                 _notifier.ShowInformation("MessageBoxSelectFiltersCsv");
                 var pickedPath = _shellDialogs.BrowseForFile(
-                    "Filters.csv",
-                    "Filters.csv",
+                    "Filters*.csv",
+                    "Filters*.csv",
                     Path.Combine(_settings.FiltersPath, "..")
                 );
 
