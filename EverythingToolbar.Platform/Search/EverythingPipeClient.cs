@@ -198,12 +198,28 @@ namespace EverythingToolbar.Platform.Search
 
         private bool ExecuteQueryLocked(SearchQuery query, int pageSize, uint offset)
         {
+            var previousQuery = _resultListQuery;
             _resultListQuery = null;
 
             if (!TryConnectLocked())
                 return false;
 
-            var resultList = RunSearchLocked(query, pageSize, offset, reuseResultSet: false);
+            // When only the sort changed, Everything sorts the results it already has instead of searching again.
+            if (
+                previousQuery != null
+                && previousQuery != query
+                && previousQuery with { SortBy = query.SortBy, SortDescending = query.SortDescending } == query
+            )
+            {
+                var sortedList = RunSearchLocked(query, pageSize, offset, ResultsRequest.Sort);
+                if (sortedList != IntPtr.Zero)
+                {
+                    AdoptResultListLocked(sortedList, query, (int)offset);
+                    return true;
+                }
+            }
+
+            var resultList = RunSearchLocked(query, pageSize, offset, ResultsRequest.Search);
 
             if (resultList == IntPtr.Zero)
             {
@@ -213,7 +229,7 @@ namespace EverythingToolbar.Platform.Search
                 DisconnectLocked();
 
                 if (TryConnectLocked())
-                    resultList = RunSearchLocked(query, pageSize, offset, reuseResultSet: false);
+                    resultList = RunSearchLocked(query, pageSize, offset, ResultsRequest.Search);
 
                 if (resultList == IntPtr.Zero)
                 {
@@ -232,7 +248,7 @@ namespace EverythingToolbar.Platform.Search
             if (_client == IntPtr.Zero || query != _resultListQuery)
                 return false;
 
-            var resultList = RunSearchLocked(query, pageSize, offset, reuseResultSet: true);
+            var resultList = RunSearchLocked(query, pageSize, offset, ResultsRequest.Reuse);
             if (resultList == IntPtr.Zero)
             {
                 // Everything no longer holds a result set for us; fall back to a full search.
@@ -244,7 +260,14 @@ namespace EverythingToolbar.Platform.Search
             return true;
         }
 
-        private IntPtr RunSearchLocked(SearchQuery query, int pageSize, uint offset, bool reuseResultSet)
+        private enum ResultsRequest
+        {
+            Search,
+            Sort,
+            Reuse,
+        }
+
+        private IntPtr RunSearchLocked(SearchQuery query, int pageSize, uint offset, ResultsRequest request)
         {
             var searchState = Everything3_CreateSearchState();
             if (searchState == IntPtr.Zero)
@@ -270,9 +293,12 @@ namespace EverythingToolbar.Platform.Search
                 Everything3_SetSearchViewportOffset(searchState, offset);
                 Everything3_SetSearchViewportCount(searchState, (nuint)pageSize);
 
-                return reuseResultSet
-                    ? Everything3_GetResults(_client, searchState)
-                    : Everything3_Search(_client, searchState);
+                return request switch
+                {
+                    ResultsRequest.Sort => Everything3_Sort(_client, searchState),
+                    ResultsRequest.Reuse => Everything3_GetResults(_client, searchState),
+                    _ => Everything3_Search(_client, searchState),
+                };
             }
             finally
             {
@@ -488,6 +514,9 @@ namespace EverythingToolbar.Platform.Search
 
         [DllImport("Everything3.dll")]
         private static extern IntPtr Everything3_GetResults(IntPtr client, IntPtr searchState);
+
+        [DllImport("Everything3.dll")]
+        private static extern IntPtr Everything3_Sort(IntPtr client, IntPtr searchState);
 
         [DllImport("Everything3.dll")]
         private static extern bool Everything3_DestroyResultList(IntPtr resultList);
