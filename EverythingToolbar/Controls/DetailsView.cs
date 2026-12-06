@@ -29,6 +29,7 @@ namespace EverythingToolbar.Controls
         private const string PathKey = "Path";
         private const double MinFillWidth = 80;
         private const double MinNameWidth = 120;
+        private const double MinColumnWidth = 40;
 
         // Below this, the name gets the path column's room: the path also shows in the tooltip and the preview.
         private const double ComfortableNameWidth = 200;
@@ -65,6 +66,9 @@ namespace EverythingToolbar.Controls
 
         // The widths the user chose, apart from what fitting the window made of them.
         private readonly Dictionary<GridViewColumn, double> _chosenWidths = [];
+
+        // The widths as last laid out, to tell how far a drag moved a column's border.
+        private readonly Dictionary<GridViewColumn, double> _laidOutWidths = [];
         private GridViewColumn? _fillColumn;
         private GridViewColumn? _nameColumn;
         private bool _isActive;
@@ -183,6 +187,7 @@ namespace EverythingToolbar.Controls
                     _fillColumn = gridColumn;
 
                 _chosenWidths[gridColumn] = width;
+                _laidOutWidths[gridColumn] = width;
                 ColumnWidthDescriptor.AddValueChanged(gridColumn, OnColumnWidthChanged);
             }
 
@@ -194,6 +199,7 @@ namespace EverythingToolbar.Controls
             foreach (var gridColumn in _chosenWidths.Keys)
                 ColumnWidthDescriptor.RemoveValueChanged(gridColumn, OnColumnWidthChanged);
             _chosenWidths.Clear();
+            _laidOutWidths.Clear();
         }
 
         // Rows are inset by the theme's item margin, so the header row is inset by the same amount.
@@ -211,14 +217,50 @@ namespace EverythingToolbar.Controls
             FitColumns();
         }
 
+        // Dragging a border moves only that border: the column to its right gives or takes the width. The columns
+        // keep filling the window and the border stays under the pointer. The last border is the window's edge.
         private void OnColumnWidthChanged(object? sender, EventArgs e)
         {
-            if (_isFitting || sender is not GridViewColumn gridColumn)
+            if (_isFitting || sender is not GridViewColumn gridColumn || _listView.View is not GridView view)
                 return;
 
-            _chosenWidths[gridColumn] = gridColumn.Width;
-            FitColumns();
+            var old = _laidOutWidths.GetValueOrDefault(gridColumn, gridColumn.ActualWidth);
+            var index = view.Columns.IndexOf(gridColumn);
+            var next = index >= 0 && index + 1 < view.Columns.Count ? view.Columns[index + 1] : null;
+            var width = gridColumn.Width;
+            double nextWidth = 0;
+
+            if (next == null || double.IsNaN(width))
+            {
+                width = old;
+            }
+            else
+            {
+                var nextOld = _laidOutWidths.GetValueOrDefault(next, next.ActualWidth);
+                var min = Math.Min(MinWidth(gridColumn), old);
+                var max = Math.Max(min, old + nextOld - Math.Min(MinWidth(next), nextOld));
+                width = Math.Clamp(width, min, max);
+                nextWidth = nextOld - (width - old);
+            }
+
+            _isFitting = true;
+            SetWidth(gridColumn, width);
+            if (next != null)
+                SetWidth(next, nextWidth);
+            _isFitting = false;
         }
+
+        private void SetWidth(GridViewColumn gridColumn, double width)
+        {
+            gridColumn.Width = width;
+            _laidOutWidths[gridColumn] = width;
+            _chosenWidths[gridColumn] = width;
+        }
+
+        private double MinWidth(GridViewColumn gridColumn) =>
+            gridColumn == _fillColumn ? MinFillWidth
+            : gridColumn == _nameColumn ? MinNameWidth
+            : MinColumnWidth;
 
         private void FitColumns()
         {
@@ -273,7 +315,10 @@ namespace EverythingToolbar.Controls
 
             _isFitting = true;
             foreach (var (gridColumn, width) in widths)
+            {
                 gridColumn.Width = width <= 0 ? 0 : Math.Max(16, Math.Floor(width));
+                _laidOutWidths[gridColumn] = gridColumn.Width;
+            }
             _isFitting = false;
         }
 
