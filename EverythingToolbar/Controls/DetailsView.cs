@@ -88,7 +88,11 @@ namespace EverythingToolbar.Controls
             _defaultItemStyle = listView.ItemContainerStyle;
 
             listView.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(OnHeaderClicked));
-            listView.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler(OnHeaderResized));
+            listView.AddHandler(
+                Thumb.DragCompletedEvent,
+                new DragCompletedEventHandler(OnHeaderResized),
+                handledEventsToo: true
+            );
             listView.SizeChanged += (_, _) => AlignHeaderRow();
 
             // The viewport takes its new width only after the list has been resized.
