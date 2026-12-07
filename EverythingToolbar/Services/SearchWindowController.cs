@@ -29,6 +29,8 @@ namespace EverythingToolbar.Services
         private bool _temporaryPopupMode;
         private DateTime _lastHideStart = DateTime.MinValue;
 
+        // Created once and never released: Windows can still deliver an event that was queued before
+        // UnhookWinEvent, and a delegate the GC has collected by then makes that call fail fast.
         private WINEVENTPROC? _foregroundCallback;
         private HWINEVENTHOOK _foregroundHook;
 
@@ -252,10 +254,10 @@ namespace EverythingToolbar.Services
         // never closed it. Closing whenever another window comes to the foreground covers those cases.
         private void WatchForegroundWindow()
         {
-            if (_foregroundCallback != null)
+            if (!_foregroundHook.IsNull)
                 return;
 
-            _foregroundCallback = OnForegroundWindowChanged;
+            _foregroundCallback ??= OnForegroundWindowChanged;
             _foregroundHook = PInvoke.SetWinEventHook(
                 PInvoke.EVENT_SYSTEM_FOREGROUND,
                 PInvoke.EVENT_SYSTEM_FOREGROUND,
@@ -269,12 +271,11 @@ namespace EverythingToolbar.Services
 
         private void StopWatchingForegroundWindow()
         {
-            if (_foregroundCallback == null)
+            if (_foregroundHook.IsNull)
                 return;
 
             PInvoke.UnhookWinEvent(_foregroundHook);
             _foregroundHook = default;
-            _foregroundCallback = null;
         }
 
         private void OnForegroundWindowChanged(
@@ -287,6 +288,10 @@ namespace EverythingToolbar.Services
             uint dwmsEventTime
         )
         {
+            // An event queued before the hook was removed, or for an earlier hook.
+            if (_foregroundHook.IsNull || hWinEventHook != _foregroundHook)
+                return;
+
             if (_state != WindowState.Visible || hwnd.IsNull)
                 return;
 
