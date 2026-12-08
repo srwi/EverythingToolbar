@@ -216,9 +216,28 @@ namespace EverythingToolbar.Controls
             {
                 var margin = ItemMargin();
                 headerRow.Margin = new Thickness(margin.Left, 0, margin.Right, 0);
+                HideLastGripper(headerRow);
             }
 
             FitColumns();
+        }
+
+        // The last border is the window's edge, so its grip would show a resize cursor that does nothing.
+        private void HideLastGripper(GridViewHeaderRowPresenter headerRow)
+        {
+            if (_listView.View is not GridView view || view.Columns.Count == 0)
+                return;
+
+            var last = view.Columns[^1];
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(headerRow); i++)
+            {
+                if (VisualTreeHelper.GetChild(headerRow, i) is not GridViewColumnHeader { Column: not null } header)
+                    continue;
+
+                header.ApplyTemplate();
+                if (header.Template?.FindName("PART_HeaderGripper", header) is Thumb gripper)
+                    gripper.Visibility = header.Column == last ? Visibility.Collapsed : Visibility.Visible;
+            }
         }
 
         // Dragging a border moves only that border: the column to its right gives or takes the width. The columns
@@ -376,7 +395,7 @@ namespace EverythingToolbar.Controls
             bool isCurrent = _searchState.EffectiveSortBy == column.SortBy;
             bool descending = isCurrent ? !_searchState.EffectiveIsSortDescending : column.DescendingFirst;
 
-            if (!isCurrent && !_settingsViewModel.TrySetSortBy((int)column.SortBy))
+            if (!isCurrent && !_settingsViewModel.CanSortBy(column.SortBy, descending))
             {
                 FluentMessageBox
                     .CreateRegular(
@@ -387,11 +406,7 @@ namespace EverythingToolbar.Controls
                 return;
             }
 
-            _searchState.UseSettingsSortKey();
-            _searchState.UseSettingsSortDirection();
-            _settings.SortBy = (int)column.SortBy;
-            _settings.IsSortDescending = descending;
-            UpdateSortGlyphs();
+            _searchState.SetSort(column.SortBy, descending);
         }
 
         private void OnHeaderResized(object sender, DragCompletedEventArgs e)

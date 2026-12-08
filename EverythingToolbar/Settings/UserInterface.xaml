@@ -48,6 +48,16 @@
               BorderBrush="{ui:ThemeResource ControlStrokeColorDefaultBrush}"
               BorderThickness="1"
               CornerRadius="4">
+              <Border.Style>
+                <Style TargetType="Border">
+                  <Style.Triggers>
+                    <!--  The Details view has no item template of its own to show here.  -->
+                    <DataTrigger Binding="{Binding Settings.ItemTemplate}" Value="Details">
+                      <Setter Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </Border.Style>
               <i:Interaction.Behaviors>
                 <b:Themed Surface="TaskbarSurface" />
               </i:Interaction.Behaviors>

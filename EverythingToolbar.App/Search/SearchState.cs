@@ -31,6 +31,7 @@ namespace EverythingToolbar.App.Search
 
         private bool _useSettingsSortKey;
         private bool _useSettingsSortDirection;
+        private bool _isSettingSort;
 
         private Filter _currentFilter;
         public Filter Filter
@@ -38,12 +39,14 @@ namespace EverythingToolbar.App.Search
             get => _currentFilter;
             set
             {
-                if (SetProperty(ref _currentFilter, value))
-                {
-                    _settings.LastFilter = value.Name;
-                    _useSettingsSortKey = false;
-                    _useSettingsSortDirection = false;
-                }
+                if (EqualityComparer<Filter>.Default.Equals(_currentFilter, value))
+                    return;
+
+                // Cleared before the change is announced, so the search that follows uses the filter's sort.
+                _useSettingsSortKey = false;
+                _useSettingsSortDirection = false;
+                SetProperty(ref _currentFilter, value);
+                _settings.LastFilter = value.Name;
             }
         }
 
@@ -107,6 +110,27 @@ namespace EverythingToolbar.App.Search
         public void UseSettingsSortKey() => _useSettingsSortKey = true;
 
         public void UseSettingsSortDirection() => _useSettingsSortDirection = true;
+
+        /// <summary>
+        /// Sorts by the given key and direction instead of the filter's sort, and searches once with both.
+        /// </summary>
+        public void SetSort(SortBy sortBy, bool descending)
+        {
+            _isSettingSort = true;
+            try
+            {
+                _useSettingsSortKey = true;
+                _useSettingsSortDirection = true;
+                _settings.SortBy = (int)sortBy;
+                _settings.IsSortDescending = descending;
+            }
+            finally
+            {
+                _isSettingSort = false;
+            }
+
+            OnPropertyChanged(nameof(EffectiveSortBy));
+        }
 
         private string ApplyMacros(string searchTerm)
         {
@@ -233,10 +257,10 @@ namespace EverythingToolbar.App.Search
                 case nameof(ISettings.IsHideResultOmissions):
                     OnPropertyChanged(nameof(IsHideResultOmissions));
                     break;
-                case nameof(ISettings.SortBy):
+                case nameof(ISettings.SortBy) when !_isSettingSort:
                     OnPropertyChanged(nameof(SortBy));
                     break;
-                case nameof(ISettings.IsSortDescending):
+                case nameof(ISettings.IsSortDescending) when !_isSettingSort:
                     OnPropertyChanged(nameof(IsSortDescending));
                     break;
                 case nameof(ISettings.IsHideEmptySearchResults):
