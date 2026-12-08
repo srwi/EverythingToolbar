@@ -205,10 +205,12 @@ namespace EverythingToolbar.Platform.Search
                 return false;
 
             // When only the sort changed, Everything sorts the results it already has instead of searching again.
+            // Not while Everything rebuilds its database: a sort sent then never gets an answer.
             if (
                 previousQuery != null
                 && previousQuery != query
                 && previousQuery with { SortBy = query.SortBy, SortDescending = query.SortDescending } == query
+                && Everything3_IsDBLoaded(_client)
             )
             {
                 var sortedList = RunSearchLocked(query, pageSize, offset, ResultsRequest.Sort);
@@ -245,7 +247,7 @@ namespace EverythingToolbar.Platform.Search
 
         private bool TryMoveViewportLocked(SearchQuery query, int pageSize, uint offset)
         {
-            if (_client == IntPtr.Zero || query != _resultListQuery)
+            if (_client == IntPtr.Zero || query != _resultListQuery || !Everything3_IsDBLoaded(_client))
                 return false;
 
             var resultList = RunSearchLocked(query, pageSize, offset, ResultsRequest.Reuse);
@@ -466,6 +468,9 @@ namespace EverythingToolbar.Platform.Search
 
         [DllImport("Everything3.dll")]
         private static extern bool Everything3_IsPropertyFastSort(IntPtr client, uint propertyId);
+
+        [DllImport("Everything3.dll")]
+        private static extern bool Everything3_IsDBLoaded(IntPtr client);
 
         [DllImport("Everything3.dll")]
         private static extern IntPtr Everything3_CreateSearchState();
