@@ -1425,6 +1425,12 @@ namespace EverythingToolbar.Properties {
                 return ResourceManager.GetString("SettingsShowResultsCount", resourceCulture);
             }
         }
+
+        public static string SettingsShowFriendlyApplicationNames {
+            get {
+                return ResourceManager.GetString("SettingsShowFriendlyApplicationNames", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Sort By.

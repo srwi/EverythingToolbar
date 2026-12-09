@@ -25,7 +25,7 @@
         Grid.Column="1"
         Margin="0 7 0 4"
         VerticalAlignment="Bottom"
-        h:HighlightedText.Source="{Binding HighlightedFileName, Mode=OneTime}"
+        h:HighlightedText.ResultName="{Binding Mode=OneTime}"
         FontSize="12pt"
         Foreground="{DynamicResource SearchResultFileName}"
         TextTrimming="CharacterEllipsis"

@@ -132,6 +132,9 @@ namespace EverythingToolbar.Platform.Search
         public bool TryReadCachedFirstPage(SearchQuery query, out IList<SearchResult> results) =>
             Active.TryReadCachedFirstPage(query, out results);
 
+        public IReadOnlyList<string> GetIndexedApplicationNameProperties(CancellationToken cancellationToken) =>
+            Active.GetIndexedApplicationNameProperties(cancellationToken);
+
         public Version GetEverythingVersion() => _version ??= Active.GetEverythingVersion();
 
         public bool IsPipeClientActive => ReferenceEquals(Active, pipeClient);

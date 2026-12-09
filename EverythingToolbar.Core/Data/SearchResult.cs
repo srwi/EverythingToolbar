@@ -17,6 +17,10 @@ namespace EverythingToolbar.Core.Data
 
         public string FileName => System.IO.Path.GetFileName(FullPathAndFileName);
 
+        public string? ApplicationName { get; init; }
+
+        public string DisplayName => ApplicationName ?? FileName;
+
         public string HumanReadableFileSize
         {
             get

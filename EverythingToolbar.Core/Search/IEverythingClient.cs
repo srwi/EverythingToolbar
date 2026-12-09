@@ -30,6 +30,8 @@ namespace EverythingToolbar.Core.Search
 
         bool TryReadCachedFirstPage(SearchQuery query, out IList<SearchResult> results);
 
+        IReadOnlyList<string> GetIndexedApplicationNameProperties(CancellationToken cancellationToken) => [];
+
         Version GetEverythingVersion();
 
         void SetInstanceName(string name);

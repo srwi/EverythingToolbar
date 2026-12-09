@@ -129,6 +129,18 @@
           BorderBrush="{ui:ThemeResource CardStrokeColorDefaultBrush}"
           BorderThickness="1 1 1 0"
           CornerRadius="0,0,0,0">
+          <controls:SettingItem Title="{x:Static properties:Resources.SettingsShowFriendlyApplicationNames}">
+            <controls:SettingItem.SettingContent>
+              <ui:ToggleSwitch IsChecked="{Binding Settings.IsShowFriendlyApplicationNames, Mode=TwoWay}" />
+            </controls:SettingItem.SettingContent>
+          </controls:SettingItem>
+        </Border>
+        <Border
+          Padding="16"
+          Background="{ui:ThemeResource CardBackgroundFillColorDefaultBrush}"
+          BorderBrush="{ui:ThemeResource CardStrokeColorDefaultBrush}"
+          BorderThickness="1 1 1 0"
+          CornerRadius="0">
           <controls:SettingItem Title="{x:Static properties:Resources.SettingsSystemContextMenuDefault}" HelpText="{x:Static properties:Resources.SettingsSystemContextMenuDefaultHelp}">
             <controls:SettingItem.SettingContent>
               <ui:ToggleSwitch IsChecked="{Binding Settings.IsSystemContextMenuDefault, Mode=TwoWay}" />

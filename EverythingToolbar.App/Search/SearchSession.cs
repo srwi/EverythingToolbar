@@ -15,15 +15,22 @@ namespace EverythingToolbar.App.Search
         private readonly SearchState _searchState;
         private readonly IEverythingClient _everythingClient;
         private readonly ISettings _settings;
+        private readonly IApplicationNames _applicationNames;
 
         private VirtualizingCollection<SearchResult>? _collection;
         private bool _started;
 
-        public SearchSession(SearchState searchState, IEverythingClient everythingClient, ISettings settings)
+        public SearchSession(
+            SearchState searchState,
+            IEverythingClient everythingClient,
+            ISettings settings,
+            IApplicationNames applicationNames
+        )
         {
             _searchState = searchState;
             _everythingClient = everythingClient;
             _settings = settings;
+            _applicationNames = applicationNames;
 
             _searchState.PropertyChanged += OnSearchStateChanged;
         }
@@ -147,7 +154,7 @@ namespace EverythingToolbar.App.Search
             set
             {
                 if (_collection != null)
-                    _collection.IsAsync = value;
+                    _collection.IsAsync = value || _searchState.IsShowFriendlyApplicationNames;
             }
         }
 
@@ -173,7 +180,14 @@ namespace EverythingToolbar.App.Search
                 return;
             }
 
-            var newProvider = new EverythingItemsProvider(_everythingClient, _searchState.BuildSearchQuery());
+            var showApplicationNames = _searchState.IsShowFriendlyApplicationNames;
+            var newProvider = new EverythingItemsProvider(
+                _everythingClient,
+                _searchState.BuildSearchQuery(),
+                showApplicationNames ? _applicationNames : null,
+                showApplicationNames ? _searchState.ApplicationSearchTerm : null,
+                _searchState.IsMatchDiacritics
+            );
 
             if (_collection == null)
             {
@@ -183,6 +197,9 @@ namespace EverythingToolbar.App.Search
             }
             else
             {
+                if (showApplicationNames)
+                    _collection.IsAsync = true;
+
                 _collection.UpdateProvider(newProvider);
             }
 

@@ -52,6 +52,7 @@ namespace EverythingToolbar
                 .AddSingleton<EverythingPipeClient>()
                 .AddSingleton<EverythingClientRouter>()
                 .AddSingleton<IEverythingClient>(sp => sp.GetRequiredService<EverythingClientRouter>())
+                .AddSingleton<IApplicationNames, ApplicationNames>()
                 .AddSingleton<IClipboard, ClipboardAdapter>()
                 .AddSingleton<IShellDialogs, ShellDialogsAdapter>()
                 .AddSingleton<INotifier, NotifierAdapter>()

@@ -28,6 +28,14 @@ namespace EverythingToolbar.App.Search
         public bool IsIgnoreWhitespace => _settings.IsIgnoreWhitespace;
         public bool IsRegExEnabled => _settings.IsRegExEnabled;
         public bool IsHideResultOmissions => _settings.IsHideResultOmissions;
+        public bool IsShowFriendlyApplicationNames => _settings.IsShowFriendlyApplicationNames;
+
+        public string? ApplicationSearchTerm =>
+            !IsRegExEnabled && !IsMatchPath && !IsMatchPrefix && !IsMatchSuffix
+            && !IsIgnorePunctuation && !IsIgnoreWhitespace && !string.IsNullOrWhiteSpace(SearchTerm)
+            && SearchTerm.IndexOfAny(['*', '?', '!', '|', '<', '>', '"', '&', ':', '\\', '/']) < 0
+                ? SearchTerm
+                : null;
 
         private bool _useSettingsSortKey;
         private bool _useSettingsSortDirection;
@@ -232,6 +240,9 @@ namespace EverythingToolbar.App.Search
                     break;
                 case nameof(ISettings.IsHideResultOmissions):
                     OnPropertyChanged(nameof(IsHideResultOmissions));
+                    break;
+                case nameof(ISettings.IsShowFriendlyApplicationNames):
+                    OnPropertyChanged(nameof(IsShowFriendlyApplicationNames));
                     break;
                 case nameof(ISettings.SortBy):
                     OnPropertyChanged(nameof(SortBy));
