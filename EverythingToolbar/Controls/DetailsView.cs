@@ -328,9 +328,9 @@ namespace EverythingToolbar.Controls
             }
 
             // Too narrow even for that: every shown column gives way by the same share of its width.
-            if (widths[widest] < MinNameWidth)
+            if (widths[widest] < MinWidth(widest))
             {
-                widths[widest] = MinNameWidth;
+                widths[widest] = MinWidth(widest);
                 var factor = available / widths.Values.Sum();
                 foreach (var gridColumn in widths.Keys.ToList())
                     widths[gridColumn] *= factor;
