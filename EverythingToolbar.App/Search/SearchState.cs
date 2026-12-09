@@ -107,22 +107,25 @@ namespace EverythingToolbar.App.Search
             Filter = _filterProvider.Filters[index];
         }
 
-        public void UseSettingsSortKey() => _useSettingsSortKey = true;
-
-        public void UseSettingsSortDirection() => _useSettingsSortDirection = true;
-
         /// <summary>
-        /// Sorts by the given key and direction instead of the filter's sort, and searches once with both.
+        /// Sorts by the given key, direction or both instead of the filter's, and searches once with the result.
         /// </summary>
-        public void SetSort(SortBy sortBy, bool descending)
+        public void SetSort(SortBy? sortBy = null, bool? descending = null)
         {
             _isSettingSort = true;
             try
             {
-                _useSettingsSortKey = true;
-                _useSettingsSortDirection = true;
-                _settings.SortBy = (int)sortBy;
-                _settings.IsSortDescending = descending;
+                if (sortBy is { } key)
+                {
+                    _useSettingsSortKey = true;
+                    _settings.SortBy = (int)key;
+                }
+
+                if (descending is { } isDescending)
+                {
+                    _useSettingsSortDirection = true;
+                    _settings.IsSortDescending = isDescending;
+                }
             }
             finally
             {
