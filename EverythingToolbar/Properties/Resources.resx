@@ -171,6 +171,9 @@
   <data name="DefaultFilterFolder" xml:space="preserve">
     <value>Folder</value>
   </data>
+  <data name="DefaultFilterWindowsSettings" xml:space="preserve">
+    <value>Windows Settings</value>
+  </data>
   <data name="ItemTemplateCompact" xml:space="preserve">
     <value>Compact</value>
   </data>

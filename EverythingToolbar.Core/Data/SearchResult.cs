@@ -17,6 +17,12 @@ namespace EverythingToolbar.Core.Data
 
         public string FileName => System.IO.Path.GetFileName(FullPathAndFileName);
 
+        public WindowsSettingsPage? SettingsPage { get; init; }
+
+        public bool IsWindowsSetting => SettingsPage != null;
+
+        public string DisplayName => SettingsPage?.Name ?? FileName;
+
         public string HumanReadableFileSize
         {
             get

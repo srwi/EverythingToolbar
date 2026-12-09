@@ -15,15 +15,25 @@ namespace EverythingToolbar.App.Search
         private readonly SearchState _searchState;
         private readonly IEverythingClient _everythingClient;
         private readonly ISettings _settings;
+        private readonly IWindowsSettingsCatalog _windowsSettings;
+        private readonly IFilterNames _filterNames;
 
         private VirtualizingCollection<SearchResult>? _collection;
         private bool _started;
 
-        public SearchSession(SearchState searchState, IEverythingClient everythingClient, ISettings settings)
+        public SearchSession(
+            SearchState searchState,
+            IEverythingClient everythingClient,
+            ISettings settings,
+            IWindowsSettingsCatalog windowsSettings,
+            IFilterNames filterNames
+        )
         {
             _searchState = searchState;
             _everythingClient = everythingClient;
             _settings = settings;
+            _windowsSettings = windowsSettings;
+            _filterNames = filterNames;
 
             _searchState.PropertyChanged += OnSearchStateChanged;
         }
@@ -33,6 +43,8 @@ namespace EverythingToolbar.App.Search
         public int TotalCount { get; private set; }
 
         public bool IsBusy => _collection is { IsBusy: true };
+
+        public bool IsWindowsSettingsSearch { get; private set; }
 
         public event Action? ResultsReset;
 
@@ -162,6 +174,19 @@ namespace EverythingToolbar.App.Search
             if (!_started)
                 return;
 
+            var settingsTerm = _searchState.WindowsSettingsSearchTerm;
+            var isWindowsSettingsSearch = settingsTerm != null;
+            if (IsWindowsSettingsSearch != isWindowsSettingsSearch)
+            {
+                IsWindowsSettingsSearch = isWindowsSettingsSearch;
+                ReleaseCollection();
+                TotalCount = 0;
+                ClearSelection();
+                OnPropertyChanged(nameof(IsWindowsSettingsSearch));
+                OnPropertyChanged(nameof(TotalCount));
+                OnPropertyChanged(nameof(IsBusy));
+            }
+
             if (_settings.IsHideEmptySearchResults && string.IsNullOrEmpty(_searchState.SearchTerm))
             {
                 ReleaseCollection();
@@ -173,13 +198,17 @@ namespace EverythingToolbar.App.Search
                 return;
             }
 
-            var newProvider = new EverythingItemsProvider(_everythingClient, _searchState.BuildSearchQuery());
+            IItemsProvider<SearchResult> newProvider = settingsTerm != null
+                ? new WindowsSettingsItemsProvider(_windowsSettings, settingsTerm, _filterNames.WindowsSettings)
+                : new EverythingItemsProvider(_everythingClient, _searchState.BuildSearchQuery());
 
             if (_collection == null)
             {
                 _collection = new VirtualizingCollection<SearchResult>(newProvider, PageSize);
                 _collection.CollectionChanged += OnCollectionChanged;
                 _collection.PropertyChanged += OnCollectionPropertyChanged;
+                if (_collection.Count > 0)
+                    OnCollectionChanged(_collection, new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
             }
             else
             {

@@ -24,6 +24,12 @@ namespace EverythingToolbar.App.Search
         {
             try
             {
+                if (r.SettingsPage is { } page)
+                {
+                    fileLauncher.Open(page.Uri);
+                    return;
+                }
+
                 fileLauncher.Open(r.FullPathAndFileName, r.Path);
                 everything.IncrementRunCount(r.FullPathAndFileName);
             }

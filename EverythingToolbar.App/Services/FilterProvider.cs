@@ -11,6 +11,7 @@ namespace EverythingToolbar.App.Services
         private readonly DefaultFilterProvider _defaultLoader;
         private readonly EverythingFilterProvider _everythingLoader;
         private readonly ISettings _settings;
+        private readonly Filter _windowsSettingsFilter;
 
         // Cached so repeated reads return the same instances; invalidated (nulled) whenever an input
         // changes, via NotifyFilterCollectionsChanged. Previously every get allocated a fresh collection.
@@ -35,24 +36,25 @@ namespace EverythingToolbar.App.Services
             {
                 var everythingFilters = _everythingLoader.Filters;
 
-                if (everythingFilters?.Count > 0)
-                    return everythingFilters;
-
-                return new ObservableCollection<Filter>([_defaultLoader.AllFilter]);
+                return everythingFilters?.Count > 0
+                    ? new ObservableCollection<Filter>(everythingFilters.Append(_windowsSettingsFilter))
+                    : new ObservableCollection<Filter>([_defaultLoader.AllFilter, _windowsSettingsFilter]);
             }
 
-            return _defaultLoader.Filters;
+            return new ObservableCollection<Filter>(_defaultLoader.Filters.Append(_windowsSettingsFilter));
         }
 
         public FilterProvider(
             DefaultFilterProvider defaultLoader,
             EverythingFilterProvider everythingLoader,
-            ISettings settings
+            ISettings settings,
+            IFilterNames names
         )
         {
             _defaultLoader = defaultLoader;
             _everythingLoader = everythingLoader;
             _settings = settings;
+            _windowsSettingsFilter = new Filter { Name = names.WindowsSettings, Icon = "\uE713", IsWindowsSettings = true };
 
             _settings.PropertyChanged += OnSettingsChanged;
             _everythingLoader.PropertyChanged += OnEverythingFiltersChanged;
@@ -104,7 +106,7 @@ namespace EverythingToolbar.App.Services
             {
                 foreach (var filter in Filters)
                 {
-                    if (filter.Name == _settings.LastFilter)
+                    if (filter.PersistenceKey == _settings.LastFilter)
                         return filter;
                 }
             }

@@ -15,6 +15,13 @@
   mc:Ignorable="d">
   <UserControl.Resources>
     <ResourceDictionary>
+      <ContextMenu x:Key="WindowsSettingContextMenu">
+        <MenuItem
+          Click="Open"
+          FontWeight="Bold"
+          Header="{x:Static properties:Resources.ContextMenuOpen}" />
+      </ContextMenu>
+
       <ContextMenu x:Key="ListViewItemContextMenu" Opened="OnContextMenuOpened">
         <MenuItem
           Click="Open"
@@ -114,6 +121,11 @@
             </ControlTemplate>
           </Setter.Value>
         </Setter>
+        <Style.Triggers>
+          <DataTrigger Binding="{Binding IsWindowsSetting}" Value="True">
+            <Setter Property="ContextMenu" Value="{StaticResource WindowsSettingContextMenu}" />
+          </DataTrigger>
+        </Style.Triggers>
       </Style>
     </ResourceDictionary>
   </UserControl.Resources>

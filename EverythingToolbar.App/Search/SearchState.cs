@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -29,6 +30,22 @@ namespace EverythingToolbar.App.Search
         public bool IsRegExEnabled => _settings.IsRegExEnabled;
         public bool IsHideResultOmissions => _settings.IsHideResultOmissions;
 
+        public string? WindowsSettingsSearchTerm
+        {
+            get
+            {
+                if (IsRegExEnabled)
+                    return null;
+
+                const string prefix = "settings:";
+                var term = SearchTerm.Trim();
+                if (term.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                    return term[prefix.Length..].TrimStart();
+
+                return Filter.IsWindowsSettings ? term : null;
+            }
+        }
+
         private bool _useSettingsSortKey;
         private bool _useSettingsSortDirection;
 
@@ -40,7 +57,7 @@ namespace EverythingToolbar.App.Search
             {
                 if (SetProperty(ref _currentFilter, value))
                 {
-                    _settings.LastFilter = value.Name;
+                    _settings.LastFilter = value.PersistenceKey;
                     _useSettingsSortKey = false;
                     _useSettingsSortDirection = false;
                 }
