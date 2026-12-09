@@ -177,6 +177,9 @@
   <data name="ItemTemplateCompactDetailed" xml:space="preserve">
     <value>مضغوط (مفصل)</value>
   </data>
+  <data name="ItemTemplateDetails" xml:space="preserve">
+    <value>Details</value>
+  </data>
   <data name="ItemTemplateNormal" xml:space="preserve">
     <value>عادي</value>
   </data>
