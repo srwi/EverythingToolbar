@@ -4,8 +4,10 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:app="clr-namespace:EverythingToolbar.App;assembly=EverythingToolbar.App"
   xmlns:appsearch="clr-namespace:EverythingToolbar.App.Search;assembly=EverythingToolbar.App"
+  xmlns:b="clr-namespace:EverythingToolbar.Behaviors"
   xmlns:c="clr-namespace:EverythingToolbar.Converters"
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:h="clr-namespace:EverythingToolbar.Helpers"
   xmlns:markup="clr-namespace:EverythingToolbar.Markup"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
   xmlns:properties="clr-namespace:EverythingToolbar.Properties"
@@ -115,6 +117,158 @@
           </Setter.Value>
         </Setter>
       </Style>
+
+      <Style
+        x:Key="DetailsItemStyle"
+        BasedOn="{StaticResource ListViewItemStyle}"
+        TargetType="{x:Type ListViewItem}">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Padding" Value="0 2" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type ListViewItem}">
+              <Border
+                Padding="{TemplateBinding Padding}"
+                Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{DynamicResource ListViewItemCornerRadius}"
+                SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                <GridViewRowPresenter
+                  Margin="0 3"
+                  VerticalAlignment="Center"
+                  Columns="{TemplateBinding GridView.ColumnCollection}"
+                  Content="{TemplateBinding Content}"
+                  SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter Property="Background" Value="{DynamicResource SearchResultBackgroundHover}" />
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                  <Setter Property="Background" Value="{DynamicResource SearchResultBackgroundActive}" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+
+      <Style x:Key="DetailsHeaderStyle" TargetType="{x:Type GridViewColumnHeader}">
+        <Setter Property="Foreground" Value="{DynamicResource SearchResultPath}" />
+        <Setter Property="FontSize" Value="9pt" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="ContentTemplate">
+          <Setter.Value>
+            <DataTemplate>
+              <DockPanel>
+                <TextBlock
+                  Margin="6 0 0 0"
+                  VerticalAlignment="Center"
+                  DockPanel.Dock="Right"
+                  FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                  FontSize="8"
+                  Text="{Binding SortGlyph}" />
+                <TextBlock
+                  VerticalAlignment="Center"
+                  Text="{Binding Title}"
+                  TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </DataTemplate>
+          </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type GridViewColumnHeader}">
+              <Grid Background="Transparent">
+                <Border
+                  x:Name="HeaderBackground"
+                  Margin="0 0 1 2"
+                  Padding="6 4"
+                  Background="Transparent"
+                  CornerRadius="{DynamicResource ListViewItemCornerRadius}">
+                  <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+                </Border>
+                <Thumb
+                  x:Name="PART_HeaderGripper"
+                  Width="8"
+                  Margin="0 0 -4 0"
+                  HorizontalAlignment="Right"
+                  Cursor="SizeWE">
+                  <Thumb.Template>
+                    <ControlTemplate TargetType="{x:Type Thumb}">
+                      <Border Background="Transparent" />
+                    </ControlTemplate>
+                  </Thumb.Template>
+                </Thumb>
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="HeaderBackground" Property="Background" Value="{DynamicResource SearchResultBackgroundHover}" />
+                </Trigger>
+                <Trigger Property="Role" Value="Padding">
+                  <Setter TargetName="HeaderBackground" Property="Background" Value="Transparent" />
+                  <Setter TargetName="PART_HeaderGripper" Property="Visibility" Value="Collapsed" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+
+      <DataTemplate x:Key="DetailsNameCell">
+        <DockPanel>
+          <Image
+            Width="16"
+            Height="16"
+            Margin="0 0 6 0"
+            b:ResultIcon.Result="{Binding Mode=OneTime}" />
+          <TextBlock
+            VerticalAlignment="Center"
+            h:HighlightedText.Source="{Binding HighlightedFileName, Mode=OneTime}"
+            FontSize="9pt"
+            Foreground="{DynamicResource SearchResultFileName}"
+            TextTrimming="CharacterEllipsis"
+            ToolTip="{Binding FileName, Mode=OneTime}" />
+        </DockPanel>
+      </DataTemplate>
+
+      <DataTemplate x:Key="DetailsPathCell">
+        <TextBlock
+          VerticalAlignment="Center"
+          h:HighlightedText.Source="{Binding HighlightedPath, Mode=OneTime}"
+          FontSize="9pt"
+          Foreground="{DynamicResource SearchResultPath}"
+          TextTrimming="CharacterEllipsis"
+          ToolTip="{Binding Path, Mode=OneTime}" />
+      </DataTemplate>
+
+      <DataTemplate x:Key="DetailsSizeCell">
+        <TextBlock
+          VerticalAlignment="Center"
+          FontSize="9pt"
+          Foreground="{DynamicResource SearchResultFileSize}"
+          Text="{Binding HumanReadableFileSize, Mode=OneTime}"
+          TextAlignment="Right" />
+      </DataTemplate>
+
+      <DataTemplate x:Key="DetailsExtensionCell">
+        <TextBlock
+          VerticalAlignment="Center"
+          FontSize="9pt"
+          Foreground="{DynamicResource SearchResultPath}"
+          Text="{Binding Extension, Mode=OneTime}"
+          TextTrimming="CharacterEllipsis" />
+      </DataTemplate>
+
+      <DataTemplate x:Key="DetailsDateModifiedCell">
+        <TextBlock
+          VerticalAlignment="Center"
+          FontSize="9pt"
+          Foreground="{DynamicResource SearchResultDateModified}"
+          Text="{Binding HumanReadableDateModified, Mode=OneTime}"
+          TextTrimming="CharacterEllipsis" />
+      </DataTemplate>
     </ResourceDictionary>
   </UserControl.Resources>
 
