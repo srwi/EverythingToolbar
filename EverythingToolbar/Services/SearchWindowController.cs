@@ -1,4 +1,5 @@
 using System;
+using System.Windows;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.DependencyInjection;
@@ -226,14 +227,31 @@ namespace EverythingToolbar.Services
 
         private void OnWindowShowing(object? sender, ShowingEventArgs e)
         {
+            if (Application.Current is { } app)
+                app.Deactivated += OnApplicationDeactivated;
+
             Showing?.Invoke(this, EventArgs.Empty);
         }
 
         private void OnWindowHidden(object? sender, EventArgs e)
         {
+            if (Application.Current is { } app)
+                app.Deactivated -= OnApplicationDeactivated;
+
             _state = WindowState.Hidden;
             SetTemporaryPopupMode(false);
             Hidden?.Invoke(this, EventArgs.Empty);
+        }
+
+        // Closing on lost keyboard focus only works while the search window itself has focus.
+        // When an owned window (like Preferences) has focus instead, clicking another app deactivates
+        // the application without firing lost focus on the search window.
+        private void OnApplicationDeactivated(object? sender, EventArgs e)
+        {
+            if (_state != WindowState.Visible || _toolbarBoxIsFocused?.Invoke() == true)
+                return;
+
+            HideInternal();
         }
 
         private void RunOnUi(Action action)
