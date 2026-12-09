@@ -29,6 +29,7 @@ namespace EverythingToolbar.Controls
         private const string PathKey = "Path";
         private const double MinFillWidth = 80;
         private const double MinNameWidth = 120;
+        private const double MinSizeWidth = 70;
         private const double MinColumnWidth = 40;
 
         // Below this, the name gets the path column's room: the path also shows in the tooltip and the preview.
@@ -42,7 +43,7 @@ namespace EverythingToolbar.Controls
         [
             new(NameKey, SortBy.Name, () => Resources.SortByName, 260, "DetailsNameCell", false),
             new(PathKey, SortBy.Path, () => Resources.SortByPath, 300, "DetailsPathCell", false),
-            new("Size", SortBy.Size, () => Resources.SortBySize, 70, "DetailsSizeCell", true),
+            new("Size", SortBy.Size, () => Resources.SortBySize, MinSizeWidth, "DetailsSizeCell", true),
             new("Extension", SortBy.Extension, () => Resources.SortByExtension, 70, "DetailsExtensionCell", false),
             new(
                 "DateModified",
@@ -71,6 +72,7 @@ namespace EverythingToolbar.Controls
         private readonly Dictionary<GridViewColumn, double> _laidOutWidths = [];
         private GridViewColumn? _fillColumn;
         private GridViewColumn? _nameColumn;
+        private GridViewColumn? _sizeColumn;
         private bool _isActive;
         private bool _isFitting;
 
@@ -172,11 +174,16 @@ namespace EverythingToolbar.Controls
             _headers.Clear();
             _fillColumn = null;
             _nameColumn = null;
+            _sizeColumn = null;
             foreach (var column in AllColumns.Where(c => shown.Contains(c.Key)))
             {
                 var header = new DetailsColumnHeader(column);
                 _headers.Add(header);
                 var width = widths.TryGetValue(column.Key, out var saved) ? saved : column.DefaultWidth;
+                bool isSize = column.SortBy == SortBy.Size;
+                if (isSize)
+                    width = Math.Max(width, MinSizeWidth);
+
                 var gridColumn = new GridViewColumn
                 {
                     Header = header,
@@ -187,6 +194,8 @@ namespace EverythingToolbar.Controls
 
                 if (column.Key == NameKey)
                     _nameColumn = gridColumn;
+                if (isSize)
+                    _sizeColumn = gridColumn;
                 if (column.Key == fillKey)
                     _fillColumn = gridColumn;
 
@@ -283,6 +292,7 @@ namespace EverythingToolbar.Controls
         private double MinWidth(GridViewColumn gridColumn) =>
             gridColumn == _fillColumn ? MinFillWidth
             : gridColumn == _nameColumn ? MinNameWidth
+            : gridColumn == _sizeColumn ? MinSizeWidth
             : MinColumnWidth;
 
         private void FitColumns()
@@ -327,13 +337,17 @@ namespace EverythingToolbar.Controls
                 widths[_fillColumn] = room;
             }
 
-            // Too narrow even for that: every shown column gives way by the same share of its width.
+            // Shrink the remaining widths proportionally after reserving the minimum for Size.
             if (widths[widest] < MinWidth(widest))
             {
                 widths[widest] = MinWidth(widest);
-                var factor = available / widths.Values.Sum();
+                double sizeMinimum = _sizeColumn == null ? 0 : Math.Clamp(available, 0, MinSizeWidth);
+                var factor = (available - sizeMinimum) / (widths.Values.Sum() - sizeMinimum);
                 foreach (var gridColumn in widths.Keys.ToList())
-                    widths[gridColumn] *= factor;
+                {
+                    double minimum = gridColumn == _sizeColumn ? sizeMinimum : 0;
+                    widths[gridColumn] = minimum + (widths[gridColumn] - minimum) * factor;
+                }
             }
 
             _isFitting = true;
