@@ -23,9 +23,21 @@ namespace EverythingToolbar.Controls
 
         private void OpenSettingsWindow(object sender, RoutedEventArgs e)
         {
-            _viewModel.HideWindow();
-            Window settings = new SettingsWindow();
-            settings.Show();
+            if (Window.GetWindow(this) is not SearchWindow searchWindow)
+                return;
+
+            if (searchWindow.OwnedSettingsWindow is { } existing)
+            {
+                if (existing.WindowState == WindowState.Minimized)
+                    existing.WindowState = WindowState.Normal;
+
+                existing.Activate();
+                return;
+            }
+
+            // An owned window inherits its owner's topmost Z order.
+            searchWindow.Topmost = false;
+            new SettingsWindow { Owner = searchWindow }.Show();
         }
 
         private void OnSortByMenuOpened(object sender, RoutedEventArgs e)
