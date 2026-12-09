@@ -177,6 +177,9 @@
   <data name="ItemTemplateCompactDetailed" xml:space="preserve">
     <value>간단 (상세)</value>
   </data>
+  <data name="ItemTemplateDetails" xml:space="preserve">
+    <value>Details</value>
+  </data>
   <data name="ItemTemplateNormal" xml:space="preserve">
     <value>일반</value>
   </data>
