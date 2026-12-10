@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using EverythingToolbar.Core.Data;
 
 namespace EverythingToolbar.Helpers
 {
@@ -23,13 +24,39 @@ namespace EverythingToolbar.Helpers
             element.SetValue(SourceProperty, value);
         }
 
+        public static readonly DependencyProperty ResultNameProperty = DependencyProperty.RegisterAttached(
+            "ResultName",
+            typeof(SearchResult),
+            typeof(HighlightedText),
+            new PropertyMetadata(null, OnResultNameChanged)
+        );
+
+        public static SearchResult? GetResultName(TextBlock element) => (SearchResult?)element.GetValue(ResultNameProperty);
+
+        public static void SetResultName(TextBlock element, SearchResult? value) => element.SetValue(ResultNameProperty, value);
+
+        private static void OnResultNameChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is not TextBlock textBlock)
+                return;
+
+            var result = e.NewValue as SearchResult;
+            if (result?.ApplicationName is { } name)
+                textBlock.Text = name;
+            else
+                SetHighlightedText(textBlock, result?.HighlightedFileName ?? "");
+        }
+
         private static void OnSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (d is not TextBlock textBlock)
                 return;
 
-            var input = e.NewValue as string ?? "";
+            SetHighlightedText(textBlock, e.NewValue as string ?? "");
+        }
 
+        private static void SetHighlightedText(TextBlock textBlock, string input)
+        {
             // Nothing to highlight: assigning Text keeps the text block on its plain-text path,
             // which is about twice as cheap to lay out as an inline collection. Reading
             // textBlock.Inlines would itself create the machinery this branch avoids.

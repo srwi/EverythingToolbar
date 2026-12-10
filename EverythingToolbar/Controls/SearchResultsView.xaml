@@ -225,7 +225,7 @@
             b:ResultIcon.Result="{Binding Mode=OneTime}" />
           <TextBlock
             VerticalAlignment="Center"
-            h:HighlightedText.Source="{Binding HighlightedFileName, Mode=OneTime}"
+            h:HighlightedText.ResultName="{Binding Mode=OneTime}"
             FontSize="9pt"
             Foreground="{DynamicResource SearchResultFileName}"
             TextTrimming="CharacterEllipsis"

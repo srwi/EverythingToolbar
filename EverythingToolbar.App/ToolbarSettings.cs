@@ -90,6 +90,9 @@ namespace EverythingToolbar.App
         bool IsShowResultsCount { get; set; }
 
         [Option(DefaultValue = false)]
+        bool IsShowFriendlyApplicationNames { get; set; }
+
+        [Option(DefaultValue = false)]
         bool IsShowQuickToggles { get; set; }
 
         [Option(DefaultValue = false)]

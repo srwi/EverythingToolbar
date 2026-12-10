@@ -327,6 +327,9 @@
   <data name="SettingsShowQuickToggles" xml:space="preserve">
     <value>Show quick toggles</value>
   </data>
+  <data name="SettingsShowFriendlyApplicationNames" xml:space="preserve">
+    <value>Show friendly application names</value>
+  </data>
   <data name="SettingsShowResultsCount" xml:space="preserve">
     <value>Show results count</value>
   </data>

@@ -24,6 +24,8 @@ namespace EverythingToolbar.Platform.Search
         private const uint PropertyIdPath = 1;
         private const uint PropertyIdSize = 2;
         private const uint PropertyIdDateModified = 5;
+        private const uint PropertyIdDescription = 42;
+        private const uint PropertyIdProductName = 44;
         private const uint PropertyIdPathAndName = 240;
 
         private readonly object _gate = new();
@@ -33,6 +35,8 @@ namespace EverythingToolbar.Platform.Search
 
         private SearchQuery? _resultListQuery;
         private int _resultListOffset;
+        private DateTime _nextPropertyRefresh;
+        private IReadOnlyList<string> _indexedApplicationNameProperties = [];
 
         public bool TryConnect()
         {
@@ -75,6 +79,7 @@ namespace EverythingToolbar.Platform.Search
             }
             _resultListQuery = null;
             _resultListOffset = 0;
+            _nextPropertyRefresh = default;
 
             if (_client != IntPtr.Zero)
             {
@@ -147,6 +152,32 @@ namespace EverythingToolbar.Platform.Search
                     return new List<SearchResult>();
 
                 return ReadResultsFromResultListLocked();
+            }
+            finally
+            {
+                Monitor.Exit(_gate);
+            }
+        }
+
+        public IReadOnlyList<string> GetIndexedApplicationNameProperties(CancellationToken cancellationToken)
+        {
+            if (!TryEnterGate(cancellationToken))
+                return [];
+
+            try
+            {
+                if (_client == IntPtr.Zero || DateTime.UtcNow < _nextPropertyRefresh)
+                    return _indexedApplicationNameProperties;
+
+                var properties = new List<string>(2);
+                if (Everything3_IsPropertyIndexed(_client, PropertyIdDescription))
+                    properties.Add("description");
+                if (Everything3_IsPropertyIndexed(_client, PropertyIdProductName))
+                    properties.Add("product-name");
+
+                _indexedApplicationNameProperties = properties;
+                _nextPropertyRefresh = DateTime.UtcNow.AddMinutes(1);
+                return properties;
             }
             finally
             {
@@ -471,6 +502,9 @@ namespace EverythingToolbar.Platform.Search
 
         [DllImport("Everything3.dll")]
         private static extern bool Everything3_IsDBLoaded(IntPtr client);
+
+        [DllImport("Everything3.dll")]
+        private static extern bool Everything3_IsPropertyIndexed(IntPtr client, uint propertyId);
 
         [DllImport("Everything3.dll")]
         private static extern IntPtr Everything3_CreateSearchState();

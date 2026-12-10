@@ -19,7 +19,7 @@
       <TextBlock
         Grid.Column="1"
         Margin="2 0"
-        h:HighlightedText.Source="{Binding HighlightedFileName, Mode=OneTime}"
+        h:HighlightedText.ResultName="{Binding Mode=OneTime}"
         FontSize="9pt"
         Foreground="{DynamicResource SearchResultFileName}"
         TextTrimming="CharacterEllipsis"
