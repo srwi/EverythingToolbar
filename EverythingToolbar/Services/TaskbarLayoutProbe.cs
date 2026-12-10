@@ -32,6 +32,7 @@ namespace EverythingToolbar.Services
 
         private const string TaskbarFrameAutomationId = "TaskbarFrame";
         private const string SystemTrayIconAutomationId = "SystemTrayIcon";
+        private const string NotifyItemIconAutomationId = "NotifyItemIcon";
         private const string WidgetsButtonAutomationId = "WidgetsButton";
 
         private IntPtr _cachedHandle;
@@ -87,7 +88,7 @@ namespace EverythingToolbar.Services
                         if (rect.Width <= 0 || rect.Height <= 0)
                             continue;
 
-                        if (child.Current.AutomationId is SystemTrayIconAutomationId)
+                        if (child.Current.AutomationId is SystemTrayIconAutomationId or NotifyItemIconAutomationId)
                         {
                             if (!IsInNotificationArea(rect, notificationArea))
                                 obstacles.Add(rect);
