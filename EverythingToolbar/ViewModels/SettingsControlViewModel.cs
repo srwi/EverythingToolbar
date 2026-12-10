@@ -28,22 +28,11 @@ namespace EverythingToolbar.ViewModels
 
         public void HideWindow() => _controller.Hide();
 
-        public bool TrySetSortBy(int index)
+        public bool CanSortBy(SortBy sortBy, bool descending)
         {
             int[] fastSortExceptions = [4, 8];
-            if (
-                _everythingClient.GetIsFastSort((SortBy)index, Settings.IsSortDescending)
-                || fastSortExceptions.Contains(index)
-            )
-            {
-                Settings.SortBy = index;
-                return true;
-            }
-
-            return false;
+            return _everythingClient.GetIsFastSort(sortBy, descending) || fastSortExceptions.Contains((int)sortBy);
         }
-
-        public void SetSortDescending(bool descending) => Settings.IsSortDescending = descending;
 
         public void TogglePreviewPane() => Settings.IsPreviewPaneEnabled = !Settings.IsPreviewPaneEnabled;
     }

@@ -23,6 +23,9 @@ namespace EverythingToolbar.Core.Data
 
         public string DisplayName => SettingsPage?.Name ?? FileName;
 
+        public string Extension =>
+            IsFile ? System.IO.Path.GetExtension(FullPathAndFileName).TrimStart('.') : string.Empty;
+
         public string HumanReadableFileSize
         {
             get

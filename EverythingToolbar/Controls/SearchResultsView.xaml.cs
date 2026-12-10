@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -42,6 +42,14 @@ namespace EverythingToolbar.Controls
         public SearchResultsView()
         {
             InitializeComponent();
+
+            // Kept alive by the handlers it adds to the list.
+            _ = new DetailsView(
+                SearchResultsListView,
+                _viewModel.Settings,
+                Ioc.Default.GetRequiredService<SearchState>(),
+                Ioc.Default.GetRequiredService<SettingsControlViewModel>()
+            );
 
             SearchResultsListView.PreviewKeyDown += OnKeyPressed;
             SearchResultsListView.SelectionChanged += OnListSelectionChanged;
@@ -484,7 +492,7 @@ namespace EverythingToolbar.Controls
 
         private void OnContextMenuOpening(object sender, ContextMenuEventArgs e)
         {
-            if (SelectedSearchResult is not { IsWindowsSetting: false })
+            if (SelectedSearchResult is not { IsWindowsSetting: false } || DetailsView.IsInHeader(e.OriginalSource))
                 return;
 
             if (_viewModel.IsSystemContextMenuDefault != (Keyboard.Modifiers == ModifierKeys.Shift))
