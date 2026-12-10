@@ -16,7 +16,8 @@ namespace EverythingToolbar.Controls
 {
     internal sealed class DetailsView
     {
-        public const string TemplateKey = "Details";
+        public const string NormalTemplateKey = "NormalTabular";
+        public const string CompactTemplateKey = "CompactTabular";
 
         private const string NameKey = "Name";
         private const string PathKey = "Path";
@@ -24,6 +25,7 @@ namespace EverythingToolbar.Controls
         private const double MinNameWidth = 120;
         private const double MinSizeWidth = 70;
         private const double MinColumnWidth = 40;
+        private const double NormalWidthScale = 1.15;
 
         // Below this, the name gets the path column's room: the path also shows in the tooltip and the preview.
         private const double ComfortableNameWidth = 200;
@@ -74,6 +76,7 @@ namespace EverythingToolbar.Controls
         private GridViewColumn? _nameColumn;
         private GridViewColumn? _sizeColumn;
         private bool _isActive;
+        private bool _isCompact;
         private bool _isFitting;
 
         public DetailsView(ListView listView, ISettings settings, SearchState searchState)
@@ -138,8 +141,17 @@ namespace EverythingToolbar.Controls
         {
             UnwatchColumns();
 
-            bool active = string.Equals(_settings.ItemTemplate, TemplateKey, StringComparison.OrdinalIgnoreCase);
-            if (!active)
+            bool isNormal = string.Equals(
+                _settings.ItemTemplate,
+                NormalTemplateKey,
+                StringComparison.OrdinalIgnoreCase
+            );
+            bool isCompact = string.Equals(
+                _settings.ItemTemplate,
+                CompactTemplateKey,
+                StringComparison.OrdinalIgnoreCase
+            );
+            if (!isNormal && !isCompact)
             {
                 if (_isActive)
                 {
@@ -153,6 +165,8 @@ namespace EverythingToolbar.Controls
             }
 
             _isActive = true;
+            _isCompact = isCompact;
+            ApplyDensityResources();
             _listView.ItemContainerStyle = (Style)_listView.FindResource("DetailsItemStyle");
             _listView.View = BuildGridView();
             UpdateSortGlyphs();
@@ -160,6 +174,17 @@ namespace EverythingToolbar.Controls
             // The header row only exists once the list has applied the template that comes with the view.
             _listView.Dispatcher.BeginInvoke(AlignHeaderRow, DispatcherPriority.Loaded);
         }
+
+        private void ApplyDensityResources()
+        {
+            _listView.Resources["DetailsNameFontSize"] = Pt(_isCompact ? 9 : 12);
+            _listView.Resources["DetailsSecondaryFontSize"] = Pt(_isCompact ? 9 : 10);
+            _listView.Resources["DetailsRowMargin"] = _isCompact
+                ? new Thickness(0, 3, 0, 3)
+                : new Thickness(0, 6, 0, 6);
+        }
+
+        private static double Pt(double points) => points * 96.0 / 72.0;
 
         private GridView BuildGridView()
         {
@@ -181,9 +206,11 @@ namespace EverythingToolbar.Controls
             {
                 var header = new DetailsColumnHeader(column);
                 _headers.Add(header);
-                var width = widths.TryGetValue(column.Key, out var saved) ? saved : column.DefaultWidth;
+                var width = widths.TryGetValue(column.Key, out var saved)
+                    ? saved
+                    : Math.Round(column.DefaultWidth * WidthScale);
                 if (column.SortBy == SortBy.Size)
-                    width = Math.Max(width, column.MinWidth);
+                    width = Math.Max(width, Math.Ceiling(column.MinWidth * WidthScale));
 
                 var gridColumn = new GridViewColumn
                 {
@@ -290,8 +317,12 @@ namespace EverythingToolbar.Controls
             _chosenWidths[gridColumn] = width;
         }
 
-        private static double MinWidth(GridViewColumn gridColumn) =>
-            gridColumn.Header is DetailsColumnHeader header ? header.Column.MinWidth : MinColumnWidth;
+        private double WidthScale => _isCompact ? 1.0 : NormalWidthScale;
+
+        private double MinWidth(GridViewColumn gridColumn) =>
+            Math.Ceiling(
+                (gridColumn.Header is DetailsColumnHeader header ? header.Column.MinWidth : MinColumnWidth) * WidthScale
+            );
 
         private void FitColumns()
         {
@@ -339,7 +370,7 @@ namespace EverythingToolbar.Controls
             if (widths[widest] < MinWidth(widest))
             {
                 widths[widest] = MinWidth(widest);
-                double sizeMinimum = _sizeColumn == null ? 0 : Math.Clamp(available, 0, MinSizeWidth);
+                double sizeMinimum = _sizeColumn == null ? 0 : Math.Clamp(available, 0, MinWidth(_sizeColumn));
                 var factor = (available - sizeMinimum) / (widths.Values.Sum() - sizeMinimum);
                 foreach (var gridColumn in widths.Keys.ToList())
                 {

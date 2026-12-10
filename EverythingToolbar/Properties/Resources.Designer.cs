@@ -411,11 +411,11 @@ namespace EverythingToolbar.Properties {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Details.
+        ///   Looks up a localized string similar to Compact (tabular).
         /// </summary>
-        public static string ItemTemplateDetails {
+        public static string ItemTemplateCompactTabular {
             get {
-                return ResourceManager.GetString("ItemTemplateDetails", resourceCulture);
+                return ResourceManager.GetString("ItemTemplateCompactTabular", resourceCulture);
             }
         }
         
@@ -434,6 +434,15 @@ namespace EverythingToolbar.Properties {
         public static string ItemTemplateNormalDetailed {
             get {
                 return ResourceManager.GetString("ItemTemplateNormalDetailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Normal (tabular).
+        /// </summary>
+        public static string ItemTemplateNormalTabular {
+            get {
+                return ResourceManager.GetString("ItemTemplateNormalTabular", resourceCulture);
             }
         }
         
