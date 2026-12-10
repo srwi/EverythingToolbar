@@ -151,10 +151,7 @@ namespace Peter
             oContextMenu.InvokeCommand(ref invoke);
         }
 
-        /// <summary>
-        /// The window the menu was opened from when it is ours (the search window), so dialogs a command opens
-        /// come up in front of it; otherwise this menu's own window.
-        /// </summary>
+        // Use the foreground window if it belongs to this thread so dialogs appear in front of it; otherwise use this menu's handle.
         private IntPtr GetOwnerWindow()
         {
             var foreground = GetForegroundWindow();

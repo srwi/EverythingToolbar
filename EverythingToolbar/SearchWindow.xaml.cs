@@ -185,11 +185,7 @@ namespace EverythingToolbar
             _hwndSource?.AddHook(WndProc);
         }
 
-        /// <summary>
-        /// The search window is created once and shown again every time, and a closed WPF window can't be shown
-        /// again. Alt+F4 or the window menu would leave the toolbar without a search window until it restarts,
-        /// so the window is dismissed the way Escape does it. Application.Shutdown ignores the cancellation.
-        /// </summary>
+        // Keep the singleton search window alive instead of closing it on Alt+F4 (Application.Shutdown ignores e.Cancel).
         protected override void OnClosing(CancelEventArgs e)
         {
             base.OnClosing(e);
