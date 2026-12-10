@@ -84,7 +84,11 @@
                 ItemTemplate="{Binding Settings.ItemTemplate, Converter={c:ItemTemplateConverter}}"
                 ItemsSource="{Binding SampleSearchResults}"
                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                ScrollViewer.VerticalScrollBarVisibility="Disabled" />
+                ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                <ListView.Resources>
+                  <Thickness x:Key="ListViewItemMargin">0</Thickness>
+                </ListView.Resources>
+              </ListView>
             </Border>
           </StackPanel>
         </Border>

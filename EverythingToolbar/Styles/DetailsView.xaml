@@ -57,10 +57,21 @@
               DockPanel.Dock="Right"
               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
               FontSize="8"
-              Text="{Binding SortGlyph}" />
+              Text="{Binding SortGlyph}">
+              <TextBlock.Style>
+                <Style TargetType="{x:Type TextBlock}">
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding SortGlyph}" Value="">
+                      <Setter Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
             <TextBlock
               VerticalAlignment="Center"
               Text="{Binding Title}"
+              TextAlignment="{Binding TextAlignment}"
               TextTrimming="CharacterEllipsis" />
           </DockPanel>
         </DataTemplate>

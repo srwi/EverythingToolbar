@@ -23,7 +23,7 @@ namespace EverythingToolbar.Controls
         private const string PathKey = "Path";
         private const double MinFillWidth = 80;
         private const double MinNameWidth = 120;
-        private const double MinSizeWidth = 70;
+        private const double MinSizeWidth = 58;
         private const double MinColumnWidth = 40;
         private const double NormalWidthScale = 1.15;
 
@@ -37,7 +37,16 @@ namespace EverythingToolbar.Controls
         [
             new(NameKey, SortBy.Name, () => Resources.SortByName, 260, MinNameWidth, "DetailsNameCell", false),
             new(PathKey, SortBy.Path, () => Resources.SortByPath, 300, MinFillWidth, "DetailsPathCell", false),
-            new("Size", SortBy.Size, () => Resources.SortBySize, MinSizeWidth, MinSizeWidth, "DetailsSizeCell", true),
+            new(
+                "Size",
+                SortBy.Size,
+                () => Resources.SortBySize,
+                MinSizeWidth,
+                MinSizeWidth,
+                "DetailsSizeCell",
+                true,
+                TextAlignment.Right
+            ),
             new(
                 "Extension",
                 SortBy.Extension,
@@ -543,7 +552,8 @@ namespace EverythingToolbar.Controls
             double DefaultWidth,
             double MinWidth,
             string CellTemplateKey,
-            bool DescendingFirst
+            bool DescendingFirst,
+            TextAlignment TextAlignment = TextAlignment.Left
         );
 
         internal sealed class DetailsColumnHeader(DetailsColumn column) : ObservableObject
@@ -553,6 +563,8 @@ namespace EverythingToolbar.Controls
             public DetailsColumn Column { get; } = column;
 
             public string Title { get; } = column.Title();
+
+            public TextAlignment TextAlignment { get; } = column.TextAlignment;
 
             public string SortGlyph
             {
