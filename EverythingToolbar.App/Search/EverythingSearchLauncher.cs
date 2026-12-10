@@ -17,6 +17,9 @@ namespace EverythingToolbar.App.Search
 
         public void OpenSearchInEverything(SearchState searchState, string filenameToHighlight = "")
         {
+            if (searchState.WindowsSettingsSearchTerm != null)
+                return;
+
             if (!File.Exists(settings.EverythingPath))
             {
                 notifier.ShowInformation("MessageBoxSelectEverythingExe");

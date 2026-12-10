@@ -364,6 +364,12 @@ namespace EverythingToolbar.Properties {
                 return ResourceManager.GetString("DefaultFilterFolder", resourceCulture);
             }
         }
+
+        public static string DefaultFilterWindowsSettings {
+            get {
+                return ResourceManager.GetString("DefaultFilterWindowsSettings", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Clamp.

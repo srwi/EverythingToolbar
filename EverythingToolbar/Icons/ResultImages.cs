@@ -28,6 +28,9 @@ namespace EverythingToolbar.Icons
         };
 
         private static readonly ISettings Settings = Ioc.Default.GetRequiredService<ISettings>();
+        private static readonly string SettingsIconPath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.Windows), "ImmersiveControlPanel", "SystemSettings.exe"
+        );
 
         private const int IconSize = 16;
         private const int PreviewIconSize = 64;
@@ -42,6 +45,7 @@ namespace EverythingToolbar.Icons
         private bool _iconLoadStarted;
         private bool _previewLoadStarted;
         private bool _useThumbnail;
+        private string IconPath => _result.IsWindowsSetting ? SettingsIconPath : _result.FullPathAndFileName;
 
         internal ResultImages(SearchResult result)
         {
@@ -76,13 +80,15 @@ namespace EverythingToolbar.Icons
 
             _useThumbnail = Settings.IsThumbnailsEnabled && IsImageFile;
 
-            if (ResultImageCache.TryGetRefinedIcon(_result.FullPathAndFileName, _useThumbnail, out var refinedIcon))
+            if (ResultImageCache.TryGetRefinedIcon(IconPath, _useThumbnail, out var refinedIcon))
             {
                 Icon = refinedIcon;
                 return;
             }
 
-            Icon = IconProvider.GetImage(_result.FullPathAndFileName, _result.IsFile, _useThumbnail ? IconSize : 32);
+            if (!_result.IsWindowsSetting)
+                Icon = IconProvider.GetImage(IconPath, _result.IsFile, _useThumbnail ? IconSize : 32);
+
             IconLoader.Enqueue(this, _useThumbnail);
         }
 
@@ -95,6 +101,12 @@ namespace EverythingToolbar.Icons
             // Load the regular icon first, then upgrade to a thumbnail if one is needed.
             Task.Run(() =>
             {
+                if (_result.IsWindowsSetting)
+                {
+                    PreviewImage = IconProvider.GetExactImage(IconPath, PreviewIconSize);
+                    return;
+                }
+
                 var path = _result.FullPathAndFileName;
                 var requiresThumbnail = IsImageFile && File.Exists(path);
 
@@ -137,13 +149,13 @@ namespace EverythingToolbar.Icons
                     : null;
             }
 
-            return IconProvider.GetExactImage(_result.FullPathAndFileName, 32);
+            return IconProvider.GetExactImage(IconPath, 32);
         }
 
         // Applied by IconLoader on the dispatcher once the refined icon is ready.
         internal void ApplyRefinedIcon(ImageSource icon)
         {
-            ResultImageCache.SetRefinedIcon(_result.FullPathAndFileName, _useThumbnail, icon);
+            ResultImageCache.SetRefinedIcon(IconPath, _useThumbnail, icon);
             Icon = icon;
         }
 

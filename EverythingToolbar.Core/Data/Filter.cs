@@ -6,6 +6,8 @@ namespace EverythingToolbar.Core.Data
         public string Icon { get; init; } = "";
         public string Search { get; init; } = "";
         public string Macro { get; init; } = "";
+        public bool IsWindowsSettings { get; init; }
+        public string PersistenceKey => IsWindowsSettings ? "settings:" : Name;
         public bool IsMatchCase { get; init; }
         public bool IsMatchWholeWord { get; init; }
         public bool IsMatchPath { get; init; }
@@ -23,12 +25,12 @@ namespace EverythingToolbar.Core.Data
             if (obj is not Filter item)
                 return false;
 
-            return Name.Equals(item.Name);
+            return IsWindowsSettings == item.IsWindowsSettings && Name.Equals(item.Name);
         }
 
         public override int GetHashCode()
         {
-            return Name.GetHashCode();
+            return System.HashCode.Combine(Name, IsWindowsSettings);
         }
 
         public string GetSearchPrefix(

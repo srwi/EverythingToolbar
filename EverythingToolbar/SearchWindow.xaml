@@ -53,6 +53,7 @@
             <Button
               Click="OpenSearchInEverything"
               Content="{Binding Source={markup:Service {x:Type appsearch:SearchSession}}, Path=TotalCount, Converter={c:SearchResultsCountConverter}}"
+              IsEnabled="{Binding Source={markup:Service {x:Type appsearch:SearchSession}}, Path=IsWindowsSettingsSearch, Converter={c:NotConverter}}"
               Style="{DynamicResource TabBarButtonStyle}"
               Visibility="{Binding Source={markup:Service {x:Type app:ISettings}}, Path=IsShowResultsCount, Converter={c:BoolToVisibilityConverter}}" />
           </Border>

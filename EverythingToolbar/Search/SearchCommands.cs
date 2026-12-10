@@ -146,7 +146,7 @@ namespace EverythingToolbar.Search
         }
 
         public void OpenSelected(SearchResult? target = null) =>
-            Act(target, RunOrOpen, hide: true, clearSelection: true);
+            Act(target, RunOrOpen, hide: true, clearSelection: true, fileOnly: false);
 
         public void OpenSelectedPath(SearchResult? target = null) =>
             Act(target, _actions.OpenPath, hide: true, clearSelection: true);
@@ -180,13 +180,16 @@ namespace EverythingToolbar.Search
 
         private void RunOrOpen(SearchResult item)
         {
-            if (!_customActions.TryRun(item))
+            if (item.IsWindowsSetting || !_customActions.TryRun(item))
                 _actions.Open(item);
         }
 
-        private void Act(SearchResult? target, Action<SearchResult> action, bool hide, bool clearSelection)
+        private void Act(SearchResult? target, Action<SearchResult> action, bool hide, bool clearSelection, bool fileOnly = true)
         {
             var item = target ?? _session.SelectedResult;
+            if (fileOnly && item is { IsWindowsSetting: true })
+                return;
+
             if (item != null)
                 action(item);
             if (hide)

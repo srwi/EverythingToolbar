@@ -118,7 +118,10 @@ namespace EverythingToolbar.Controls
             HasSelection = SelectedResult != null;
             PreviewActions.Clear();
 
-            if (SelectedResult == null)
+            if (SelectedResult != null)
+                AddAction(Properties.Resources.ContextMenuOpen, "\uE8A5", _viewModel.Open);
+
+            if (SelectedResult is not { IsWindowsSetting: false })
             {
                 ShowPathInfo = false;
                 ShowSizeInfo = false;
@@ -128,7 +131,6 @@ namespace EverythingToolbar.Controls
 
             UpdateFileInfoVisibility();
 
-            AddAction(Properties.Resources.ContextMenuOpen, "\uE8A5", _viewModel.Open);
             AddAction(Properties.Resources.ContextMenuOpenPath, "\uE838", _viewModel.OpenPath);
             AddAction(Properties.Resources.ContextMenuOpenWith, "\uE7AC", _viewModel.OpenWith);
             AddAction(Properties.Resources.ContextMenuShowInEverything, "\uF78B", _viewModel.ShowInEverything);

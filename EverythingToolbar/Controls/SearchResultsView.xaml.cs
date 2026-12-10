@@ -345,6 +345,9 @@ namespace EverythingToolbar.Controls
 
         private void OpenWithMouseClick()
         {
+            if (SelectedSearchResult is { IsWindowsSetting: true } && Keyboard.Modifiers != ModifierKeys.None)
+                return;
+
             switch (Keyboard.Modifiers)
             {
                 case ModifierKeys.Alt:
@@ -469,7 +472,7 @@ namespace EverythingToolbar.Controls
 
         private bool TryStartDragDrop(Point currentPosition)
         {
-            if (SelectedSearchResult == null)
+            if (SelectedSearchResult is not { IsWindowsSetting: false })
                 return false;
 
             var diff = _dragStart - currentPosition;
@@ -489,7 +492,7 @@ namespace EverythingToolbar.Controls
 
         private void OnContextMenuOpening(object sender, ContextMenuEventArgs e)
         {
-            if (SelectedSearchResult == null || DetailsView.IsInHeader(e.OriginalSource))
+            if (SelectedSearchResult is not { IsWindowsSetting: false } || DetailsView.IsInHeader(e.OriginalSource))
                 return;
 
             if (_viewModel.IsSystemContextMenuDefault != (Keyboard.Modifiers == ModifierKeys.Shift))
