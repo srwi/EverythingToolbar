@@ -23,6 +23,7 @@ namespace EverythingToolbar.Settings
             var viewModel = new UserInterfaceViewModel();
             DataContext = viewModel;
             ColorPickerPopup.DataContext = viewModel;
+            _ = new DetailsView(PreviewListView, viewModel.Settings, Ioc.Default.GetRequiredService<SearchState>());
         }
 
         private void OnColorPickerButtonClick(object sender, RoutedEventArgs e)
@@ -125,6 +126,7 @@ namespace EverythingToolbar.Settings
         }
 
         public SearchResult SampleSearchResult { get; }
+        public SearchResult[] SampleSearchResults { get; }
 
         public bool IsLauncher => Application.Current != null;
 
@@ -176,6 +178,7 @@ namespace EverythingToolbar.Settings
                 }
             );
 
+            SampleSearchResults = [SampleSearchResult];
             ResultImageCache.Get(SampleSearchResult).SetFixedIcon(imageSource);
         }
 

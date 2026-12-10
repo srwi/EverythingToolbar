@@ -90,6 +90,12 @@ namespace EverythingToolbar.Controls
                 handledEventsToo: true
             );
             listView.SizeChanged += (_, _) => AlignHeaderRow();
+            listView.Unloaded += (_, _) => UnwatchColumns();
+            listView.Loaded += (_, _) =>
+            {
+                if (_isActive && _chosenWidths.Count == 0)
+                    Apply();
+            };
 
             // The viewport takes its new width only after the list has been resized.
             listView.AddHandler(
