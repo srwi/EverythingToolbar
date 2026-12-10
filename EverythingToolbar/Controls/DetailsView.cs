@@ -10,17 +10,10 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EverythingToolbar.Core.Data;
-using EverythingToolbar.ViewModels;
 using Resources = EverythingToolbar.Properties.Resources;
 
 namespace EverythingToolbar.Controls
 {
-    /// <summary>
-    /// The Details view: one row per result with a column for each property, under a header row. Clicking a
-    /// column header sorts by it and clicking it again reverses the order; right-clicking the header chooses the
-    /// columns. The chosen columns and their widths are kept in the settings. The columns always fit the window:
-    /// the path column takes the width the others leave, and in a narrow window all of them give way.
-    /// </summary>
     internal sealed class DetailsView
     {
         public const string TemplateKey = "Details";
@@ -34,22 +27,30 @@ namespace EverythingToolbar.Controls
 
         // Below this, the name gets the path column's room: the path also shows in the tooltip and the preview.
         private const double ComfortableNameWidth = 200;
-        private const string SortAscendingGlyph = "";
-        private const string SortDescendingGlyph = "";
-        private const string CheckGlyph = "";
+        private const string SortAscendingGlyph = "\uE70E";
+        private const string SortDescendingGlyph = "\uE70D";
 
         // Sizes and dates sort largest and newest first on the first click, like File Explorer.
         private static readonly DetailsColumn[] AllColumns =
         [
-            new(NameKey, SortBy.Name, () => Resources.SortByName, 260, "DetailsNameCell", false),
-            new(PathKey, SortBy.Path, () => Resources.SortByPath, 300, "DetailsPathCell", false),
-            new("Size", SortBy.Size, () => Resources.SortBySize, MinSizeWidth, "DetailsSizeCell", true),
-            new("Extension", SortBy.Extension, () => Resources.SortByExtension, 70, "DetailsExtensionCell", false),
+            new(NameKey, SortBy.Name, () => Resources.SortByName, 260, MinNameWidth, "DetailsNameCell", false),
+            new(PathKey, SortBy.Path, () => Resources.SortByPath, 300, MinFillWidth, "DetailsPathCell", false),
+            new("Size", SortBy.Size, () => Resources.SortBySize, MinSizeWidth, MinSizeWidth, "DetailsSizeCell", true),
+            new(
+                "Extension",
+                SortBy.Extension,
+                () => Resources.SortByExtension,
+                70,
+                MinColumnWidth,
+                "DetailsExtensionCell",
+                false
+            ),
             new(
                 "DateModified",
                 SortBy.DateModified,
                 () => Resources.SortByDateModified,
                 115,
+                MinColumnWidth,
                 "DetailsDateModifiedCell",
                 true
             ),
@@ -62,7 +63,6 @@ namespace EverythingToolbar.Controls
         private readonly Style _defaultItemStyle;
         private readonly ISettings _settings;
         private readonly SearchState _searchState;
-        private readonly SettingsControlViewModel _settingsViewModel;
         private readonly List<DetailsColumnHeader> _headers = [];
 
         // The widths the user chose, apart from what fitting the window made of them.
@@ -76,17 +76,11 @@ namespace EverythingToolbar.Controls
         private bool _isActive;
         private bool _isFitting;
 
-        public DetailsView(
-            ListView listView,
-            ISettings settings,
-            SearchState searchState,
-            SettingsControlViewModel settingsViewModel
-        )
+        public DetailsView(ListView listView, ISettings settings, SearchState searchState)
         {
             _listView = listView;
             _settings = settings;
             _searchState = searchState;
-            _settingsViewModel = settingsViewModel;
             _defaultItemStyle = listView.ItemContainerStyle;
 
             listView.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(OnHeaderClicked));
@@ -114,9 +108,11 @@ namespace EverythingToolbar.Controls
             Apply();
         }
 
-        /// <summary>Whether a mouse event started in the header row, which has a menu of its own.</summary>
-        public static bool IsInHeader(object? source)
+        public bool IsInHeader(object? source)
         {
+            if (!_isActive)
+                return false;
+
             for (
                 var element = source as DependencyObject;
                 element is Visual;
@@ -180,9 +176,8 @@ namespace EverythingToolbar.Controls
                 var header = new DetailsColumnHeader(column);
                 _headers.Add(header);
                 var width = widths.TryGetValue(column.Key, out var saved) ? saved : column.DefaultWidth;
-                bool isSize = column.SortBy == SortBy.Size;
-                if (isSize)
-                    width = Math.Max(width, MinSizeWidth);
+                if (column.SortBy == SortBy.Size)
+                    width = Math.Max(width, column.MinWidth);
 
                 var gridColumn = new GridViewColumn
                 {
@@ -194,7 +189,7 @@ namespace EverythingToolbar.Controls
 
                 if (column.Key == NameKey)
                     _nameColumn = gridColumn;
-                if (isSize)
+                if (column.SortBy == SortBy.Size)
                     _sizeColumn = gridColumn;
                 if (column.Key == fillKey)
                     _fillColumn = gridColumn;
@@ -221,7 +216,7 @@ namespace EverythingToolbar.Controls
             if (!_isActive)
                 return;
 
-            if (FindDescendant<GridViewHeaderRowPresenter>(_listView) is { } headerRow)
+            if (SearchResultsView.FindVisualChild<GridViewHeaderRowPresenter>(_listView) is { } headerRow)
             {
                 var margin = ItemMargin();
                 headerRow.Margin = new Thickness(margin.Left, 0, margin.Right, 0);
@@ -289,18 +284,15 @@ namespace EverythingToolbar.Controls
             _chosenWidths[gridColumn] = width;
         }
 
-        private double MinWidth(GridViewColumn gridColumn) =>
-            gridColumn == _fillColumn ? MinFillWidth
-            : gridColumn == _nameColumn ? MinNameWidth
-            : gridColumn == _sizeColumn ? MinSizeWidth
-            : MinColumnWidth;
+        private static double MinWidth(GridViewColumn gridColumn) =>
+            gridColumn.Header is DetailsColumnHeader header ? header.Column.MinWidth : MinColumnWidth;
 
         private void FitColumns()
         {
             if (!_isActive || _isFitting || _fillColumn == null || _listView.View is not GridView view)
                 return;
 
-            var viewport = FindDescendant<ScrollViewer>(_listView)?.ViewportWidth ?? 0;
+            var viewport = SearchResultsView.FindVisualChild<ScrollViewer>(_listView)?.ViewportWidth ?? 0;
             if (viewport <= 0)
                 return;
 
@@ -370,7 +362,8 @@ namespace EverythingToolbar.Controls
                 var item = new MenuItem
                 {
                     Header = column.Title(),
-                    Icon = shown.Contains(column.Key) ? CheckGlyph : null,
+                    IsCheckable = true,
+                    IsChecked = shown.Contains(column.Key),
                     IsEnabled = column.Key != NameKey,
                     Tag = column.Key,
                 };
@@ -409,7 +402,7 @@ namespace EverythingToolbar.Controls
             bool isCurrent = _searchState.EffectiveSortBy == column.SortBy;
             bool descending = isCurrent ? !_searchState.EffectiveIsSortDescending : column.DescendingFirst;
 
-            if (!isCurrent && !_settingsViewModel.CanSortBy(column.SortBy, descending))
+            if (!isCurrent && !_searchState.CanSortBy(column.SortBy, descending))
             {
                 FluentMessageBox
                     .CreateRegular(
@@ -437,7 +430,17 @@ namespace EverythingToolbar.Controls
 
         private void OnSearchStateChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (_isActive)
+            if (
+                _isActive
+                && e.PropertyName
+                    is null
+                        or ""
+                        or nameof(SearchState.EffectiveSortBy)
+                        or nameof(SearchState.EffectiveIsSortDescending)
+                        or nameof(SearchState.SortBy)
+                        or nameof(SearchState.IsSortDescending)
+                        or nameof(SearchState.Filter)
+            )
                 _listView.Dispatcher.BeginInvoke(UpdateSortGlyphs);
         }
 
@@ -496,26 +499,12 @@ namespace EverythingToolbar.Controls
             );
         }
 
-        private static T? FindDescendant<T>(DependencyObject parent)
-            where T : DependencyObject
-        {
-            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
-            {
-                var child = VisualTreeHelper.GetChild(parent, i);
-                if (child is T match)
-                    return match;
-                if (FindDescendant<T>(child) is { } found)
-                    return found;
-            }
-
-            return null;
-        }
-
         internal sealed record DetailsColumn(
             string Key,
             SortBy SortBy,
             Func<string> Title,
             double DefaultWidth,
+            double MinWidth,
             string CellTemplateKey,
             bool DescendingFirst
         );

@@ -1,4 +1,3 @@
-using System.Linq;
 using EverythingToolbar.Core.Data;
 
 namespace EverythingToolbar.ViewModels
@@ -28,11 +27,7 @@ namespace EverythingToolbar.ViewModels
 
         public void HideWindow() => _controller.Hide();
 
-        public bool CanSortBy(SortBy sortBy, bool descending)
-        {
-            int[] fastSortExceptions = [4, 8];
-            return _everythingClient.GetIsFastSort(sortBy, descending) || fastSortExceptions.Contains((int)sortBy);
-        }
+        public bool CanSortBy(SortBy sortBy, bool descending) => _searchState.CanSortBy(sortBy, descending);
 
         public void TogglePreviewPane() => Settings.IsPreviewPaneEnabled = !Settings.IsPreviewPaneEnabled;
     }

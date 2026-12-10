@@ -38,17 +38,16 @@ namespace EverythingToolbar.Controls
         private readonly DispatcherTimer _busyIndicatorTimer;
         private const int BusyIndicatorDelayMilliseconds = 2000;
         private readonly SearchResultsViewModel _viewModel = Ioc.Default.GetRequiredService<SearchResultsViewModel>();
+        private readonly DetailsView _detailsView;
 
         public SearchResultsView()
         {
             InitializeComponent();
 
-            // Kept alive by the handlers it adds to the list.
-            _ = new DetailsView(
+            _detailsView = new DetailsView(
                 SearchResultsListView,
                 _viewModel.Settings,
-                Ioc.Default.GetRequiredService<SearchState>(),
-                Ioc.Default.GetRequiredService<SettingsControlViewModel>()
+                Ioc.Default.GetRequiredService<SearchState>()
             );
 
             SearchResultsListView.PreviewKeyDown += OnKeyPressed;
@@ -183,7 +182,7 @@ namespace EverythingToolbar.Controls
             return _scrollViewer;
         }
 
-        private static T? FindVisualChild<T>(DependencyObject parent)
+        internal static T? FindVisualChild<T>(DependencyObject parent)
             where T : DependencyObject
         {
             var childCount = VisualTreeHelper.GetChildrenCount(parent);
@@ -489,7 +488,7 @@ namespace EverythingToolbar.Controls
 
         private void OnContextMenuOpening(object sender, ContextMenuEventArgs e)
         {
-            if (SelectedSearchResult == null || DetailsView.IsInHeader(e.OriginalSource))
+            if (SelectedSearchResult == null || _detailsView.IsInHeader(e.OriginalSource))
                 return;
 
             if (_viewModel.IsSystemContextMenuDefault != (Keyboard.Modifiers == ModifierKeys.Shift))

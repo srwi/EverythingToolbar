@@ -107,9 +107,10 @@ namespace EverythingToolbar.App.Search
             Filter = _filterProvider.Filters[index];
         }
 
-        /// <summary>
-        /// Sorts by the given key, direction or both instead of the filter's, and searches once with the result.
-        /// </summary>
+        public bool CanSortBy(SortBy sortBy, bool descending) =>
+            _everythingClient.GetIsFastSort(sortBy, descending) || sortBy is SortBy.TypeName or SortBy.FileListFilename;
+
+        // Overrides the filter's sort and notifies listeners once after both settings are updated.
         public void SetSort(SortBy? sortBy = null, bool? descending = null)
         {
             _isSettingSort = true;
@@ -132,7 +133,7 @@ namespace EverythingToolbar.App.Search
                 _isSettingSort = false;
             }
 
-            OnPropertyChanged(nameof(EffectiveSortBy));
+            OnPropertyChanged(sortBy is not null ? nameof(EffectiveSortBy) : nameof(EffectiveIsSortDescending));
         }
 
         private string ApplyMacros(string searchTerm)
