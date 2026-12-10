@@ -14,9 +14,14 @@ namespace EverythingToolbar.Services
     /// The bounds of the taskbar's icon cluster (Start button plus the task buttons) and the elements a
     /// window placed on the taskbar must not overlap, all in screen pixels.
     /// </summary>
-    internal readonly record struct TaskbarLayout(Rect? IconCluster, IReadOnlyList<Rect> Obstacles, bool HasTray)
+    internal readonly record struct TaskbarLayout(
+        Rect? IconCluster,
+        IReadOnlyList<Rect> Obstacles,
+        bool HasTray,
+        bool Failed = false
+    )
     {
-        public bool IsMeasurable => IconCluster.HasValue || Obstacles.Count > 0;
+        public bool IsMeasurable => !Failed && (IconCluster.HasValue || Obstacles.Count > 0);
     }
 
     /// <summary>
@@ -33,6 +38,11 @@ namespace EverythingToolbar.Services
         private const string TaskbarFrameAutomationId = "TaskbarFrame";
         private const string SystemTrayIconAutomationId = "SystemTrayIcon";
         private const string WidgetsButtonAutomationId = "WidgetsButton";
+
+        // Each property read through Current is its own cross-process call into Explorer, so the frame's children
+        // are fetched with their bounds and ids in one call. Fewer calls also leave less room for an element to
+        // disappear halfway through a reflow.
+        private static readonly CacheRequest ChildBoundsRequest = CreateChildBoundsRequest();
 
         private IntPtr _cachedHandle;
         private AutomationElement? _cachedFrame;
@@ -79,20 +89,23 @@ namespace EverythingToolbar.Services
                     double maxIconDimension =
                         (isVertical ? taskbarRect.Height : taskbarRect.Width) * MaxIconClusterChildWidthRatio;
 
-                    foreach (
-                        AutomationElement child in frame.FindAll(TreeScope.Children, AutomationCondition.TrueCondition)
-                    )
+                    AutomationElementCollection children;
+                    using (ChildBoundsRequest.Activate())
+                        children = frame.FindAll(TreeScope.Children, AutomationCondition.TrueCondition);
+
+                    foreach (AutomationElement child in children)
                     {
-                        var rect = child.Current.BoundingRectangle;
+                        var rect = child.Cached.BoundingRectangle;
                         if (rect.Width <= 0 || rect.Height <= 0)
                             continue;
 
-                        if (child.Current.AutomationId is SystemTrayIconAutomationId)
+                        var automationId = child.Cached.AutomationId;
+                        if (automationId is SystemTrayIconAutomationId)
                         {
                             if (!IsInNotificationArea(rect, notificationArea))
                                 obstacles.Add(rect);
                         }
-                        else if (child.Current.AutomationId is WidgetsButtonAutomationId)
+                        else if (automationId is WidgetsButtonAutomationId)
                             obstacles.Add(rect);
                         else if ((isVertical ? rect.Height : rect.Width) <= maxIconDimension)
                             iconCluster = iconCluster.HasValue ? Rect.Union(iconCluster.Value, rect) : rect;
@@ -105,6 +118,7 @@ namespace EverythingToolbar.Services
                 _cachedFrame = null;
                 _cachedTrayIcons = null;
                 Logger.Warn(ex, "Could not measure the taskbar layout");
+                return new TaskbarLayout(null, obstacles, hasTray, Failed: true);
             }
 
             return new TaskbarLayout(iconCluster, obstacles, hasTray);
@@ -163,6 +177,14 @@ namespace EverythingToolbar.Services
             int width = r.right - r.left;
             int height = r.bottom - r.top;
             return width > 0 && height > 0 ? new Rect(r.left, r.top, width, height) : null;
+        }
+
+        private static CacheRequest CreateChildBoundsRequest()
+        {
+            var request = new CacheRequest { AutomationElementMode = AutomationElementMode.None };
+            request.Add(AutomationElement.BoundingRectangleProperty);
+            request.Add(AutomationElement.AutomationIdProperty);
+            return request;
         }
 
         private static PropertyCondition ById(string automationId) =>
