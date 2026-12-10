@@ -34,6 +34,13 @@ namespace EverythingToolbar.Settings
             Loaded += (_, _) => Dispatcher.BeginInvoke(() => ThisNavigationView.Navigate(typeof(About)));
         }
 
+        protected override void OnDeactivated(EventArgs e)
+        {
+            base.OnDeactivated(e);
+            if (Owner is SearchWindow)
+                Ioc.Default.GetRequiredService<SearchWindowController>().NotifyFocusLostToOutside();
+        }
+
         private void AddExternalPages()
         {
             foreach (var descriptor in ExternalPages)

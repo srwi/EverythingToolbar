@@ -1,5 +1,5 @@
 using System;
-using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.DependencyInjection;
@@ -48,9 +48,6 @@ namespace EverythingToolbar.Services
                     _window.Deactivated += OnWindowDeactivated;
                     _window.Showing += OnWindowShowing;
                     _window.Hidden += OnWindowHidden;
-
-                    if (Application.Current is { } app)
-                        app.Deactivated += OnApplicationDeactivated;
                 }
 
                 return _window;
@@ -126,11 +123,13 @@ namespace EverythingToolbar.Services
             {
                 // Keyboard focus leaving the window reports NewFocus == null even when it moves to our own
                 // attached toolbar box, which lives in a separate top-level window. Defer the hide so focus
-                // can settle, then keep the search open if the toolbar box or the settings window it opened has focus.
+                // can settle before deciding whether focus has left the search UI.
                 Window.Dispatcher.BeginInvoke(
                     new Action(() =>
                     {
-                        if (_toolbarBoxIsFocused?.Invoke() == true || Window.OwnedSettingsWindow?.IsActive == true)
+                        // Settings can also lose activation to one of its WPF dialogs.
+                        var foreground = HwndSource.FromHwnd(NativeMethods.GetForegroundWindow());
+                        if (_toolbarBoxIsFocused?.Invoke() == true || foreground?.Dispatcher == Window.Dispatcher)
                             return;
 
                         HideInternal();
@@ -238,17 +237,6 @@ namespace EverythingToolbar.Services
             _state = WindowState.Hidden;
             SetTemporaryPopupMode(false);
             Hidden?.Invoke(this, EventArgs.Empty);
-        }
-
-        // Closing on lost keyboard focus only works while the search window itself has focus.
-        // When an owned window (like Preferences) has focus instead, clicking another app deactivates
-        // the application without firing lost focus on the search window.
-        private void OnApplicationDeactivated(object? sender, EventArgs e)
-        {
-            if (_state != WindowState.Visible || _toolbarBoxIsFocused?.Invoke() == true)
-                return;
-
-            HideInternal();
         }
 
         private void RunOnUi(Action action)
