@@ -409,6 +409,15 @@ namespace EverythingToolbar.Properties {
                 return ResourceManager.GetString("ItemTemplateCompactDetailed", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Details.
+        /// </summary>
+        public static string ItemTemplateDetails {
+            get {
+                return ResourceManager.GetString("ItemTemplateDetails", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Normal.

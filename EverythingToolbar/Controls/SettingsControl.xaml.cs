@@ -2,6 +2,7 @@
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using CommunityToolkit.Mvvm.DependencyInjection;
+using EverythingToolbar.Core.Data;
 using EverythingToolbar.Settings;
 using EverythingToolbar.ViewModels;
 
@@ -22,9 +23,21 @@ namespace EverythingToolbar.Controls
 
         private void OpenSettingsWindow(object sender, RoutedEventArgs e)
         {
-            _viewModel.HideWindow();
-            Window settings = new SettingsWindow();
-            settings.Show();
+            if (Window.GetWindow(this) is not SearchWindow searchWindow)
+                return;
+
+            if (searchWindow.OwnedSettingsWindow is { } existing)
+            {
+                if (existing.WindowState == WindowState.Minimized)
+                    existing.WindowState = WindowState.Normal;
+
+                existing.Activate();
+                return;
+            }
+
+            // An owned window inherits its owner's topmost Z order.
+            searchWindow.Topmost = false;
+            new SettingsWindow { Owner = searchWindow }.Show();
         }
 
         private void OnSortByMenuOpened(object sender, RoutedEventArgs e)
@@ -37,9 +50,13 @@ namespace EverythingToolbar.Controls
             if (sender is not MenuItem selectedItem)
                 return;
 
-            int selectedIndex = SortByMenu.Items.IndexOf(selectedItem);
+            var sortBy = (SortBy)SortByMenu.Items.IndexOf(selectedItem);
 
-            if (!_viewModel.TrySetSortBy(selectedIndex))
+            if (_viewModel.CanSortBy(sortBy, _viewModel.SearchState.EffectiveIsSortDescending))
+            {
+                _viewModel.SearchState.SetSort(sortBy: sortBy);
+            }
+            else
             {
                 FluentMessageBox
                     .CreateRegular(
@@ -48,25 +65,19 @@ namespace EverythingToolbar.Controls
                     )
                     .ShowDialogAsync();
             }
-            else
-            {
-                _viewModel.SearchState.UseSettingsSortKey();
-            }
 
             SelectSortType();
         }
 
         private void OnSortAscendingClicked(object sender, RoutedEventArgs e)
         {
-            _viewModel.SearchState.UseSettingsSortDirection();
-            _viewModel.SetSortDescending(false);
+            _viewModel.SearchState.SetSort(descending: false);
             SelectSortType();
         }
 
         private void OnSortDescendingClicked(object sender, RoutedEventArgs e)
         {
-            _viewModel.SearchState.UseSettingsSortDirection();
-            _viewModel.SetSortDescending(true);
+            _viewModel.SearchState.SetSort(descending: true);
             SelectSortType();
         }
 

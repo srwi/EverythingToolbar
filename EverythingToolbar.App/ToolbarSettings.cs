@@ -53,6 +53,12 @@ namespace EverythingToolbar.App
         [Option(DefaultValue = "Normal")]
         string ItemTemplate { get; set; }
 
+        [Option(DefaultValue = "Name,Path,Size,DateModified")]
+        string DetailsColumns { get; set; }
+
+        [Option(DefaultValue = "")]
+        string DetailsColumnWidths { get; set; }
+
         [Option(DefaultValue = false)]
         bool IsAutoApplyCustomActions { get; set; }
 
