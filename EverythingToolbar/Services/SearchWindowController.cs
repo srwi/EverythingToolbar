@@ -48,6 +48,9 @@ namespace EverythingToolbar.Services
                     _window.Deactivated += OnWindowDeactivated;
                     _window.Showing += OnWindowShowing;
                     _window.Hidden += OnWindowHidden;
+
+                    if (Application.Current is { } app)
+                        app.Deactivated += OnApplicationDeactivated;
                 }
 
                 return _window;
@@ -227,17 +230,11 @@ namespace EverythingToolbar.Services
 
         private void OnWindowShowing(object? sender, ShowingEventArgs e)
         {
-            if (Application.Current is { } app)
-                app.Deactivated += OnApplicationDeactivated;
-
             Showing?.Invoke(this, EventArgs.Empty);
         }
 
         private void OnWindowHidden(object? sender, EventArgs e)
         {
-            if (Application.Current is { } app)
-                app.Deactivated -= OnApplicationDeactivated;
-
             _state = WindowState.Hidden;
             SetTemporaryPopupMode(false);
             Hidden?.Invoke(this, EventArgs.Empty);
