@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Runtime.Loader;
 using System.Threading;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.Mvvm.Messaging;
@@ -46,6 +47,15 @@ namespace EverythingToolbar.Deskband
                 var path = resolver.ResolveAssemblyToPath(name);
                 return path != null ? componentContext.LoadFromAssemblyPath(path) : null;
             };
+
+            // Reject Direct Manipulation on all WPF windows created inside Explorer's process so
+            // precision touchpad scrolling falls back to WM_MOUSEWHEEL instead of being swallowed
+            // by Explorer's own Direct Manipulation manager (issue #852).
+            EventManager.RegisterClassHandler(
+                typeof(Window),
+                FrameworkElement.LoadedEvent,
+                new RoutedEventHandler(OnAnyWindowLoaded)
+            );
         }
 
         public Server()
@@ -83,6 +93,32 @@ namespace EverythingToolbar.Deskband
                     Clipboard.SetText(e.ToString());
                 }
             }
+        }
+
+        private static void OnAnyWindowLoaded(object sender, RoutedEventArgs e)
+        {
+            if (sender is Window window && PresentationSource.FromVisual(window) is HwndSource hwndSource)
+            {
+                hwndSource.RemoveHook(RejectDirectManipulation);
+                hwndSource.AddHook(RejectDirectManipulation);
+            }
+        }
+
+        private static IntPtr RejectDirectManipulation(
+            IntPtr hwnd,
+            int msg,
+            IntPtr wParam,
+            IntPtr lParam,
+            ref bool handled
+        )
+        {
+            const int DmPointerHitTest = 0x0250;
+            if (msg == DmPointerHitTest)
+            {
+                handled = true;
+            }
+
+            return IntPtr.Zero;
         }
 
         public void Dummy() { }
