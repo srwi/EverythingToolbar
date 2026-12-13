@@ -435,14 +435,17 @@ namespace EverythingToolbar.Platform.Search
                 case ErrorCode.ErrorInvalidCall:
                     Logger.Error("Invalid call.");
                     break;
+                case ErrorCode.ErrorInvalidRequest:
+                    Logger.Error("Invalid request data, request data first.");
+                    break;
+                case ErrorCode.ErrorInvalidParameter:
+                    Logger.Error("Invalid parameter.");
+                    break;
                 case ErrorCode.Ok:
                     break;
                 default:
-                    throw new ArgumentOutOfRangeException(
-                        nameof(lastError),
-                        lastError,
-                        "Got invalid Everything error code."
-                    );
+                    Logger.Error("Got unknown Everything error code: {ErrorCode}.", lastError);
+                    break;
             }
         }
 
@@ -561,6 +564,8 @@ namespace EverythingToolbar.Platform.Search
             ErrorCreateThread,
             ErrorInvalidIndex,
             ErrorInvalidCall,
+            ErrorInvalidRequest,
+            ErrorInvalidParameter,
         }
 
         [DllImport("Everything64.dll", CharSet = CharSet.Unicode)]
