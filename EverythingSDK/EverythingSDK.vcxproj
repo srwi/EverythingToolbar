@@ -118,6 +118,7 @@
     </Lib>
     <Link>
       <OutputFile>$(OutDir)Everything64.dll</OutputFile>
+      <ModuleDefinitionFile>$(ProjectDir)src\Everything64.def</ModuleDefinitionFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -166,6 +167,7 @@
     </Lib>
     <Link>
       <OutputFile>$(OutDir)Everything64.dll</OutputFile>
+      <ModuleDefinitionFile>$(ProjectDir)src\Everything64.def</ModuleDefinitionFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">
