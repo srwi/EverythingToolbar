@@ -167,8 +167,8 @@ namespace EverythingToolbar.Launcher
         {
             try
             {
-                var iconPath = Utils.GetThemedAppIconPath();
-                var iconUri = new Uri("pack://application:,,,/" + iconPath);
+                string iconPath = Utils.GetThemedAppIconPath();
+                Uri iconUri = new Uri("pack://siteoforigin:,,,/" + iconPath);
                 Icon = new BitmapImage(iconUri);
             }
             catch (Exception e)
