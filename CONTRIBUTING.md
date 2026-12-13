@@ -24,8 +24,23 @@ AI tools are welcome as part of your workflow, but please review their output ca
 
 ## Building from Source
 
-1. Open the solution in Visual Studio with .NET 8.0 support
-2. Disable code signing in project properties
+1. Open `EverythingToolbar.sln` in Visual Studio 2022 (with .NET 8.0 and the C++ `v143` toolset installed) or use the Visual Studio Developer Command Prompt.
+2. `Directory.Build.props` enables strong-name signing (`SignAssembly=true`) using `EverythingToolbar.snk`, which is not checked into the repository. For local CLI builds, pass `/p:SignAssembly=false`:
+   ```powershell
+   nuget restore
+   MSBuild EverythingToolbar.sln /p:Configuration=Release /p:Platform=x64 /p:SignAssembly=false
+   ```
+   *(Use Visual Studio / `MSBuild` rather than `dotnet build`, as the solution includes native C++ `.vcxproj` SDK projects.)*
 3. Choose your build target:
-   - **Deskband**: Build `EverythingToolbar.Deskband` project, then run `/tools/install_deskband.cmd` as administrator
-   - **Search icon**: Set `EverythingToolbar.Launcher` as startup project and start debugging
+   - **Deskband**: Build `EverythingToolbar.Deskband`, then run `tools/install_deskband.cmd` as administrator.
+   - **Launcher**: Set `EverythingToolbar.Launcher` as the startup project and start debugging.
+
+## Formatting
+
+CI checks C# and XAML formatting using the local `.NET` tools defined in `.config/dotnet-tools.json`:
+
+```powershell
+dotnet tool restore
+dotnet csharpier format .
+dotnet xstyler -r -d . -c Settings.XamlStyler
+```
