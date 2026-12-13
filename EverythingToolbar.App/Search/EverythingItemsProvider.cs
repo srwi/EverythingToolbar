@@ -12,19 +12,8 @@ namespace EverythingToolbar.App.Search
         private readonly IEverythingClient _client;
         private readonly SearchQuery _query;
 
-        private bool _isBusy;
-        public bool IsBusy
-        {
-            get => _isBusy;
-            private set
-            {
-                if (_isBusy != value)
-                {
-                    _isBusy = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsBusy)));
-                }
-            }
-        }
+        private int _inFlightCount;
+        public bool IsBusy => Volatile.Read(ref _inFlightCount) > 0;
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -70,14 +59,17 @@ namespace EverythingToolbar.App.Search
             if (task.IsCompleted)
                 return await task;
 
-            IsBusy = true;
+            if (Interlocked.Increment(ref _inFlightCount) == 1)
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsBusy)));
+
             try
             {
                 return await task;
             }
             finally
             {
-                IsBusy = false;
+                if (Interlocked.Decrement(ref _inFlightCount) == 0)
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsBusy)));
             }
         }
     }
