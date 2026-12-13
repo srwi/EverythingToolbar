@@ -22,6 +22,7 @@ namespace EverythingToolbar.Launcher
         private readonly string _taskbarShortcutPath = Utils.GetTaskbarShortcutPath();
         private readonly TrayIcon _icon;
         private bool _iconUpdateRequired;
+        private bool _isConfirmingClose;
         private FileSystemWatcher? _watcher;
         private RegistryValueWatcher? _taskbarAlignmentWatcher;
         private readonly WindowsPolicy _windowsPolicy = Ioc.Default.GetRequiredService<WindowsPolicy>();
@@ -233,32 +234,38 @@ namespace EverythingToolbar.Launcher
             }
         }
 
-        private async void OnClosing(object sender, CancelEventArgs e)
+        private async void OnClosing(object? sender, CancelEventArgs e)
         {
-            if (CurrentStep == 0 && !_windowsPolicy.IsTaskbarWindowActive())
+            if (CurrentStep != 0 || _windowsPolicy.IsTaskbarWindowActive())
             {
-                var result = await FluentMessageBox
-                    .CreateYesNo(
-                        Properties.Resources.SetupAssistantExitWarningText,
-                        Properties.Resources.SetupAssistantExitWarningTitle
-                    )
-                    .ShowDialogAsync();
-                var disableSetupAssistant = result == MessageBoxResult.Primary;
-                if (disableSetupAssistant)
+                if (_iconUpdateRequired)
                 {
-                    _settings.IsSetupAssistantDisabled = disableSetupAssistant;
-                    // Ensuring the user can access the setup assistant
-                    _settings.IsTrayIconEnabled = disableSetupAssistant;
+                    _settings.IconName = Utils.GetThemedAppIconPath();
+                    WeakReferenceMessenger.Default.Send(new TaskbarPinIconChanged(_settings.IconName));
                 }
-                else
-                {
-                    e.Cancel = true;
-                }
+                return;
             }
-            else if (_iconUpdateRequired)
+
+            e.Cancel = true;
+            if (_isConfirmingClose)
+                return;
+
+            _isConfirmingClose = true;
+            MessageBoxResult result = await FluentMessageBox
+                .CreateYesNo(
+                    Properties.Resources.SetupAssistantExitWarningText,
+                    Properties.Resources.SetupAssistantExitWarningTitle
+                )
+                .ShowDialogAsync();
+            _isConfirmingClose = false;
+
+            if (result == MessageBoxResult.Primary)
             {
-                _settings.IconName = Utils.GetThemedAppIconPath();
-                WeakReferenceMessenger.Default.Send(new TaskbarPinIconChanged(_settings.IconName));
+                _settings.IsSetupAssistantDisabled = true;
+                // Ensuring the user can access the setup assistant
+                _settings.IsTrayIconEnabled = true;
+                Closing -= OnClosing;
+                _ = Dispatcher.InvokeAsync(Close);
             }
         }
 
