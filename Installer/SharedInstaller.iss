@@ -81,7 +81,7 @@ end;
 
 function IsWindows11OrLater: Boolean;
 begin
-  Result := GetWindowsVersion >= $0A00016B;
+  Result := GetWindowsVersion >= $0A0055F0;
 end;
 
 procedure KillAppIfRunning;
