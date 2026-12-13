@@ -309,9 +309,12 @@ namespace EverythingToolbar.Launcher
                     }
                     catch (Exception ex)
                     {
-                        FluentMessageBox
-                            .CreateError(ex.Message, EverythingToolbar.Properties.Resources.MessageBoxErrorTitle)
-                            .ShowDialogAsync();
+                        MessageBox.Show(
+                            ex.Message,
+                            EverythingToolbar.Properties.Resources.MessageBoxErrorTitle,
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Error
+                        );
                     }
                 }
             }
