@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   check_formatting:
-    runs-on: windows-2025
+    runs-on: ubuntu-latest
     name: Check Formatting
     timeout-minutes: 10
     steps:
