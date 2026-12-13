@@ -567,7 +567,7 @@ namespace EverythingToolbar.Platform.Search
         private static extern uint Everything_SetSearchW(string lpSearchString);
 
         [DllImport("Everything64.dll", CharSet = CharSet.Unicode)]
-        private static extern uint Everything_SetInstanceName(string lpInstanceName);
+        private static extern void Everything_SetInstanceName(string lpInstanceName);
 
         [DllImport("Everything64.dll")]
         private static extern void Everything_SetMatchPath(bool bEnable);

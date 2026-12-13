@@ -96,6 +96,8 @@ static volatile LONG _Everything_InterlockedCount = 0;
 static CRITICAL_SECTION _Everything_cs;
 static HWND _Everything_ReplyWindow = 0;
 static DWORD _Everything_ReplyID = 0;
+// The query worker reads the instance name while its caller holds _Everything_cs.
+static SRWLOCK _Everything_InstanceNameLock = SRWLOCK_INIT;
 static wchar_t _Everything_InstanceName[256] = {0}; // The maximum length for lpszClassName is 256
 static BOOL (WINAPI *_Everything_pChangeWindowMessageFilterEx)(HWND hWnd,UINT message,DWORD action,_EVERYTHING_PCHANGEFILTERSTRUCT pChangeFilterStruct) = 0;
 static HANDLE _Everything_user32_hdll = NULL;
@@ -139,12 +141,18 @@ void es_wstring_cat(wchar_t* buf, const wchar_t* s)
 static HWND es_find_instance_window()
 {
 	wchar_t window_class[ES_BUF_SIZE];
+	wchar_t instance_name[ARRAYSIZE(_Everything_InstanceName)];
+
+	AcquireSRWLockShared(&_Everything_InstanceNameLock);
+	CopyMemory(instance_name, _Everything_InstanceName, sizeof(instance_name));
+	ReleaseSRWLockShared(&_Everything_InstanceNameLock);
+
 	*window_class = 0;
 	es_wstring_cat(window_class, EVERYTHING_IPC_WNDCLASSW);
 
-	if (*_Everything_InstanceName != 0)
+	if (*instance_name != 0)
 	{
-		if (wcslen(_Everything_InstanceName) > 
+		if (wcslen(instance_name) >
 			((sizeof(window_class)
 				- sizeof(EVERYTHING_IPC_WNDCLASSW)
 				- sizeof(L"_(")
@@ -157,7 +165,7 @@ static HWND es_find_instance_window()
 		}
 
 		es_wstring_cat(window_class, L"_(");
-		es_wstring_cat(window_class, _Everything_InstanceName);
+		es_wstring_cat(window_class, instance_name);
 		es_wstring_cat(window_class, L")");
 	}
 
@@ -710,17 +718,20 @@ static void _Everything_GetSearchTextA(LPSTR buf)
 
 void EVERYTHINGAPI Everything_SetInstanceName(LPCWSTR name)
 {
-	if (name == 0)
+	if (!name)
 	{
-		*_Everything_InstanceName = 0;
-		return;
+		name = L"";
 	}
-	if (wcslen(name) > (sizeof(_Everything_InstanceName) / sizeof(wchar_t)))
+
+	size_t length = wcsnlen(name, ARRAYSIZE(_Everything_InstanceName));
+	if (length == ARRAYSIZE(_Everything_InstanceName))
 	{
 		return;
 	}
 
-	wcscpy(_Everything_InstanceName, name);
+	AcquireSRWLockExclusive(&_Everything_InstanceNameLock);
+	CopyMemory(_Everything_InstanceName, name, (length + 1) * sizeof(*name));
+	ReleaseSRWLockExclusive(&_Everything_InstanceNameLock);
 }
 
 static DWORD EVERYTHINGAPI _Everything_query_thread_proc(void *param)
