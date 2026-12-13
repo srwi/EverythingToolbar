@@ -224,8 +224,17 @@ namespace EverythingToolbar.App.Search
             }
             catch (Exception e)
             {
-                // Leave the page marked as loading so the next access retries.
                 Logger.Debug(e, "Failed to load page {0}.", index);
+
+                if (cancellationToken.IsCancellationRequested)
+                    return;
+
+                // Clear the loading marker so the next access retries.
+                if (_pages.TryGetValue(index, out List<T>? page) && page == null)
+                {
+                    _pages.Remove(index);
+                    RemovePageTracking(index);
+                }
             }
         }
 
