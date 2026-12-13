@@ -101,6 +101,8 @@ namespace EverythingToolbar.Platform.Search
 
             lock (_gate)
             {
+                EnsureInitialized();
+
                 if (startIndex == 0 && query == _resultListQuery)
                     return Task.FromResult(ReadResultsFromResultList());
 
@@ -123,6 +125,8 @@ namespace EverythingToolbar.Platform.Search
 
             lock (_gate)
             {
+                EnsureInitialized();
+
                 if (startIndex == 0 && query == _resultListQuery)
                     return ReadResultsFromResultList();
 
@@ -569,7 +573,7 @@ namespace EverythingToolbar.Platform.Search
         }
 
         [DllImport("Everything64.dll", CharSet = CharSet.Unicode)]
-        private static extern uint Everything_SetSearchW(string lpSearchString);
+        private static extern void Everything_SetSearchW(string lpSearchString);
 
         [DllImport("Everything64.dll", CharSet = CharSet.Unicode)]
         private static extern void Everything_SetInstanceName(string lpInstanceName);
@@ -654,6 +658,6 @@ namespace EverythingToolbar.Platform.Search
         private static extern void Everything_SetReplyID(uint id);
 
         [DllImport("Everything64.dll")]
-        private static extern bool Everything_IsQueryReply(uint message, IntPtr wParam, IntPtr lParam, long nId);
+        private static extern bool Everything_IsQueryReply(uint message, IntPtr wParam, IntPtr lParam, uint dwId);
     }
 }
