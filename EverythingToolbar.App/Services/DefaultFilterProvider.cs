@@ -45,8 +45,8 @@ namespace EverythingToolbar.App.Services
                     Icon = Glyph("\xE8D6"),
                     Macro = "audio",
                     Search =
-                        "ext:aac;ac3;aif;aifc;aiff;au;cda;dts;fla;flac;it;m1a;m2a;m3u;m4a;mid;"
-                        + "midi;mka;mod;mp2;mp3;mpa;ogg;ra;rmi;spc;rmi;snd;umx;voc;wav;wma;xm",
+                        "ext:aac;ac3;adt;adts;aif;aifc;aiff;amr;ape;au;cda;dts;ec3;fla;flac;lpcm;m1a;m2a;m3u;m3u8;"
+                        + "m4a;m4b;m4p;mid;midi;mka;mp2;mp3;mpa;mpc;oga;ogg;opus;ra;rmi;snd;wav;wax;weba;wma",
                 },
                 new()
                 {
@@ -54,9 +54,8 @@ namespace EverythingToolbar.App.Services
                     Icon = Glyph("\xE7B8"),
                     Macro = "zip",
                     Search =
-                        "ext:7z;ace;arj;bz2;cab;gz;gzip;jar;r00;r01;r02;r03;r04;r05;r06;r07;"
-                        + "r08;r09;r10;r11;r12;r13;r14;r15;r16;r17;r18;r19;r20;r21;r22;r23;r24;"
-                        + "r25;r26;r27;r28;r29;rar;tar;tgz;z;zip",
+                        "ext:7z;ace;arj;bz2;cab;gz;gzip;jar;r00;r01;r02;r03;r04;r05;r06;r07;r08;r09;r10;r11;r12;"
+                        + "r13;r14;r15;r16;r17;r18;r19;r20;r21;r22;r23;r24;r25;r26;r27;r28;r29;rar;tar;tgz;z;zip",
                 },
                 new()
                 {
@@ -64,23 +63,26 @@ namespace EverythingToolbar.App.Services
                     Icon = Glyph("\xF585"),
                     Macro = "doc",
                     Search =
-                        "ext:c;chm;cpp;csv;cxx;doc;docm;docx;dot;dotm;dotx;h;hpp;htm;html;hxx;"
-                        + "ini;java;lua;mht;mhtml;odt;pdf;potx;potm;ppam;ppsm;ppsx;pps;ppt;pptm;"
-                        + "pptx;rtf;sldm;sldx;thmx;txt;vsd;wpd;wps;wri;xlam;xls;xlsb;xlsm;xlsx;xltm;xltx;xml",
+                        "ext:asm;c;cc;chm;cpp;cs;css;csv;cxx;doc;docm;docx;dot;dotm;dotx;efu;epub;h;hpp;htm;html;hxx;"
+                        + "ini;java;js;json;lua;md;mht;mhtml;mobi;odp;ods;odt;ofd;pdf;php;pl;potm;potx;ppam;pps;ppsm;"
+                        + "ppsx;ppt;pptm;pptx;ps1xml;pssc;pub;py;rtf;sldm;sldx;sql;tsv;txt;vb;vsd;wpd;wps;wri;"
+                        + "xlam;xls;xlsb;xlsm;xlsx;xltm;xltx;xml;xsl",
                 },
                 new()
                 {
                     Name = names.Executable,
                     Icon = Glyph("\xECAA"),
                     Macro = "exe",
-                    Search = "ext:bat;cmd;exe;msi;msp;scr",
+                    Search = "ext:bat;cmd;exe;msi;msp;msu;ps1;scr;vbs",
                 },
                 new()
                 {
                     Name = names.Picture,
                     Icon = Glyph("\xE8B9"),
                     Macro = "pic",
-                    Search = "ext:ani;bmp;gif;ico;jpe;jpeg;jpg;pcx;png;psd;tga;tif;tiff;webp;wmf",
+                    Search =
+                        "ext:ani;apng;avif;avifs;bmp;bpg;cur;dds;gif;heic;heics;heif;heifs;hif;ico;jfi;jfif;jif;"
+                        + "jpe;jpeg;jpg;jxl;jxr;pcx;png;psb;psd;svg;tga;tif;tiff;wdp;webp;wmf",
                 },
                 new()
                 {
@@ -88,11 +90,10 @@ namespace EverythingToolbar.App.Services
                     Icon = Glyph("\xE714"),
                     Macro = "video",
                     Search =
-                        "ext:3g2;3gp;3gp2;3gpp;amr;amv;asf;avi;bdmv;bik;d2v;divx;drc;dsa;dsm;"
-                        + "dss;dsv;evo;f4v;flc;fli;flic;flv;hdmov;ifo;ivf;m1v;m2p;m2t;m2ts;m2v;"
-                        + "m4b;m4p;m4v;mkv;mp2v;mp4;mp4v;mpe;mpeg;mpg;mpls;mpv2;mpv4;mov;mts;ogm;"
-                        + "ogv;pss;pva;qt;ram;ratdvd;rm;rmm;rmvb;roq;rpm;smil;smk;swf;tp;tpr;ts;"
-                        + "vob;vp6;webm;wm;wmp;wmv",
+                        "ext:3g2;3gp;3gp2;3gpp;amv;asf;asx;avi;bdmv;bik;d2v;divx;drc;dsa;dsm;dss;dsv;evo;f4v;flc;"
+                        + "fli;flic;flv;hdmov;ifo;ivf;m1v;m2p;m2t;m2ts;m2v;m4v;mkv;mod;mov;mp2v;mp4;mp4v;mpe;mpeg;"
+                        + "mpg;mpls;mpv2;mpv4;mts;ogm;ogv;ogx;pss;pva;qt;ram;ratdvd;rm;rmm;rmvb;roq;rpm;smil;smk;"
+                        + "swf;tod;tp;tpr;ts;tts;uvu;vob;vp6;webm;wm;wmp;wmv;wmx;wvx",
                 },
             ];
 
