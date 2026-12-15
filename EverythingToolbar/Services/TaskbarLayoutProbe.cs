@@ -14,14 +14,9 @@ namespace EverythingToolbar.Services
     /// The bounds of the taskbar's icon cluster (Start button plus the task buttons) and the elements a
     /// window placed on the taskbar must not overlap, all in screen pixels.
     /// </summary>
-    internal readonly record struct TaskbarLayout(
-        Rect? IconCluster,
-        IReadOnlyList<Rect> Obstacles,
-        bool HasTray,
-        bool Failed = false
-    )
+    internal readonly record struct TaskbarLayout(Rect? IconCluster, IReadOnlyList<Rect> Obstacles, bool HasTray)
     {
-        public bool IsMeasurable => !Failed && (IconCluster.HasValue || Obstacles.Count > 0);
+        public bool IsMeasurable => IconCluster.HasValue || Obstacles.Count > 0;
     }
 
     /// <summary>
@@ -53,7 +48,8 @@ namespace EverythingToolbar.Services
         /// False re-reads the positions of the elements found last time instead of searching for them
         /// again. Valid while a reflow is settling, where things move but none come or go.
         /// </param>
-        public TaskbarLayout Measure(IntPtr taskbarHandle, bool refreshElements)
+        /// <returns>Null if the measurement failed.</returns>
+        public TaskbarLayout? Measure(IntPtr taskbarHandle, bool refreshElements)
         {
             var obstacles = new List<Rect>();
             Rect? iconCluster = null;
@@ -119,7 +115,7 @@ namespace EverythingToolbar.Services
                 _cachedFrame = null;
                 _cachedTrayIcons = null;
                 Logger.Warn(ex, "Could not measure the taskbar layout");
-                return new TaskbarLayout(null, obstacles, hasTray, Failed: true);
+                return null;
             }
 
             return new TaskbarLayout(iconCluster, obstacles, hasTray);

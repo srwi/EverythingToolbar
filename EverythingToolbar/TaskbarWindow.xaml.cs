@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
@@ -23,16 +22,15 @@ namespace EverythingToolbar
 
         private HWND _handle;
         private IntPtr _taskbarHandle;
-        private int _positionGeneration;
         private TaskbarWindowAnimator? _animator;
         private TaskbarComMessageFilter? _comMessageFilter;
 
         private WINEVENTPROC? _taskbarEventCallback;
         private HWINEVENTHOOK _taskbarLocationHook;
+        private HwndSource? _shellHookWindow;
+        private int _shellHookMessage;
         private WINEVENTPROC? _windowEventCallback;
-        private HWINEVENTHOOK _windowShowHideHook;
         private HWINEVENTHOOK _windowCloakHook;
-        private readonly HashSet<HWND> _taskbarButtonWindows = [];
         private readonly DispatcherTimer _repositionTimer;
         private readonly TaskbarLayoutProbe _layoutProbe = new();
         private DateTime _settleDeadline;
@@ -212,34 +210,39 @@ namespace EverythingToolbar
 
         /// <summary>
         /// Windows 11 lays the task buttons out in XAML, so a button that comes or goes moves no window the
-        /// location hook can see. Windows that get a taskbar button appearing, disappearing or being cloaked
-        /// (another virtual desktop, a suspended app) are what changes the icon cluster, so those are watched too.
+        /// location hook can see. The shell hook reports windows that get or lose a button, and the cloak hook covers
+        /// windows on another virtual desktop or of a suspended app.
         /// </summary>
         private void HookWindowEvents()
         {
-            if (_windowEventCallback != null)
-                return;
+            if (_shellHookWindow == null)
+            {
+                _shellHookMessage = (int)PInvoke.RegisterWindowMessage("SHELLHOOK");
+                _shellHookWindow = new HwndSource(
+                    new HwndSourceParameters("EverythingToolbarShellHook")
+                    {
+                        WindowStyle = 0,
+                        ExtendedWindowStyle = (int)WINDOW_EX_STYLE.WS_EX_TOOLWINDOW,
+                    }
+                );
+                _shellHookWindow.AddHook(OnShellHookMessage);
+                if (!PInvoke.RegisterShellHookWindow((HWND)_shellHookWindow.Handle))
+                    Logger.Warn("Could not register for shell hook messages");
+            }
 
-            _windowEventCallback = OnWindowEvent;
-            const uint flags = PInvoke.WINEVENT_OUTOFCONTEXT | PInvoke.WINEVENT_SKIPOWNPROCESS;
-            _windowShowHideHook = PInvoke.SetWinEventHook(
-                PInvoke.EVENT_OBJECT_DESTROY,
-                PInvoke.EVENT_OBJECT_HIDE,
-                default(HMODULE),
-                _windowEventCallback,
-                0,
-                0,
-                flags
-            );
-            _windowCloakHook = PInvoke.SetWinEventHook(
-                PInvoke.EVENT_OBJECT_CLOAKED,
-                PInvoke.EVENT_OBJECT_UNCLOAKED,
-                default(HMODULE),
-                _windowEventCallback,
-                0,
-                0,
-                flags
-            );
+            if (_windowEventCallback == null)
+            {
+                _windowEventCallback = OnWindowEvent;
+                _windowCloakHook = PInvoke.SetWinEventHook(
+                    PInvoke.EVENT_OBJECT_CLOAKED,
+                    PInvoke.EVENT_OBJECT_UNCLOAKED,
+                    default(HMODULE),
+                    _windowEventCallback,
+                    0,
+                    0,
+                    PInvoke.WINEVENT_OUTOFCONTEXT | PInvoke.WINEVENT_SKIPOWNPROCESS
+                );
+            }
         }
 
         private void UnhookTaskbarEvents()
@@ -253,13 +256,47 @@ namespace EverythingToolbar
 
             if (_windowEventCallback != null)
             {
-                PInvoke.UnhookWinEvent(_windowShowHideHook);
                 PInvoke.UnhookWinEvent(_windowCloakHook);
-                _windowShowHideHook = default;
                 _windowCloakHook = default;
                 _windowEventCallback = null;
-                _taskbarButtonWindows.Clear();
             }
+
+            if (_shellHookWindow != null)
+            {
+                PInvoke.DeregisterShellHookWindow((HWND)_shellHookWindow.Handle);
+                _shellHookWindow.RemoveHook(OnShellHookMessage);
+                _shellHookWindow.Dispose();
+                _shellHookWindow = null;
+            }
+        }
+
+        /// <summary>
+        /// When Explorer restarts, the taskbar takes this window with it without raising Closed, so the hooks of such an
+        /// orphaned instance release themselves.
+        /// </summary>
+        private bool ReleaseHooksIfOrphaned()
+        {
+            if (PInvoke.IsWindow(_handle))
+                return false;
+
+            Dispatcher.BeginInvoke(UnhookTaskbarEvents);
+            return true;
+        }
+
+        private IntPtr OnShellHookMessage(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            if (msg != _shellHookMessage || ReleaseHooksIfOrphaned())
+                return IntPtr.Zero;
+
+            if (
+                (uint)wParam
+                is PInvoke.HSHELL_WINDOWCREATED
+                    or PInvoke.HSHELL_WINDOWDESTROYED
+                    or PInvoke.HSHELL_WINDOWREPLACED
+            )
+                OnTaskButtonsChanged();
+
+            return IntPtr.Zero;
         }
 
         private void OnWindowEvent(
@@ -272,48 +309,42 @@ namespace EverythingToolbar
             uint dwmsEventTime
         )
         {
-            if (idObject != ObjIdWindow || idChild != ChildIdSelf || hwnd.IsNull)
-                return;
-
-            bool changed;
-            if (eventType == PInvoke.EVENT_OBJECT_DESTROY)
-            {
-                // A destroyed window can no longer be inspected, so only one seen with a button counts.
-                changed = _taskbarButtonWindows.Remove(hwnd);
-            }
-            else if (!HasTaskbarButton(hwnd))
-            {
-                changed = false;
-            }
-            else if (eventType is PInvoke.EVENT_OBJECT_SHOW or PInvoke.EVENT_OBJECT_UNCLOAKED)
-            {
-                _taskbarButtonWindows.Add(hwnd);
-                changed = true;
-            }
-            else
-            {
-                _taskbarButtonWindows.Remove(hwnd);
-                changed = true;
-            }
-
-            if (!changed)
+            if (
+                idObject != ObjIdWindow
+                || idChild != ChildIdSelf
+                || hwnd.IsNull
+                || !HasTaskbarButton(hwnd)
+                || ReleaseHooksIfOrphaned()
+            )
                 return;
 
             if (!Dispatcher.CheckAccess())
             {
-                Dispatcher.BeginInvoke(RestartRepositionTimer);
+                Dispatcher.BeginInvoke(OnTaskButtonsChanged);
                 return;
             }
 
+            OnTaskButtonsChanged();
+        }
+
+        /// <summary>
+        /// Task buttons coming and going leave the tray where it is, so the slow search for its icons is skipped.
+        /// </summary>
+        private void OnTaskButtonsChanged()
+        {
+            _refreshLayoutElements = false;
             RestartRepositionTimer();
         }
 
         /// <summary>
-        /// The taskbar's own rule: a top-level window that is either unowned and not a tool window, or asks for a
-        /// button with WS_EX_APPWINDOW. Visibility is left out because a window that is being hidden still counts.
+        /// The taskbar's own rule: a visible top-level window that is either unowned and not a tool window, or asks
+        /// for a button with WS_EX_APPWINDOW. Cloaking leaves a window visible in this sense.
         /// </summary>
         private static bool HasTaskbarButton(HWND hwnd)
         {
+            if (!PInvoke.IsWindowVisible(hwnd))
+                return false;
+
             var style = (WINDOW_STYLE)PInvoke.GetWindowLong(hwnd, WINDOW_LONG_PTR_INDEX.GWL_STYLE);
             if ((style & WINDOW_STYLE.WS_CHILD) != 0)
                 return false;
@@ -405,7 +436,6 @@ namespace EverythingToolbar
 
             _isMeasuring = true;
             var taskbarHandle = _taskbarHandle;
-            var generation = ++_positionGeneration;
 
             // Measuring the taskbar walks its automation tree, which is far too slow for the UI thread.
             Task.Run(() =>
@@ -414,7 +444,7 @@ namespace EverythingToolbar
                 Dispatcher.BeginInvoke(() =>
                 {
                     _isMeasuring = false;
-                    ApplyMeasuredLayout(taskbarHandle, layout, generation);
+                    ApplyMeasuredLayout(taskbarHandle, layout);
 
                     if (_pendingMeasurement is { } refresh)
                     {
@@ -425,10 +455,10 @@ namespace EverythingToolbar
             });
         }
 
-        private void ApplyMeasuredLayout(IntPtr taskbarHandle, TaskbarLayout layout, int generation)
+        private void ApplyMeasuredLayout(IntPtr taskbarHandle, TaskbarLayout? measured)
         {
-            // Drop stale results if a newer UpdatePosition ran or the box went away.
-            if (generation != _positionGeneration || !IsLoaded)
+            // Drop the result if the box went away meanwhile.
+            if (!IsLoaded)
                 return;
 
             // Re-check until the taskbar has finished moving; a new burst of events pushes the deadline.
@@ -440,7 +470,7 @@ namespace EverythingToolbar
 
             // A measurement that failed halfway holds only part of the taskbar, which would let the box run over
             // the icons it missed. Keep the last good position and look again soon with freshly found elements.
-            if (layout.Failed)
+            if (measured is not { } layout)
             {
                 if (++_failedMeasurements <= MaxMeasurementRetries)
                 {
