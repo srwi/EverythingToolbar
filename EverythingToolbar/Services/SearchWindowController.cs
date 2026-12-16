@@ -127,8 +127,10 @@ namespace EverythingToolbar.Services
                 Window.Dispatcher.BeginInvoke(
                     new Action(() =>
                     {
-                        // Settings can also lose activation to one of its WPF dialogs.
-                        var foreground = HwndSource.FromHwnd(NativeMethods.GetForegroundWindow());
+                        // Settings can also lose activation to one of its WPF dialogs. The foreground window can be
+                        // null while a window is losing activation.
+                        var foregroundHandle = NativeMethods.GetForegroundWindow();
+                        var foreground = foregroundHandle == IntPtr.Zero ? null : HwndSource.FromHwnd(foregroundHandle);
                         if (_toolbarBoxIsFocused?.Invoke() == true || foreground?.Dispatcher == Window.Dispatcher)
                             return;
 
