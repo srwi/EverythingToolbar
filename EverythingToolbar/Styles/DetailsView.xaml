@@ -1,6 +1,7 @@
 ﻿<ResourceDictionary
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:c="clr-namespace:EverythingToolbar.Converters"
   xmlns:h="clr-namespace:EverythingToolbar.Helpers"
   xmlns:sys="clr-namespace:System;assembly=mscorlib">
   <ResourceDictionary.MergedDictionaries>
@@ -135,14 +136,23 @@
     </DockPanel>
   </DataTemplate>
 
+  <DataTemplate x:Key="DetailsTypeCell">
+    <TextBlock
+      VerticalAlignment="Center"
+      FontSize="{DynamicResource DetailsSecondaryFontSize}"
+      Foreground="{DynamicResource SearchResultPath}"
+      Text="{Binding Converter={c:ResultFieldConverter Field=Type}, Mode=OneTime}"
+      TextTrimming="CharacterEllipsis" />
+  </DataTemplate>
+
   <DataTemplate x:Key="DetailsPathCell">
     <TextBlock
       VerticalAlignment="Center"
-      h:HighlightedText.Source="{Binding HighlightedSubtitle, Mode=OneTime}"
+      h:HighlightedText.Source="{Binding Converter={c:ResultFieldConverter Field=HighlightedPath}, Mode=OneTime}"
       FontSize="{DynamicResource DetailsSecondaryFontSize}"
       Foreground="{DynamicResource SearchResultPath}"
       TextTrimming="CharacterEllipsis"
-      ToolTip="{Binding Subtitle, Mode=OneTime}" />
+      ToolTip="{Binding Converter={c:ResultFieldConverter Field=Path}, Mode=OneTime}" />
   </DataTemplate>
 
   <DataTemplate x:Key="DetailsSizeCell">
@@ -150,7 +160,7 @@
       VerticalAlignment="Center"
       FontSize="{DynamicResource DetailsSecondaryFontSize}"
       Foreground="{DynamicResource SearchResultFileSize}"
-      Text="{Binding FileDetails.HumanReadableFileSize, FallbackValue='', Mode=OneTime}"
+      Text="{Binding Converter={c:ResultFieldConverter Field=Size}, Mode=OneTime}"
       TextAlignment="Right" />
   </DataTemplate>
 
@@ -159,7 +169,7 @@
       VerticalAlignment="Center"
       FontSize="{DynamicResource DetailsSecondaryFontSize}"
       Foreground="{DynamicResource SearchResultPath}"
-      Text="{Binding FileDetails.Extension, FallbackValue='', Mode=OneTime}"
+      Text="{Binding Converter={c:ResultFieldConverter Field=Extension}, Mode=OneTime}"
       TextTrimming="CharacterEllipsis" />
   </DataTemplate>
 
@@ -168,7 +178,7 @@
       VerticalAlignment="Center"
       FontSize="{DynamicResource DetailsSecondaryFontSize}"
       Foreground="{DynamicResource SearchResultDateModified}"
-      Text="{Binding FileDetails.HumanReadableDateModified, FallbackValue='', Mode=OneTime}"
+      Text="{Binding Converter={c:ResultFieldConverter Field=DateModified}, Mode=OneTime}"
       TextTrimming="CharacterEllipsis" />
   </DataTemplate>
 </ResourceDictionary>

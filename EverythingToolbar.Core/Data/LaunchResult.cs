@@ -8,10 +8,9 @@ namespace EverythingToolbar.Core.Data
     public sealed record SettingsEntry(string Name, string LaunchPath, string Keywords)
         : LaunchTarget(Name, LaunchPath);
 
-    public sealed record LaunchResult(LaunchTarget Entry, string HighlightedTitle, string Description)
-        : SearchResultItem
+    public sealed record LaunchResult(LaunchTarget Entry, string HighlightedTitle) : SearchResultItem
     {
-        public override string Subtitle => Description;
+        public override ResultKind Kind => Entry is SettingsEntry ? ResultKind.WindowsSetting : ResultKind.Application;
         public override string DisplayName => Entry.Name;
         public override string HighlightedName => HighlightedTitle;
     }

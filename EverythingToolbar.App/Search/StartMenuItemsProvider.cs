@@ -14,8 +14,6 @@ namespace EverythingToolbar.App.Search
     internal sealed class StartMenuItemsProvider(IStartMenuCatalog catalog, ISettingsPages settings, string query)
         : IItemsProvider<SearchResultItem>
     {
-        private readonly string _settingLabel = settings.SettingLabel;
-        private readonly string _applicationLabel = settings.ApplicationLabel;
         private SearchResultItem[] _results = [];
         private int _pageSize;
         public bool IsBusy { get; private set; }
@@ -65,7 +63,11 @@ namespace EverythingToolbar.App.Search
                 ? Array.Empty<SearchResultItem>()
                 : new ArraySegment<SearchResultItem>(_results, start, Math.Min(size, _results.Length - start));
 
-        private SearchResultItem[] Search(IEnumerable<LaunchTarget> entries, string query, CancellationToken token)
+        private static SearchResultItem[] Search(
+            IEnumerable<LaunchTarget> entries,
+            string query,
+            CancellationToken token
+        )
         {
             string text = query.Trim();
             string[] words = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
@@ -85,15 +87,14 @@ namespace EverythingToolbar.App.Search
                 .ToArray();
         }
 
-        private LaunchResult? Match(LaunchTarget entry, string text, string[] words, out int rank)
+        private static LaunchResult? Match(LaunchTarget entry, string text, string[] words, out int rank)
         {
             const CompareOptions options = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
             CompareInfo comparer = CultureInfo.CurrentCulture.CompareInfo;
             string name = entry.Name;
-            string description = entry is SettingsEntry ? _settingLabel : _applicationLabel;
             rank = 0;
             if (words.Length == 0)
-                return new(entry, name, description);
+                return new(entry, name);
 
             bool[] marked = new bool[name.Length];
             foreach (string word in words)
@@ -131,7 +132,7 @@ namespace EverythingToolbar.App.Search
             }
             if (highlighting)
                 title.Append('*');
-            return new(entry, title.ToString(), description);
+            return new(entry, title.ToString());
         }
     }
 }

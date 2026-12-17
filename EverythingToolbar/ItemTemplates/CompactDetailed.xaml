@@ -1,6 +1,7 @@
 ﻿<ResourceDictionary
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:c="clr-namespace:EverythingToolbar.Converters"
   xmlns:h="clr-namespace:EverythingToolbar.Helpers">
   <ResourceDictionary.MergedDictionaries>
     <ResourceDictionary Source="pack://application:,,,/EverythingToolbar;component/ItemTemplates/ResultIcon.xaml" />
@@ -29,24 +30,24 @@
       <TextBlock
         Grid.Column="2"
         Margin="2 0"
-        h:HighlightedText.Source="{Binding HighlightedSubtitle, Mode=OneTime}"
+        h:HighlightedText.Source="{Binding Converter={c:ResultFieldConverter Field=HighlightedSubtitle}, Mode=OneTime}"
         FontSize="9pt"
         Foreground="{DynamicResource SearchResultPath}"
         TextTrimming="CharacterEllipsis"
-        ToolTip="{Binding Subtitle, Mode=OneTime}" />
+        ToolTip="{Binding Converter={c:ResultFieldConverter Field=Subtitle}, Mode=OneTime}" />
       <TextBlock
         Grid.Column="3"
         Margin="2 0"
         FontSize="9pt"
         Foreground="{DynamicResource SearchResultFileSize}"
-        Text="{Binding FileDetails.HumanReadableFileSize, FallbackValue='', Mode=OneTime}"
+        Text="{Binding Converter={c:ResultFieldConverter Field=Size}, Mode=OneTime}"
         TextAlignment="Right" />
       <TextBlock
         Grid.Column="4"
         Margin="2 0"
         FontSize="9pt"
         Foreground="{DynamicResource SearchResultDateModified}"
-        Text="{Binding FileDetails.HumanReadableDateModified, FallbackValue='', Mode=OneTime}" />
+        Text="{Binding Converter={c:ResultFieldConverter Field=DateModified}, Mode=OneTime}" />
     </Grid>
   </DataTemplate>
 </ResourceDictionary>

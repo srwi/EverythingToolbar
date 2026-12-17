@@ -1,6 +1,7 @@
 ﻿<ResourceDictionary
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:c="clr-namespace:EverythingToolbar.Converters"
   xmlns:h="clr-namespace:EverythingToolbar.Helpers">
   <ResourceDictionary.MergedDictionaries>
     <ResourceDictionary Source="pack://application:,,,/EverythingToolbar;component/ItemTemplates/ResultIcon.xaml" />
@@ -32,7 +33,7 @@
         VerticalAlignment="Bottom"
         FontSize="10pt"
         Foreground="{DynamicResource SearchResultDateModified}"
-        Text="{Binding Summary, Mode=OneTime}" />
+        Text="{Binding Converter={c:ResultFieldConverter Field=Summary}, Mode=OneTime}" />
     </Grid>
   </DataTemplate>
 </ResourceDictionary>

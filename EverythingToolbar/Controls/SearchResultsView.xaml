@@ -122,7 +122,7 @@
           </Setter.Value>
         </Setter>
         <Style.Triggers>
-          <DataTrigger Binding="{Binding FileDetails}" Value="{x:Null}">
+          <DataTrigger Binding="{Binding Converter={c:ResultFieldConverter Field=IsFileSystem}}" Value="False">
             <Setter Property="ContextMenu" Value="{StaticResource OpenContextMenu}" />
           </DataTrigger>
         </Style.Triggers>

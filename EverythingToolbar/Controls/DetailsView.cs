@@ -19,8 +19,6 @@ namespace EverythingToolbar.Controls
         public const string NormalTemplateKey = "NormalTabular";
         public const string CompactTemplateKey = "CompactTabular";
 
-        private const string NameKey = "Name";
-        private const string PathKey = "Path";
         private const double MinFillWidth = 80;
         private const double MinNameWidth = 120;
         private const double MinSizeWidth = 58;
@@ -35,11 +33,11 @@ namespace EverythingToolbar.Controls
         // Sizes and dates sort largest and newest first on the first click, like File Explorer.
         private static readonly DetailsColumn[] AllColumns =
         [
-            new(NameKey, SortBy.Name, () => Resources.SortByName, 260, MinNameWidth, "DetailsNameCell", false),
-            new(PathKey, SortBy.Path, () => Resources.SortByPath, 300, MinFillWidth, "DetailsPathCell", false),
+            new(ResultColumn.Name, () => Resources.SortByName, 260, MinNameWidth, "DetailsNameCell", false),
+            new(ResultColumn.Type, () => Resources.CustomActionsType, 140, MinColumnWidth, "DetailsTypeCell", false),
+            new(ResultColumn.Path, () => Resources.SortByPath, 300, MinFillWidth, "DetailsPathCell", false),
             new(
-                "Size",
-                SortBy.Size,
+                ResultColumn.Size,
                 () => Resources.SortBySize,
                 MinSizeWidth,
                 MinSizeWidth,
@@ -48,8 +46,7 @@ namespace EverythingToolbar.Controls
                 TextAlignment.Right
             ),
             new(
-                "Extension",
-                SortBy.Extension,
+                ResultColumn.Extension,
                 () => Resources.SortByExtension,
                 70,
                 MinColumnWidth,
@@ -57,8 +54,7 @@ namespace EverythingToolbar.Controls
                 false
             ),
             new(
-                "DateModified",
-                SortBy.DateModified,
+                ResultColumn.DateModified,
                 () => Resources.SortByDateModified,
                 115,
                 MinColumnWidth,
@@ -74,6 +70,7 @@ namespace EverythingToolbar.Controls
         private readonly Style _defaultItemStyle;
         private readonly ISettings _settings;
         private readonly SearchState _searchState;
+        private SearchProviderDescriptor _provider;
         private readonly List<DetailsColumnHeader> _headers = [];
 
         // The widths the user chose, apart from what fitting the window made of them.
@@ -93,6 +90,7 @@ namespace EverythingToolbar.Controls
             _listView = listView;
             _settings = settings;
             _searchState = searchState;
+            _provider = SearchProviderFactory.Describe(searchState.Filter.Source);
             _defaultItemStyle = listView.ItemContainerStyle;
 
             listView.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(OnHeaderClicked));
@@ -148,6 +146,7 @@ namespace EverythingToolbar.Controls
 
         private void Apply()
         {
+            _provider = SearchProviderFactory.Describe(_searchState.Filter.Source);
             UnwatchColumns();
 
             bool isNormal = string.Equals(
@@ -199,7 +198,7 @@ namespace EverythingToolbar.Controls
         {
             var shown = ShownColumns();
             var widths = SavedWidths();
-            var fillKey = shown.Contains(PathKey) ? PathKey : NameKey;
+            var fillKey = shown.Contains(ResultColumn.Path) ? ResultColumn.Path : ResultColumn.Name;
             var view = new GridView
             {
                 AllowsColumnReorder = false,
@@ -215,10 +214,10 @@ namespace EverythingToolbar.Controls
             {
                 var header = new DetailsColumnHeader(column);
                 _headers.Add(header);
-                var width = widths.TryGetValue(column.Key, out var saved)
+                var width = widths.TryGetValue(column.Key.ToString(), out var saved)
                     ? saved
                     : Math.Round(column.DefaultWidth * WidthScale);
-                if (column.SortBy == SortBy.Size)
+                if (column.Key == ResultColumn.Size)
                     width = Math.Max(width, Math.Ceiling(column.MinWidth * WidthScale));
 
                 var gridColumn = new GridViewColumn
@@ -229,9 +228,9 @@ namespace EverythingToolbar.Controls
                 };
                 view.Columns.Add(gridColumn);
 
-                if (column.Key == NameKey)
+                if (column.Key == ResultColumn.Name)
                     _nameColumn = gridColumn;
-                if (column.SortBy == SortBy.Size)
+                if (column.Key == ResultColumn.Size)
                     _sizeColumn = gridColumn;
                 if (column.Key == fillKey)
                     _fillColumn = gridColumn;
@@ -399,17 +398,17 @@ namespace EverythingToolbar.Controls
         private Thickness ItemMargin() =>
             _listView.TryFindResource("ListViewItemMargin") is Thickness margin ? margin : new Thickness();
 
-        private ContextMenu BuildColumnMenu(HashSet<string> shown)
+        private ContextMenu BuildColumnMenu(HashSet<ResultColumn> shown)
         {
             var menu = new ContextMenu();
-            foreach (var column in AllColumns)
+            foreach (var column in AllColumns.Where(c => _provider.SupportedColumns.Contains(c.Key)))
             {
                 var item = new MenuItem
                 {
                     Header = column.Title(),
                     IsCheckable = true,
                     IsChecked = shown.Contains(column.Key),
-                    IsEnabled = column.Key != NameKey,
+                    IsEnabled = column.Key != ResultColumn.Name,
                     Tag = column.Key,
                 };
                 item.Click += OnColumnMenuItemClicked;
@@ -421,7 +420,7 @@ namespace EverythingToolbar.Controls
 
         private void OnColumnMenuItemClicked(object sender, RoutedEventArgs e)
         {
-            if (sender is not MenuItem { Tag: string key })
+            if (sender is not MenuItem { Tag: ResultColumn key })
                 return;
 
             SaveWidths();
@@ -430,9 +429,9 @@ namespace EverythingToolbar.Controls
             if (!shown.Remove(key))
                 shown.Add(key);
 
-            _settings.DetailsColumns = string.Join(
-                ",",
-                AllColumns.Where(c => shown.Contains(c.Key)).Select(c => c.Key)
+            _provider.WriteColumns(
+                _settings,
+                string.Join(",", AllColumns.Where(c => shown.Contains(c.Key)).Select(c => c.Key))
             );
         }
 
@@ -440,16 +439,16 @@ namespace EverythingToolbar.Controls
         {
             if (
                 !_isActive
-                || !_searchState.Filter.UsesEverything
                 || e.OriginalSource is not GridViewColumnHeader { Column.Header: DetailsColumnHeader header }
+                || !_provider.SortKeys.TryGetValue(header.Column.Key, out SortBy sortBy)
             )
                 return;
 
             var column = header.Column;
-            bool isCurrent = _searchState.EffectiveSortBy == column.SortBy;
+            bool isCurrent = _searchState.EffectiveSortBy == sortBy;
             bool descending = isCurrent ? !_searchState.EffectiveIsSortDescending : column.DescendingFirst;
 
-            if (!isCurrent && !_searchState.CanSortBy(column.SortBy, descending))
+            if (!isCurrent && !_searchState.CanSortBy(sortBy, descending))
             {
                 FluentMessageBox
                     .CreateRegular(
@@ -460,7 +459,7 @@ namespace EverythingToolbar.Controls
                 return;
             }
 
-            _searchState.SetSort(column.SortBy, descending);
+            _searchState.SetSort(sortBy, descending);
         }
 
         private void OnHeaderResized(object sender, DragCompletedEventArgs e)
@@ -471,7 +470,7 @@ namespace EverythingToolbar.Controls
 
         private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName is nameof(ISettings.ItemTemplate) or nameof(ISettings.DetailsColumns))
+            if (e.PropertyName == nameof(ISettings.ItemTemplate) || e.PropertyName == _provider.ColumnsSetting)
                 _listView.Dispatcher.BeginInvoke(Apply);
         }
 
@@ -488,7 +487,13 @@ namespace EverythingToolbar.Controls
                         or nameof(SearchState.IsSortDescending)
                         or nameof(SearchState.Filter)
             )
-                _listView.Dispatcher.BeginInvoke(UpdateSortGlyphs);
+                _listView.Dispatcher.BeginInvoke(() =>
+                {
+                    if (_provider != SearchProviderFactory.Describe(_searchState.Filter.Source))
+                        Apply();
+                    else
+                        UpdateSortGlyphs();
+                });
         }
 
         private void UpdateSortGlyphs()
@@ -496,19 +501,20 @@ namespace EverythingToolbar.Controls
             var sortBy = _searchState.EffectiveSortBy;
             var glyph = _searchState.EffectiveIsSortDescending ? SortDescendingGlyph : SortAscendingGlyph;
             foreach (var header in _headers)
-                header.SortGlyph = _searchState.Filter.UsesEverything && header.Column.SortBy == sortBy ? glyph : "";
+                header.SortGlyph =
+                    _provider.SortKeys.TryGetValue(header.Column.Key, out SortBy key) && key == sortBy ? glyph : "";
         }
 
-        private HashSet<string> ShownColumns() =>
-            new(
-                (_settings.DetailsColumns ?? "").Split(
-                    ',',
-                    StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
-                )
-            )
-            {
-                NameKey,
-            };
+        private HashSet<ResultColumn> ShownColumns()
+        {
+            string[] keys = (_provider.ReadColumns(_settings) ?? "").Split(
+                ',',
+                StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
+            );
+            return _provider
+                .SupportedColumns.Where(column => column == ResultColumn.Name || keys.Contains(column.ToString()))
+                .ToHashSet();
+        }
 
         private Dictionary<string, double> SavedWidths()
         {
@@ -538,7 +544,7 @@ namespace EverythingToolbar.Controls
             foreach (var (gridColumn, width) in _chosenWidths)
             {
                 if (gridColumn != _fillColumn && gridColumn.Header is DetailsColumnHeader header && width > 0)
-                    widths[header.Column.Key] = Math.Round(width);
+                    widths[header.Column.Key.ToString()] = Math.Round(width);
             }
 
             _settings.DetailsColumnWidths = string.Join(
@@ -548,8 +554,7 @@ namespace EverythingToolbar.Controls
         }
 
         internal sealed record DetailsColumn(
-            string Key,
-            SortBy SortBy,
+            ResultColumn Key,
             Func<string> Title,
             double DefaultWidth,
             double MinWidth,

@@ -6,8 +6,6 @@ namespace EverythingToolbar.Services
 {
     internal sealed class SettingsPages : ISettingsPages
     {
-        public string ApplicationLabel => Resources.StartMenuApplication;
-        public string SettingLabel => Resources.StartMenuSetting;
         public IEnumerable<SettingsEntry> Pages
         {
             get

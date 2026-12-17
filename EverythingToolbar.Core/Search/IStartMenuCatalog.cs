@@ -11,8 +11,6 @@ namespace EverythingToolbar.Core.Search
 
     public interface ISettingsPages
     {
-        string ApplicationLabel { get; }
-        string SettingLabel { get; }
         IEnumerable<SettingsEntry> Pages { get; }
     }
 }

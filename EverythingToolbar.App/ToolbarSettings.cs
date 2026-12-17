@@ -56,6 +56,9 @@ namespace EverythingToolbar.App
         [Option(DefaultValue = "Name,Path,Size,DateModified")]
         string DetailsColumns { get; set; }
 
+        [Option(DefaultValue = "Name,Type")]
+        string StartMenuDetailsColumns { get; set; }
+
         [Option(DefaultValue = "")]
         string DetailsColumnWidths { get; set; }
 

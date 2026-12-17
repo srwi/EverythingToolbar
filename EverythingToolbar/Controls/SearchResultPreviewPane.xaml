@@ -95,7 +95,7 @@
               Grid.Column="1"
               Margin="0 6 0 0"
               Foreground="{DynamicResource SearchResultFileName}"
-              Text="{Binding ElementName=Root, Path=SelectedResult.FileDetails.HumanReadableFileSize}"
+              Text="{Binding ElementName=Root, Path=SelectedResult.HumanReadableFileSize}"
               Visibility="{Binding ElementName=Root, Path=ShowSizeInfo, Converter={c:BoolToVisibilityConverter}}" />
           </Grid>
 
