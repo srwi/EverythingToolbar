@@ -519,6 +519,7 @@ namespace EverythingToolbar.Controls
                 if (
                     pair.Length == 2
                     && double.TryParse(pair[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var width)
+                    && double.IsFinite(width)
                     && width > 0
                 )
                     widths[pair[0].Trim()] = width;

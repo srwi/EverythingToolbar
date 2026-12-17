@@ -51,7 +51,7 @@ namespace EverythingToolbar
             _controller = controller;
             _settings = settings;
             InitializeComponent();
-            PreviewPane.Width = _settings.PreviewPaneWidth;
+            PreviewPane.Width = Math.Max(MinPreviewPaneWidth, _settings.PreviewPaneWidth);
 
             _animator = new SearchWindowAnimator(
                 this,
