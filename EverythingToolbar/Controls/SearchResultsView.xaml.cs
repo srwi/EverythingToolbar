@@ -175,7 +175,7 @@ namespace EverythingToolbar.Controls
 
         private ScrollViewer? GetListScrollViewer()
         {
-            if (_scrollViewer != null)
+            if (_scrollViewer != null && SearchResultsListView.IsAncestorOf(_scrollViewer))
                 return _scrollViewer;
 
             _scrollViewer = FindVisualChild<ScrollViewer>(SearchResultsListView);
