@@ -177,11 +177,17 @@
   <data name="ItemTemplateCompactDetailed" xml:space="preserve">
     <value>간단 (상세)</value>
   </data>
+  <data name="ItemTemplateCompactTabular" xml:space="preserve">
+    <value>Compact (tabular)</value>
+  </data>
   <data name="ItemTemplateNormal" xml:space="preserve">
     <value>일반</value>
   </data>
   <data name="ItemTemplateNormalDetailed" xml:space="preserve">
     <value>일반 (상세)</value>
+  </data>
+  <data name="ItemTemplateNormalTabular" xml:space="preserve">
+    <value>Normal (tabular)</value>
   </data>
   <data name="KeyAlt" xml:space="preserve">
     <value>Alt</value>
@@ -790,12 +796,12 @@
     <value>밝기</value>
   </data>
   <data name="SettingsEnableResultOmissions" xml:space="preserve">
-    <value>Enable result omissions</value>
+    <value>결과 생략 사용함</value>
   </data>
   <data name="SettingsEnableResultOmissionsHelp" xml:space="preserve">
-    <value>Hide omitted files and folders from search results</value>
+    <value>검색 결과에서 생략된 파일 및 폴더 숨기기</value>
   </data>
   <data name="SettingsResults" xml:space="preserve">
-    <value>Results</value>
+    <value>결과</value>
   </data>
 </root>
