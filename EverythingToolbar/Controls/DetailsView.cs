@@ -297,25 +297,24 @@ namespace EverythingToolbar.Controls
             var index = view.Columns.IndexOf(gridColumn);
             var next = index >= 0 && index + 1 < view.Columns.Count ? view.Columns[index + 1] : null;
             var width = gridColumn.Width;
-            double nextWidth = 0;
 
+            // WPF requests auto-sizing on double-click. Keep the existing widths in our fixed-width layout.
             if (next == null || double.IsNaN(width))
             {
-                width = old;
+                _isFitting = true;
+                gridColumn.Width = old;
+                _isFitting = false;
+                return;
             }
-            else
-            {
-                var nextOld = _laidOutWidths.GetValueOrDefault(next, next.ActualWidth);
-                var min = Math.Min(MinWidth(gridColumn), old);
-                var max = Math.Max(min, old + nextOld - Math.Min(MinWidth(next), nextOld));
-                width = Math.Clamp(width, min, max);
-                nextWidth = nextOld - (width - old);
-            }
+
+            var nextOld = _laidOutWidths.GetValueOrDefault(next, next.ActualWidth);
+            var min = Math.Min(MinWidth(gridColumn), old);
+            var max = Math.Max(min, old + nextOld - Math.Min(MinWidth(next), nextOld));
+            width = Math.Clamp(width, min, max);
 
             _isFitting = true;
             SetWidth(gridColumn, width);
-            if (next != null)
-                SetWidth(next, nextWidth);
+            SetWidth(next, nextOld - (width - old));
             _isFitting = false;
         }
 
