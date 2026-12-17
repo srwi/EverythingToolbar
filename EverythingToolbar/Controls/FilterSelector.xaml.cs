@@ -59,11 +59,8 @@ namespace EverythingToolbar.Controls
             TabControl.SelectionChanged -= OnTabItemSelected;
             ComboBox.SelectionChanged -= OnComboBoxItemSelected;
 
-            int filterIndex = _viewModel.IndexOf(SelectedFilter);
-            int maxTabItems = _viewModel.MaxTabItems;
-
-            TabControl.SelectedIndex = filterIndex < maxTabItems ? filterIndex : -1;
-            ComboBox.SelectedIndex = filterIndex >= maxTabItems ? filterIndex - maxTabItems : -1;
+            TabControl.SelectedIndex = _viewModel.FilterProvider.VisibleFilters.IndexOf(SelectedFilter);
+            ComboBox.SelectedIndex = _viewModel.FilterProvider.OverflowFilters.IndexOf(SelectedFilter);
 
             TabControl.SelectionChanged += OnTabItemSelected;
             ComboBox.SelectionChanged += OnComboBoxItemSelected;

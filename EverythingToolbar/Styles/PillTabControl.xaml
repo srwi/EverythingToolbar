@@ -34,6 +34,15 @@
             </StackPanel>
           </Border>
           <ControlTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsStartMenu}" Value="True">
+              <Setter Property="ToolTip" Value="{Binding Name}" />
+              <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+              <Setter TargetName="ContentSite" Property="Visibility" Value="Collapsed" />
+              <Setter TargetName="ContentSiteIcon" Property="FontFamily" Value="Segoe UI Symbol" />
+              <Setter TargetName="ContentSiteIcon" Property="FontSize" Value="18" />
+              <Setter TargetName="ContentSiteIcon" Property="Margin" Value="0" />
+              <Setter TargetName="ContentSiteIcon" Property="Foreground" Value="{Binding Foreground, ElementName=ContentSite}" />
+            </DataTrigger>
             <DataTrigger Binding="{Binding Text, ElementName=ContentSiteIcon}" Value="">
               <Setter TargetName="ContentSiteIcon" Property="Margin" Value="0" />
             </DataTrigger>

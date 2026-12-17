@@ -21,18 +21,21 @@ namespace EverythingToolbar.App.Services
 
         public ObservableCollection<Filter> Filters => _filters ??= BuildFilters();
 
+        private int VisibleCount =>
+            System.Math.Clamp(_settings.MaxTabItems, 0, Filters.Count) + (_settings.IsStartMenuFilterEnabled ? 1 : 0);
+
         public ObservableCollection<Filter> VisibleFilters =>
-            _visibleFilters ??= new ObservableCollection<Filter>(Filters.Take(_settings.MaxTabItems));
+            _visibleFilters ??= new ObservableCollection<Filter>(Filters.Take(VisibleCount));
 
         public ObservableCollection<Filter> OverflowFilters =>
-            _overflowFilters ??= new ObservableCollection<Filter>(Filters.Skip(_settings.MaxTabItems));
+            _overflowFilters ??= new ObservableCollection<Filter>(Filters.Skip(VisibleCount));
 
         private ObservableCollection<Filter> BuildFilters()
         {
             var filters = GetEverythingFilters();
             if (!_settings.IsStartMenuFilterEnabled)
                 return filters;
-            return new ObservableCollection<Filter>(filters) { _startMenu };
+            return new ObservableCollection<Filter>(filters.Prepend(_startMenu));
         }
 
         private ObservableCollection<Filter> GetEverythingFilters()
@@ -67,7 +70,7 @@ namespace EverythingToolbar.App.Services
             {
                 Name = names.StartMenu,
                 IsStartMenu = true,
-                Icon = "\uECAA",
+                Icon = "\uE138",
             };
 
             _settings.PropertyChanged += OnSettingsChanged;
@@ -128,7 +131,7 @@ namespace EverythingToolbar.App.Services
                 }
             }
 
-            return Filters[0];
+            return Filters.First(filter => !filter.IsStartMenu);
         }
     }
 }

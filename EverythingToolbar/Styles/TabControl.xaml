@@ -30,6 +30,15 @@
             <Border x:Name="SelectedIndicator" Height="4" />
           </StackPanel>
           <ControlTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsStartMenu}" Value="True">
+              <Setter Property="ToolTip" Value="{Binding Name}" />
+              <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+              <Setter TargetName="ContentSite" Property="Visibility" Value="Collapsed" />
+              <Setter TargetName="ContentSiteIcon" Property="FontFamily" Value="Segoe UI Symbol" />
+              <Setter TargetName="ContentSiteIcon" Property="FontSize" Value="18" />
+              <Setter TargetName="ContentSiteIcon" Property="Margin" Value="0" />
+              <Setter TargetName="ContentSiteIcon" Property="Foreground" Value="{Binding Foreground, ElementName=ContentSite}" />
+            </DataTrigger>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="ContentSite" Property="Foreground" Value="{DynamicResource TabForegroundHover}" />
             </Trigger>
