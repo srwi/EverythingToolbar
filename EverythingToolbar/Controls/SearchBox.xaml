@@ -68,25 +68,25 @@
           Header="{x:Static properties:Resources.SettingsMatchCase}"
           IsCheckable="True"
           IsChecked="{Binding Settings.IsMatchCase, Mode=TwoWay}"
-          Visibility="{Binding SearchState.Filter.IsStartMenu, Converter={c:InvertedBoolToVisibilityConverter}}" />
+          Visibility="{Binding SearchState.Filter.UsesEverything, Converter={c:BoolToVisibilityConverter}}" />
         <MenuItem
           Header="{x:Static properties:Resources.SettingsMatchDiacritics}"
           IsCheckable="True"
           IsChecked="{Binding Settings.IsMatchDiacritics, Mode=TwoWay}"
           IsEnabled="{Binding Settings.IsRegExEnabled, Mode=OneWay, TargetNullValue=True, Converter={c:NotConverter}}"
-          Visibility="{Binding SearchState.Filter.IsStartMenu, Converter={c:InvertedBoolToVisibilityConverter}}" />
+          Visibility="{Binding SearchState.Filter.UsesEverything, Converter={c:BoolToVisibilityConverter}}" />
         <MenuItem
           Header="{x:Static properties:Resources.SettingsMatchWholeWord}"
           IsCheckable="True"
           IsChecked="{Binding Settings.IsMatchWholeWord, Mode=TwoWay}"
           IsEnabled="{Binding Settings.IsRegExEnabled, Mode=OneWay, TargetNullValue=True, Converter={c:NotConverter}}"
-          Visibility="{Binding SearchState.Filter.IsStartMenu, Converter={c:InvertedBoolToVisibilityConverter}}" />
+          Visibility="{Binding SearchState.Filter.UsesEverything, Converter={c:BoolToVisibilityConverter}}" />
         <MenuItem
           Header="{x:Static properties:Resources.SettingsMatchPath}"
           IsCheckable="True"
           IsChecked="{Binding Settings.IsMatchPath, Mode=TwoWay}"
-          Visibility="{Binding SearchState.Filter.IsStartMenu, Converter={c:InvertedBoolToVisibilityConverter}}" />
-        <Separator Visibility="{Binding SearchState.Filter.IsStartMenu, Converter={c:InvertedBoolToVisibilityConverter}}" />
+          Visibility="{Binding SearchState.Filter.UsesEverything, Converter={c:BoolToVisibilityConverter}}" />
+        <Separator Visibility="{Binding SearchState.Filter.UsesEverything, Converter={c:BoolToVisibilityConverter}}" />
         <MenuItem
           Header="{x:Static properties:Resources.SettingsMatchPrefix}"
           IsCheckable="True"
@@ -116,8 +116,8 @@
           Header="{x:Static properties:Resources.SettingsRegularExpressions}"
           IsCheckable="True"
           IsChecked="{Binding Settings.IsRegExEnabled, Mode=TwoWay}"
-          Visibility="{Binding SearchState.Filter.IsStartMenu, Converter={c:InvertedBoolToVisibilityConverter}}" />
-        <Separator Visibility="{Binding SearchState.Filter.IsStartMenu, Converter={c:InvertedBoolToVisibilityConverter}}" />
+          Visibility="{Binding SearchState.Filter.UsesEverything, Converter={c:BoolToVisibilityConverter}}" />
+        <Separator Visibility="{Binding SearchState.Filter.UsesEverything, Converter={c:BoolToVisibilityConverter}}" />
         <MenuItem
           Click="OnCutClicked"
           Header="{x:Static properties:Resources.ContextMenuCut}"

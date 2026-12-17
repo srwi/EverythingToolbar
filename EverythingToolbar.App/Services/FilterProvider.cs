@@ -69,7 +69,7 @@ namespace EverythingToolbar.App.Services
             _startMenu = new Filter
             {
                 Name = names.StartMenu,
-                IsStartMenu = true,
+                Source = SearchSource.StartMenu,
                 Icon = "\uE138",
             };
 
@@ -126,12 +126,12 @@ namespace EverythingToolbar.App.Services
                     return _startMenu;
                 foreach (var filter in Filters)
                 {
-                    if (!filter.IsStartMenu && filter.Name == _settings.LastFilter)
+                    if (filter.UsesEverything && filter.Name == _settings.LastFilter)
                         return filter;
                 }
             }
 
-            return Filters.First(filter => !filter.IsStartMenu);
+            return Filters.First(filter => filter.UsesEverything);
         }
     }
 }

@@ -6,8 +6,6 @@
   xmlns:appsearch="clr-namespace:EverythingToolbar.App.Search;assembly=EverythingToolbar.App"
   xmlns:c="clr-namespace:EverythingToolbar.Converters"
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-  xmlns:data="clr-namespace:EverythingToolbar.Core.Data;assembly=EverythingToolbar.Core"
-  xmlns:h="clr-namespace:EverythingToolbar.Helpers"
   xmlns:markup="clr-namespace:EverythingToolbar.Markup"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
   xmlns:properties="clr-namespace:EverythingToolbar.Properties"
@@ -18,42 +16,9 @@
   <UserControl.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="pack://application:,,,/EverythingToolbar;component/ItemTemplates/StartMenuIcon.xaml" />
         <ResourceDictionary Source="pack://application:,,,/EverythingToolbar;component/Styles/DetailsView.xaml" />
       </ResourceDictionary.MergedDictionaries>
-      <DataTemplate x:Key="StartMenuTemplate">
-        <DockPanel Margin="6 4">
-          <ContentControl
-            Width="24"
-            Height="24"
-            Content="{Binding Entry}"
-            ContentTemplate="{StaticResource StartMenuIcon}" />
-          <ContentControl
-            VerticalAlignment="Center"
-            Content="{Binding Entry}"
-            DockPanel.Dock="Right">
-            <ContentControl.Resources>
-              <DataTemplate DataType="{x:Type data:SettingsEntry}">
-                <TextBlock
-                  Margin="8 0"
-                  Foreground="{DynamicResource SearchResultPath}"
-                  Text="{x:Static properties:Resources.StartMenuSetting}" />
-              </DataTemplate>
-              <DataTemplate DataType="{x:Type data:ApplicationEntry}">
-                <Grid />
-              </DataTemplate>
-            </ContentControl.Resources>
-          </ContentControl>
-          <TextBlock
-            Margin="8 0"
-            VerticalAlignment="Center"
-            h:HighlightedText.Source="{Binding HighlightedName}"
-            Foreground="{DynamicResource SearchResultFileName}"
-            TextTrimming="CharacterEllipsis"
-            ToolTip="{Binding DisplayName}" />
-        </DockPanel>
-      </DataTemplate>
-      <ContextMenu x:Key="StartMenuContextMenu">
+      <ContextMenu x:Key="OpenContextMenu">
         <MenuItem Click="Open" Header="{x:Static properties:Resources.ContextMenuOpen}" />
       </ContextMenu>
       <ContextMenu x:Key="ListViewItemContextMenu" Opened="OnContextMenuOpened">
@@ -157,8 +122,8 @@
           </Setter.Value>
         </Setter>
         <Style.Triggers>
-          <DataTrigger Binding="{Binding Source={markup:Service {x:Type appsearch:SearchState}}, Path=Filter.IsStartMenu}" Value="True">
-            <Setter Property="ContextMenu" Value="{StaticResource StartMenuContextMenu}" />
+          <DataTrigger Binding="{Binding FileDetails}" Value="{x:Null}">
+            <Setter Property="ContextMenu" Value="{StaticResource OpenContextMenu}" />
           </DataTrigger>
         </Style.Triggers>
       </Style>
@@ -186,6 +151,7 @@
       IsSynchronizedWithCurrentItem="True"
       IsTextSearchEnabled="False"
       ItemContainerStyle="{StaticResource ListViewItemStyle}"
+      ItemTemplate="{Binding Source={markup:Service {x:Type app:ISettings}}, Path=ItemTemplate, Converter={c:ItemTemplateConverter}}"
       ItemsSource="{Binding Results}"
       ScrollViewer.HorizontalScrollBarVisibility="Disabled"
       ScrollViewer.PanningMode="VerticalOnly"
@@ -197,18 +163,7 @@
       VirtualizingPanel.CacheLengthUnit="Page"
       VirtualizingPanel.IsVirtualizing="True"
       VirtualizingPanel.ScrollUnit="Item"
-      VirtualizingPanel.VirtualizationMode="Recycling">
-      <ListView.Style>
-        <Style TargetType="ListView">
-          <Setter Property="ItemTemplate" Value="{Binding Source={markup:Service {x:Type app:ISettings}}, Path=ItemTemplate, Converter={c:ItemTemplateConverter}}" />
-          <Style.Triggers>
-            <DataTrigger Binding="{Binding Source={markup:Service {x:Type appsearch:SearchState}}, Path=Filter.IsStartMenu}" Value="True">
-              <Setter Property="ItemTemplate" Value="{StaticResource StartMenuTemplate}" />
-            </DataTrigger>
-          </Style.Triggers>
-        </Style>
-      </ListView.Style>
-    </ListView>
+      VirtualizingPanel.VirtualizationMode="Recycling" />
     <Grid
       x:Name="SpinnerOverlay"
       HorizontalAlignment="Center"

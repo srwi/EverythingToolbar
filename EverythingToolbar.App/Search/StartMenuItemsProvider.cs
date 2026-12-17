@@ -14,6 +14,8 @@ namespace EverythingToolbar.App.Search
     internal sealed class StartMenuItemsProvider(IStartMenuCatalog catalog, ISettingsPages settings, string query)
         : IItemsProvider<SearchResultItem>
     {
+        private readonly string _settingLabel = settings.SettingLabel;
+        private readonly string _applicationLabel = settings.ApplicationLabel;
         private SearchResultItem[] _results = [];
         private int _pageSize;
         public bool IsBusy { get; private set; }
@@ -29,7 +31,7 @@ namespace EverythingToolbar.App.Search
                 var apps = await catalog.GetApplicationsAsync().WaitAsync(cancellationToken);
                 var pages = settings.Pages.ToArray();
                 _results = await Task.Run(
-                    () => Search(apps.Cast<StartMenuEntry>().Concat(pages), query, cancellationToken),
+                    () => Search(apps.Cast<LaunchTarget>().Concat(pages), query, cancellationToken),
                     cancellationToken
                 );
                 return _results.Length;
@@ -63,16 +65,12 @@ namespace EverythingToolbar.App.Search
                 ? Array.Empty<SearchResultItem>()
                 : new ArraySegment<SearchResultItem>(_results, start, Math.Min(size, _results.Length - start));
 
-        private static SearchResultItem[] Search(
-            IEnumerable<StartMenuEntry> entries,
-            string query,
-            CancellationToken token
-        )
+        private SearchResultItem[] Search(IEnumerable<LaunchTarget> entries, string query, CancellationToken token)
         {
             string text = query.Trim();
             string[] words = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-            var matches = new List<(int Rank, StartMenuResult Result)>();
-            foreach (StartMenuEntry entry in entries)
+            var matches = new List<(int Rank, LaunchResult Result)>();
+            foreach (LaunchTarget entry in entries)
             {
                 token.ThrowIfCancellationRequested();
                 if (Match(entry, text, words, out int rank) is { } result)
@@ -87,14 +85,15 @@ namespace EverythingToolbar.App.Search
                 .ToArray();
         }
 
-        private static StartMenuResult? Match(StartMenuEntry entry, string text, string[] words, out int rank)
+        private LaunchResult? Match(LaunchTarget entry, string text, string[] words, out int rank)
         {
             const CompareOptions options = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
             CompareInfo comparer = CultureInfo.CurrentCulture.CompareInfo;
             string name = entry.Name;
+            string description = entry is SettingsEntry ? _settingLabel : _applicationLabel;
             rank = 0;
             if (words.Length == 0)
-                return new(entry, name);
+                return new(entry, name, description);
 
             bool[] marked = new bool[name.Length];
             foreach (string word in words)
@@ -132,7 +131,7 @@ namespace EverythingToolbar.App.Search
             }
             if (highlighting)
                 title.Append('*');
-            return new(entry, title.ToString());
+            return new(entry, title.ToString(), description);
         }
     }
 }

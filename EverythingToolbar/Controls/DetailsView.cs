@@ -146,11 +146,8 @@ namespace EverythingToolbar.Controls
             return false;
         }
 
-        private bool _wasStartMenu;
-
         private void Apply()
         {
-            _wasStartMenu = _searchState.Filter.IsStartMenu;
             UnwatchColumns();
 
             bool isNormal = string.Equals(
@@ -163,7 +160,7 @@ namespace EverythingToolbar.Controls
                 CompactTemplateKey,
                 StringComparison.OrdinalIgnoreCase
             );
-            if (_searchState.Filter.IsStartMenu || (!isNormal && !isCompact))
+            if (!isNormal && !isCompact)
             {
                 if (_isActive)
                 {
@@ -442,7 +439,9 @@ namespace EverythingToolbar.Controls
         private void OnHeaderClicked(object sender, RoutedEventArgs e)
         {
             if (
-                !_isActive || e.OriginalSource is not GridViewColumnHeader { Column.Header: DetailsColumnHeader header }
+                !_isActive
+                || !_searchState.Filter.UsesEverything
+                || e.OriginalSource is not GridViewColumnHeader { Column.Header: DetailsColumnHeader header }
             )
                 return;
 
@@ -478,11 +477,6 @@ namespace EverythingToolbar.Controls
 
         private void OnSearchStateChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == nameof(SearchState.Filter) && _wasStartMenu != _searchState.Filter.IsStartMenu)
-            {
-                Apply();
-                return;
-            }
             if (
                 _isActive
                 && e.PropertyName
@@ -502,7 +496,7 @@ namespace EverythingToolbar.Controls
             var sortBy = _searchState.EffectiveSortBy;
             var glyph = _searchState.EffectiveIsSortDescending ? SortDescendingGlyph : SortAscendingGlyph;
             foreach (var header in _headers)
-                header.SortGlyph = header.Column.SortBy == sortBy ? glyph : "";
+                header.SortGlyph = _searchState.Filter.UsesEverything && header.Column.SortBy == sortBy ? glyph : "";
         }
 
         private HashSet<string> ShownColumns() =>

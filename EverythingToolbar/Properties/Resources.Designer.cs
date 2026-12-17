@@ -2147,6 +2147,15 @@ namespace EverythingToolbar.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Application.
+        /// </summary>
+        public static string StartMenuApplication {
+            get {
+                return ResourceManager.GetString("StartMenuApplication", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Windows setting.
         /// </summary>
         public static string StartMenuSetting {

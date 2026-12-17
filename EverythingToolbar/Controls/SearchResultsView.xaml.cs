@@ -46,7 +46,7 @@ namespace EverythingToolbar.Controls
             IsVisibleChanged += (_, e) =>
             {
                 if ((bool)e.NewValue && IsLoaded)
-                    _viewModel.Session.RefreshStartMenu();
+                    _viewModel.Session.RefreshOnShow();
             };
 
             _detailsView = new DetailsView(
@@ -342,7 +342,7 @@ namespace EverythingToolbar.Controls
                 OpenWithMouseClick();
         }
 
-        internal void OpenStartMenuItem() => _viewModel.OpenSelected();
+        internal void OpenLaunchResult() => _viewModel.OpenSelected();
 
         private void Open(object sender, RoutedEventArgs e)
         {
@@ -351,7 +351,7 @@ namespace EverythingToolbar.Controls
 
         private void OpenWithMouseClick()
         {
-            if (SelectedSearchResult is StartMenuResult)
+            if (SelectedSearchResult is LaunchResult)
             {
                 if (Keyboard.Modifiers == ModifierKeys.None)
                     _viewModel.OpenSelected();

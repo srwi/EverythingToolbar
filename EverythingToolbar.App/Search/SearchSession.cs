@@ -13,28 +13,18 @@ namespace EverythingToolbar.App.Search
         private const int PageSize = 256;
 
         private readonly SearchState _searchState;
-        private readonly IEverythingClient _everythingClient;
+        private readonly SearchProviderFactory _providers;
         private readonly ISettings _settings;
 
         private VirtualizingCollection<SearchResultItem>? _collection;
         private bool _started;
-        private bool _isStartMenu;
-        private readonly IStartMenuCatalog _catalog;
-        private readonly ISettingsPages _pages;
+        private bool _usesEverything;
 
-        public SearchSession(
-            SearchState searchState,
-            IEverythingClient everythingClient,
-            ISettings settings,
-            IStartMenuCatalog catalog,
-            ISettingsPages pages
-        )
+        public SearchSession(SearchState searchState, SearchProviderFactory providers, ISettings settings)
         {
             _searchState = searchState;
-            _everythingClient = everythingClient;
+            _providers = providers;
             _settings = settings;
-            _catalog = catalog;
-            _pages = pages;
 
             _searchState.PropertyChanged += OnSearchStateChanged;
         }
@@ -157,7 +147,7 @@ namespace EverythingToolbar.App.Search
         {
             set
             {
-                if (!_isStartMenu && _collection != null)
+                if (_usesEverything && _collection != null)
                     _collection.IsAsync = value;
             }
         }
@@ -175,9 +165,9 @@ namespace EverythingToolbar.App.Search
 
             bool hideResults = _settings.IsHideEmptySearchResults && string.IsNullOrEmpty(_searchState.SearchTerm);
             // Drop old rows immediately when entering, updating or leaving the local search.
-            if (hideResults || _isStartMenu || _searchState.Filter.IsStartMenu)
+            if (hideResults || !_usesEverything || !_searchState.Filter.UsesEverything)
             {
-                _isStartMenu = _searchState.Filter.IsStartMenu;
+                _usesEverything = _searchState.Filter.UsesEverything;
                 ReleaseCollection();
                 TotalCount = 0;
                 ClearSelection();
@@ -192,9 +182,7 @@ namespace EverythingToolbar.App.Search
                 return;
             }
 
-            IItemsProvider<SearchResultItem> newProvider = _isStartMenu
-                ? new StartMenuItemsProvider(_catalog, _pages, _searchState.SearchTerm)
-                : new EverythingItemsProvider(_everythingClient, _searchState.BuildSearchQuery());
+            IItemsProvider<SearchResultItem> newProvider = _providers.Create(_searchState);
 
             if (_collection == null)
             {
@@ -236,9 +224,9 @@ namespace EverythingToolbar.App.Search
                 OnPropertyChanged(nameof(IsBusy));
         }
 
-        public void RefreshStartMenu()
+        public void RefreshOnShow()
         {
-            if (_searchState.Filter.IsStartMenu)
+            if (!_searchState.Filter.UsesEverything)
                 Rebuild();
         }
 
@@ -247,7 +235,7 @@ namespace EverythingToolbar.App.Search
             if (e.PropertyName == nameof(SearchState.ShowEverything15Options))
                 return;
             if (
-                !_searchState.Filter.IsStartMenu
+                _searchState.Filter.UsesEverything
                 || e.PropertyName is nameof(SearchState.Filter) or nameof(SearchState.SearchTerm)
             )
                 Rebuild();

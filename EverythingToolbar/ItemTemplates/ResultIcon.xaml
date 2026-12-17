@@ -1,13 +1,16 @@
-﻿<ResourceDictionary
+<ResourceDictionary
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:b="clr-namespace:EverythingToolbar.Behaviors"
   xmlns:data="clr-namespace:EverythingToolbar.Core.Data;assembly=EverythingToolbar.Core">
-  <DataTemplate x:Key="StartMenuIcon">
+  <DataTemplate x:Key="FileIcon">
+    <Image b:ResultIcon.Result="{Binding Mode=OneTime}" />
+  </DataTemplate>
+  <DataTemplate x:Key="LaunchIcon">
     <ContentControl
       HorizontalContentAlignment="Stretch"
       VerticalContentAlignment="Stretch"
-      Content="{Binding}">
+      Content="{Binding Entry}">
       <ContentControl.Resources>
         <DataTemplate DataType="{x:Type data:ApplicationEntry}">
           <Grid>
@@ -39,4 +42,15 @@
       </ContentControl.Resources>
     </ContentControl>
   </DataTemplate>
+  <Style x:Key="ResultIcon" TargetType="ContentControl">
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    <Setter Property="Content" Value="{Binding Mode=OneTime}" />
+    <Setter Property="ContentTemplate" Value="{StaticResource FileIcon}" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding FileDetails}" Value="{x:Null}">
+        <Setter Property="ContentTemplate" Value="{StaticResource LaunchIcon}" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
 </ResourceDictionary>

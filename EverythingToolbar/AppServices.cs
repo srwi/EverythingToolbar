@@ -72,6 +72,7 @@ namespace EverythingToolbar
                 .AddSingleton<EverythingFilterProvider>()
                 .AddSingleton<FilterProvider>()
                 .AddSingleton<SearchState>()
+                .AddSingleton<SearchProviderFactory>()
                 .AddSingleton<SearchSession>()
                 .AddSingleton<SearchCommands>()
                 .AddSingleton<CustomActionService>()

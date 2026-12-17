@@ -199,7 +199,7 @@ namespace EverythingToolbar.Controls
         private void UpdateQuickTogglesVisibility()
         {
             QuickToggleButtons.Visibility =
-                !_viewModel.SearchState.Filter.IsStartMenu
+                _viewModel.SearchState.Filter.UsesEverything
                 && _viewModel.Settings.IsShowQuickToggles
                 && ActualWidth > 200
                     ? Visibility.Visible

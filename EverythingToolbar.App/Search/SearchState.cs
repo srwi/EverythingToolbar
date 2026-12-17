@@ -27,7 +27,7 @@ namespace EverythingToolbar.App.Search
         public bool IsIgnorePunctuation => _settings.IsIgnorePunctuation;
         public bool IsIgnoreWhitespace => _settings.IsIgnoreWhitespace;
         public bool ShowEverything15Options =>
-            !Filter.IsStartMenu && _everythingClient.GetEverythingVersion().Minor >= 5;
+            Filter.UsesEverything && _everythingClient.GetEverythingVersion().Minor >= 5;
         public bool IsRegExEnabled => _settings.IsRegExEnabled;
         public bool IsHideResultOmissions => _settings.IsHideResultOmissions;
 
@@ -50,7 +50,7 @@ namespace EverythingToolbar.App.Search
                 SetProperty(ref _currentFilter, value);
                 OnPropertyChanged(nameof(ShowEverything15Options));
                 _settings.WasStartMenuSelected = value.IsStartMenu;
-                if (!value.IsStartMenu)
+                if (value.UsesEverything)
                     _settings.LastFilter = value.Name;
             }
         }

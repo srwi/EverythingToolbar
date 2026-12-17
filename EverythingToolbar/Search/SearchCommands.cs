@@ -67,7 +67,7 @@ namespace EverythingToolbar.Search
             }
 
             if (
-                _searchState.Filter.IsStartMenu
+                !_searchState.Filter.UsesEverything
                 && modifiers == ModifierKeys.Control
                 && key is Key.I or Key.B or Key.U or Key.R
             )
@@ -154,7 +154,7 @@ namespace EverythingToolbar.Search
 
         public void OpenSelected(SearchResult? target = null)
         {
-            if ((target ?? _session.SelectedResult) is StartMenuResult local)
+            if ((target ?? _session.SelectedResult) is LaunchResult local)
             {
                 if (_actions.Open(local))
                 {
@@ -204,11 +204,9 @@ namespace EverythingToolbar.Search
 
         private void Act(SearchResult? target, Action<SearchResult> action, bool hide, bool clearSelection)
         {
-            if (_searchState.Filter.IsStartMenu)
+            if ((target ?? _session.SelectedResult) is not SearchResult item)
                 return;
-            var item = target ?? _session.SelectedResult as SearchResult;
-            if (item != null)
-                action(item);
+            action(item);
             if (hide)
                 _controller.Hide();
             if (clearSelection)

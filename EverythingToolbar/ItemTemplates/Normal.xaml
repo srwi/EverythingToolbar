@@ -1,8 +1,10 @@
 ﻿<ResourceDictionary
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-  xmlns:b="clr-namespace:EverythingToolbar.Behaviors"
   xmlns:h="clr-namespace:EverythingToolbar.Helpers">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="pack://application:,,,/EverythingToolbar;component/ItemTemplates/ResultIcon.xaml" />
+  </ResourceDictionary.MergedDictionaries>
   <DataTemplate x:Key="Normal">
     <Grid x:Name="ListViewItem" Margin="0 0 0 4">
       <Grid.ColumnDefinitions>
@@ -10,11 +12,11 @@
         <ColumnDefinition Width="*" />
         <ColumnDefinition Width="Auto" />
       </Grid.ColumnDefinitions>
-      <Image
+      <ContentControl
         Width="16"
         Height="16"
         Margin="0 5 0 0"
-        b:ResultIcon.Result="{Binding Mode=OneTime}" />
+        Style="{StaticResource ResultIcon}" />
       <TextBlock
         Grid.Column="1"
         Margin="0 7 0 4"
@@ -30,7 +32,7 @@
         VerticalAlignment="Bottom"
         FontSize="10pt"
         Foreground="{DynamicResource SearchResultDateModified}"
-        Text="{Binding HumanReadableDateModified, Mode=OneTime}" />
+        Text="{Binding Summary, Mode=OneTime}" />
     </Grid>
   </DataTemplate>
 </ResourceDictionary>

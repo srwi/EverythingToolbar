@@ -813,6 +813,9 @@
   <data name="StartMenuOpenFailed" xml:space="preserve">
     <value>Failed to open the selected item.</value>
   </data>
+  <data name="StartMenuApplication" xml:space="preserve">
+    <value>Application</value>
+  </data>
   <data name="StartMenuSetting" xml:space="preserve">
     <value>Windows setting</value>
   </data>

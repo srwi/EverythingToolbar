@@ -20,7 +20,7 @@ namespace EverythingToolbar.App.Search
     {
         private static readonly ILogger Logger = ToolbarLogger.GetLogger<SearchResultActions>();
 
-        public bool Open(StartMenuResult result)
+        public bool Open(LaunchResult result)
         {
             try
             {

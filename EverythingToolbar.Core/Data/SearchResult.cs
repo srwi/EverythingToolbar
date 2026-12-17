@@ -21,6 +21,20 @@ namespace EverythingToolbar.Core.Data
 
         public string FileName => System.IO.Path.GetFileName(FullPathAndFileName);
 
+        public override string Subtitle => Path;
+        public override string HighlightedSubtitle => HighlightedPath;
+        public override string Summary => Metadata.HumanReadableDateModified;
+        public override FileMetadata? FileDetails => Metadata;
+        private FileMetadata Metadata => new(FullPathAndFileName, IsFile, FileSize, DateModified);
+    }
+
+    public readonly record struct FileMetadata(
+        string FullPathAndFileName,
+        bool IsFile,
+        long FileSize,
+        FILETIME DateModified
+    )
+    {
         public string Extension =>
             IsFile ? System.IO.Path.GetExtension(FullPathAndFileName).TrimStart('.') : string.Empty;
 

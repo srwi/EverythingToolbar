@@ -1,8 +1,16 @@
 namespace EverythingToolbar.Core.Data
 {
+    public enum SearchSource
+    {
+        Everything,
+        StartMenu,
+    }
+
     public class Filter
     {
-        public bool IsStartMenu { get; init; }
+        public SearchSource Source { get; init; }
+        public bool UsesEverything => Source == SearchSource.Everything;
+        public bool IsStartMenu => Source == SearchSource.StartMenu;
         public string Name { get; init; } = "";
         public string Icon { get; init; } = "";
         public string Search { get; init; } = "";
@@ -24,12 +32,12 @@ namespace EverythingToolbar.Core.Data
             if (obj is not Filter item)
                 return false;
 
-            return IsStartMenu == item.IsStartMenu && Name.Equals(item.Name);
+            return Source == item.Source && Name.Equals(item.Name);
         }
 
         public override int GetHashCode()
         {
-            return System.HashCode.Combine(IsStartMenu, Name);
+            return System.HashCode.Combine(Source, Name);
         }
 
         public string GetSearchPrefix(

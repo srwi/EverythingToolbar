@@ -115,7 +115,7 @@ namespace EverythingToolbar
             PreviewPane.Width = Math.Max(MinPreviewPaneWidth, Math.Min(width, max));
         }
 
-        private void OpenStartMenuItem(object sender, RoutedEventArgs e) => SearchResultsView.OpenStartMenuItem();
+        private void OpenLaunchResult(object sender, RoutedEventArgs e) => SearchResultsView.OpenLaunchResult();
 
         private void OpenSearchInEverything(object? sender, RoutedEventArgs e)
         {

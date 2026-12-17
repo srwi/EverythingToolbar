@@ -25,7 +25,7 @@
   UseLayoutRounding="True"
   mc:Ignorable="d">
   <controls:AcrylicWindow.Resources>
-    <ResourceDictionary Source="pack://application:,,,/EverythingToolbar;component/ItemTemplates/StartMenuIcon.xaml" />
+    <ResourceDictionary Source="pack://application:,,,/EverythingToolbar;component/ItemTemplates/ResultIcon.xaml" />
   </controls:AcrylicWindow.Resources>
   <i:Interaction.Behaviors>
     <b:FlowDirectionAwareness />
@@ -58,7 +58,7 @@
             <Button
               Click="OpenSearchInEverything"
               Content="{Binding Source={markup:Service {x:Type appsearch:SearchSession}}, Path=TotalCount, Converter={c:SearchResultsCountConverter}}"
-              IsEnabled="{Binding Source={markup:Service {x:Type appsearch:SearchState}}, Path=Filter.IsStartMenu, Converter={c:NotConverter}}"
+              IsEnabled="{Binding Source={markup:Service {x:Type appsearch:SearchState}}, Path=Filter.UsesEverything}"
               Style="{DynamicResource TabBarButtonStyle}"
               Visibility="{Binding Source={markup:Service {x:Type app:ISettings}}, Path=IsShowResultsCount, Converter={c:BoolToVisibilityConverter}}" />
           </Border>
@@ -89,7 +89,7 @@
             <DataTemplate DataType="{x:Type data:SearchResult}">
               <controls:SearchResultPreviewPane SelectedResult="{Binding}" />
             </DataTemplate>
-            <DataTemplate DataType="{x:Type data:StartMenuResult}">
+            <DataTemplate DataType="{x:Type data:LaunchResult}">
               <Border
                 Margin="{DynamicResource SearchResultPreviewPaneMargin}"
                 Background="{DynamicResource TextBoxBackground}"
@@ -100,8 +100,8 @@
                   <ContentControl
                     Width="64"
                     Height="64"
-                    Content="{Binding Entry}"
-                    ContentTemplate="{StaticResource StartMenuIcon}" />
+                    Content="{Binding}"
+                    ContentTemplate="{StaticResource LaunchIcon}" />
                   <TextBlock
                     Margin="0 14"
                     FontSize="18"
@@ -110,7 +110,7 @@
                     TextAlignment="Center"
                     TextWrapping="Wrap" />
                   <Button
-                    Click="OpenStartMenuItem"
+                    Click="OpenLaunchResult"
                     Content="{x:Static properties:Resources.ContextMenuOpen}"
                     Style="{DynamicResource PreviewActionButtonStyle}" />
                 </StackPanel>
