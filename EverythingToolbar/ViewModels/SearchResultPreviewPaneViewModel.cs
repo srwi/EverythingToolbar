@@ -15,7 +15,7 @@ namespace EverythingToolbar.ViewModels
             _commands = commands;
         }
 
-        public void Open(SearchResult result) => _commands.OpenSelected(result);
+        public void Open(SearchResultItem result) => _commands.OpenSelected(result);
 
         public void OpenPath(SearchResult result) => _commands.OpenSelectedPath(result);
 

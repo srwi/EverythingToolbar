@@ -342,8 +342,6 @@ namespace EverythingToolbar.Controls
                 OpenWithMouseClick();
         }
 
-        internal void OpenLaunchResult() => _viewModel.OpenSelected();
-
         private void Open(object sender, RoutedEventArgs e)
         {
             _viewModel.OpenSelected();

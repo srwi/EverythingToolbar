@@ -131,7 +131,7 @@ namespace EverythingToolbar.Search
                 _controller.FocusSelectedResult();
         }
 
-        public void OpenSelected(SearchResult? target = null)
+        public void OpenSelected(SearchResultItem? target = null)
         {
             if ((target ?? _session.SelectedResult) is LaunchResult local)
             {
@@ -181,7 +181,7 @@ namespace EverythingToolbar.Search
                 _actions.Open(item);
         }
 
-        private void Act(SearchResult? target, Action<SearchResult> action, bool hide, bool clearSelection)
+        private void Act(SearchResultItem? target, Action<SearchResult> action, bool hide, bool clearSelection)
         {
             if ((target ?? _session.SelectedResult) is not SearchResult item)
                 return;

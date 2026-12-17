@@ -4,8 +4,12 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:b="clr-namespace:EverythingToolbar.Behaviors"
   xmlns:c="clr-namespace:EverythingToolbar.Converters"
+  xmlns:data="clr-namespace:EverythingToolbar.Core.Data;assembly=EverythingToolbar.Core"
   xmlns:properties="clr-namespace:EverythingToolbar.Properties"
   x:Name="Root">
+  <UserControl.Resources>
+    <ResourceDictionary Source="pack://application:,,,/EverythingToolbar;component/ItemTemplates/ResultIcon.xaml" />
+  </UserControl.Resources>
   <Border
     Margin="{DynamicResource SearchResultPreviewPaneMargin}"
     Padding="0"
@@ -27,17 +31,30 @@
             <RowDefinition Height="*" />
           </Grid.RowDefinitions>
 
-          <Image
+          <ContentControl
             Grid.Row="0"
-            MaxWidth="{Binding RelativeSource={RelativeSource AncestorType={x:Type Grid}}, Path=ActualWidth}"
-            MaxHeight="280"
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
-            b:ResultIcon.PreviewResult="{Binding ElementName=Root, Path=SelectedResult}"
-            RenderOptions.BitmapScalingMode="Fant"
-            Stretch="Uniform"
-            StretchDirection="DownOnly"
-            Visibility="{Binding ElementName=Root, Path=HasSelection, Converter={c:BoolToVisibilityConverter}}" />
+            Content="{Binding ElementName=Root, Path=SelectedResult}">
+            <ContentControl.Resources>
+              <DataTemplate DataType="{x:Type data:SearchResult}">
+                <Image
+                  MaxWidth="{Binding RelativeSource={RelativeSource AncestorType={x:Type Grid}}, Path=ActualWidth}"
+                  MaxHeight="280"
+                  b:ResultIcon.PreviewResult="{Binding}"
+                  RenderOptions.BitmapScalingMode="Fant"
+                  Stretch="Uniform"
+                  StretchDirection="DownOnly" />
+              </DataTemplate>
+              <DataTemplate DataType="{x:Type data:LaunchResult}">
+                <ContentControl
+                  Width="64"
+                  Height="64"
+                  Content="{Binding}"
+                  ContentTemplate="{StaticResource LaunchIcon}" />
+              </DataTemplate>
+            </ContentControl.Resources>
+          </ContentControl>
 
           <TextBlock
             Grid.Row="1"
@@ -79,7 +96,7 @@
               Grid.Column="1"
               Margin="0 0 0 0"
               Foreground="{DynamicResource SearchResultFileName}"
-              Text="{Binding ElementName=Root, Path=SelectedResult.FullPathAndFileName}"
+              Text="{Binding ElementName=Root, Path=SelectedResult, Converter={c:ResultFieldConverter Field=FullPath}}"
               TextWrapping="Wrap"
               Visibility="{Binding ElementName=Root, Path=ShowPathInfo, Converter={c:BoolToVisibilityConverter}}" />
 
@@ -95,7 +112,7 @@
               Grid.Column="1"
               Margin="0 6 0 0"
               Foreground="{DynamicResource SearchResultFileName}"
-              Text="{Binding ElementName=Root, Path=SelectedResult.HumanReadableFileSize}"
+              Text="{Binding ElementName=Root, Path=SelectedResult, Converter={c:ResultFieldConverter Field=Size}}"
               Visibility="{Binding ElementName=Root, Path=ShowSizeInfo, Converter={c:BoolToVisibilityConverter}}" />
           </Grid>
 

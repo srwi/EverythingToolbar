@@ -12,6 +12,7 @@ namespace EverythingToolbar.Converters
         IsFileSystem,
         Type,
         Path,
+        FullPath,
         HighlightedPath,
         Size,
         Extension,
@@ -35,6 +36,7 @@ namespace EverythingToolbar.Converters
             {
                 ResultField.IsFileSystem => file != null,
                 ResultField.Type => TypeLabel(item.Kind),
+                ResultField.FullPath => file?.FullPathAndFileName,
                 ResultField.Path => file?.Path,
                 ResultField.HighlightedPath => file?.HighlightedPath ?? "",
                 ResultField.Size => file?.HumanReadableFileSize ?? "",

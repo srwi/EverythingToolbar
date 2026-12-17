@@ -8,11 +8,9 @@
   xmlns:c="clr-namespace:EverythingToolbar.Converters"
   xmlns:controls="clr-namespace:EverythingToolbar.Controls"
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-  xmlns:data="clr-namespace:EverythingToolbar.Core.Data;assembly=EverythingToolbar.Core"
   xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
   xmlns:markup="clr-namespace:EverythingToolbar.Markup"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-  xmlns:properties="clr-namespace:EverythingToolbar.Properties"
   xmlns:services="clr-namespace:EverythingToolbar.Services"
   MinWidth="600"
   MinHeight="300"
@@ -24,9 +22,6 @@
   ShowInTaskbar="False"
   UseLayoutRounding="True"
   mc:Ignorable="d">
-  <controls:AcrylicWindow.Resources>
-    <ResourceDictionary Source="pack://application:,,,/EverythingToolbar;component/ItemTemplates/ResultIcon.xaml" />
-  </controls:AcrylicWindow.Resources>
   <i:Interaction.Behaviors>
     <b:FlowDirectionAwareness />
     <b:Themed Surface="TaskbarSurface" />
@@ -81,62 +76,19 @@
 
         <controls:SearchResultsView x:Name="SearchResultsView" Grid.Column="0" />
 
-        <ContentControl
-          x:Name="PreviewPane"
-          Grid.Column="1"
-          Content="{Binding ElementName=SearchResultsView, Path=SelectedSearchResult}">
-          <ContentControl.Resources>
-            <DataTemplate DataType="{x:Type data:SearchResult}">
-              <controls:SearchResultPreviewPane SelectedResult="{Binding}" />
-            </DataTemplate>
-            <DataTemplate DataType="{x:Type data:LaunchResult}">
-              <Border
-                Margin="{DynamicResource SearchResultPreviewPaneMargin}"
-                Background="{DynamicResource TextBoxBackground}"
-                BorderBrush="{DynamicResource TextBoxBorder}"
-                BorderThickness="1"
-                CornerRadius="{DynamicResource SearchResultPreviewPaneCornerRadius}">
-                <StackPanel Margin="18">
-                  <ContentControl
-                    Width="64"
-                    Height="64"
-                    Content="{Binding}"
-                    ContentTemplate="{StaticResource LaunchIcon}" />
-                  <TextBlock
-                    Margin="0 14"
-                    FontSize="18"
-                    Foreground="{DynamicResource SearchResultFileName}"
-                    Text="{Binding DisplayName}"
-                    TextAlignment="Center"
-                    TextWrapping="Wrap" />
-                  <Button
-                    Click="OpenLaunchResult"
-                    Content="{x:Static properties:Resources.ContextMenuOpen}"
-                    Style="{DynamicResource PreviewActionButtonStyle}" />
-                </StackPanel>
-              </Border>
-            </DataTemplate>
-          </ContentControl.Resources>
-          <ContentControl.Style>
-            <Style TargetType="{x:Type ContentControl}">
+        <controls:SearchResultPreviewPane x:Name="PreviewPane" Grid.Column="1">
+          <controls:SearchResultPreviewPane.Style>
+            <Style TargetType="{x:Type controls:SearchResultPreviewPane}">
               <Setter Property="Visibility" Value="Collapsed" />
               <Style.Triggers>
                 <DataTrigger Binding="{Binding Source={markup:Service {x:Type app:ISettings}}, Path=IsPreviewPaneEnabled}" Value="True">
                   <Setter Property="Visibility" Value="Visible" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding ElementName=SearchResultsView, Path=SelectedSearchResult}" Value="{x:Null}">
-                  <Setter Property="ContentTemplate">
-                    <Setter.Value>
-                      <DataTemplate>
-                        <controls:SearchResultPreviewPane SelectedResult="{Binding}" />
-                      </DataTemplate>
-                    </Setter.Value>
-                  </Setter>
+                  <Setter Property="SelectedResult" Value="{Binding ElementName=SearchResultsView, Path=SelectedSearchResult}" />
                 </DataTrigger>
               </Style.Triggers>
             </Style>
-          </ContentControl.Style>
-        </ContentControl>
+          </controls:SearchResultPreviewPane.Style>
+        </controls:SearchResultPreviewPane>
 
         <Thumb
           Grid.Column="1"

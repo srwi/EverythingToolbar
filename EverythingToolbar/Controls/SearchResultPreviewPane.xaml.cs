@@ -14,16 +14,11 @@ namespace EverythingToolbar.Controls
         private readonly SearchResultPreviewPaneViewModel _viewModel =
             Ioc.Default.GetRequiredService<SearchResultPreviewPaneViewModel>();
 
-        public sealed class PreviewActionItem
-        {
-            public string Label { get; init; } = "";
-            public string Glyph { get; init; } = "";
-            public Action<SearchResult> Action { get; init; } = _ => { };
-        }
+        public sealed record PreviewActionItem(string Label, string Glyph, Action Action);
 
         public static readonly DependencyProperty SelectedResultProperty = DependencyProperty.Register(
             nameof(SelectedResult),
-            typeof(SearchResult),
+            typeof(SearchResultItem),
             typeof(SearchResultPreviewPane),
             new PropertyMetadata(null, OnSelectedResultChanged)
         );
@@ -56,9 +51,9 @@ namespace EverythingToolbar.Controls
             new PropertyMetadata(false)
         );
 
-        public SearchResult? SelectedResult
+        public SearchResultItem? SelectedResult
         {
-            get => (SearchResult?)GetValue(SelectedResultProperty);
+            get => (SearchResultItem?)GetValue(SelectedResultProperty);
             set => SetValue(SelectedResultProperty, value);
         }
 
@@ -91,48 +86,46 @@ namespace EverythingToolbar.Controls
         public SearchResultPreviewPane()
         {
             InitializeComponent();
-            _viewModel.Settings.PropertyChanged += OnToolbarSettingsPropertyChanged;
-            Unloaded += OnUnloaded;
+            PropertyChangedEventManager.AddHandler(
+                _viewModel.Settings,
+                OnToolbarSettingsPropertyChanged,
+                nameof(ISettings.ItemTemplate)
+            );
         }
 
         private static void OnSelectedResultChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            if (d is SearchResultPreviewPane pane)
-                pane.RefreshActions();
+            ((SearchResultPreviewPane)d).RefreshActions();
         }
 
-        private void OnUnloaded(object sender, RoutedEventArgs e)
-        {
-            _viewModel.Settings.PropertyChanged -= OnToolbarSettingsPropertyChanged;
-            Unloaded -= OnUnloaded;
-        }
-
-        private void OnToolbarSettingsPropertyChanged(object? sender, PropertyChangedEventArgs e)
-        {
-            if (e.PropertyName == nameof(ISettings.ItemTemplate))
-                RefreshActions();
-        }
+        private void OnToolbarSettingsPropertyChanged(object? sender, PropertyChangedEventArgs e) =>
+            UpdateFileInfoVisibility();
 
         private void RefreshActions()
         {
             HasSelection = SelectedResult != null;
+            UpdateFileInfoVisibility();
             PreviewActions.Clear();
 
-            if (SelectedResult == null)
-            {
-                ShowPathInfo = false;
-                ShowSizeInfo = false;
-                HasVisibleFileInfo = false;
+            if (SelectedResult is not { } result)
                 return;
-            }
 
-            UpdateFileInfoVisibility();
+            PreviewActions.Add(new(Properties.Resources.ContextMenuOpen, "\uE8A5", () => _viewModel.Open(result)));
+            if (result is not SearchResult file)
+                return;
 
-            AddAction(Properties.Resources.ContextMenuOpen, "\uE8A5", _viewModel.Open);
-            AddAction(Properties.Resources.ContextMenuOpenPath, "\uE838", _viewModel.OpenPath);
-            AddAction(Properties.Resources.ContextMenuOpenWith, "\uE7AC", _viewModel.OpenWith);
-            AddAction(Properties.Resources.ContextMenuShowInEverything, "\uF78B", _viewModel.ShowInEverything);
-            AddAction(Properties.Resources.ContextMenuProperties, "\uE946", _viewModel.ShowProperties);
+            PreviewActions.Add(
+                new(Properties.Resources.ContextMenuOpenPath, "\uE838", () => _viewModel.OpenPath(file))
+            );
+            PreviewActions.Add(
+                new(Properties.Resources.ContextMenuOpenWith, "\uE7AC", () => _viewModel.OpenWith(file))
+            );
+            PreviewActions.Add(
+                new(Properties.Resources.ContextMenuShowInEverything, "\uF78B", () => _viewModel.ShowInEverything(file))
+            );
+            PreviewActions.Add(
+                new(Properties.Resources.ContextMenuProperties, "\uE946", () => _viewModel.ShowProperties(file))
+            );
         }
 
         private void UpdateFileInfoVisibility()
@@ -142,21 +135,9 @@ namespace EverythingToolbar.Controls
                 template.Equals("NormalDetailed", StringComparison.OrdinalIgnoreCase)
                 || template.Equals("CompactDetailed", StringComparison.OrdinalIgnoreCase);
 
-            ShowPathInfo = !isDetailed;
-            ShowSizeInfo = !isDetailed && SelectedResult?.IsFile == true;
+            ShowPathInfo = !isDetailed && SelectedResult is SearchResult;
+            ShowSizeInfo = !isDetailed && SelectedResult is SearchResult { IsFile: true };
             HasVisibleFileInfo = ShowPathInfo || ShowSizeInfo;
-        }
-
-        private void AddAction(string label, string glyph, Action<SearchResult> action)
-        {
-            PreviewActions.Add(
-                new PreviewActionItem
-                {
-                    Label = label,
-                    Glyph = glyph,
-                    Action = action,
-                }
-            );
         }
 
         private void OnActionButtonClick(object sender, RoutedEventArgs e)
@@ -165,7 +146,7 @@ namespace EverythingToolbar.Controls
                 return;
 
             // The action (a view-model method) hides the search window itself.
-            item.Action(SelectedResult);
+            item.Action();
         }
     }
 }
