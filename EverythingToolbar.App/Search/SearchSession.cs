@@ -13,20 +13,20 @@ namespace EverythingToolbar.App.Search
         private const int PageSize = 256;
 
         private readonly SearchState _searchState;
-        private readonly SearchProviderFactory _providers;
         private readonly ISettings _settings;
 
         private VirtualizingCollection<SearchResultItem>? _collection;
         private bool _started;
         private bool _usesEverything;
 
-        public SearchSession(SearchState searchState, SearchProviderFactory providers, ISettings settings)
+        public SearchSession(SearchState searchState, ISettings settings)
         {
             _searchState = searchState;
-            _providers = providers;
+
             _settings = settings;
 
             _searchState.PropertyChanged += OnSearchStateChanged;
+            _settings.PropertyChanged += OnSettingsChanged;
         }
 
         public IList? Results => _collection;
@@ -182,7 +182,7 @@ namespace EverythingToolbar.App.Search
                 return;
             }
 
-            IItemsProvider<SearchResultItem> newProvider = _providers.Create(_searchState);
+            IItemsProvider<SearchResultItem> newProvider = _searchState.Provider.CreateQuery(_searchState);
 
             if (_collection == null)
             {
@@ -230,10 +230,18 @@ namespace EverythingToolbar.App.Search
                 Rebuild();
         }
 
+        private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName is not string setting)
+                return;
+
+            var option = _searchState.Provider.Descriptor.FindOption(setting);
+            if (option != null && option.IsEnabled?.Invoke(_settings) != false)
+                Rebuild();
+        }
+
         private void OnSearchStateChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == nameof(SearchState.ShowEverything15Options))
-                return;
             if (
                 _searchState.Filter.UsesEverything
                 || e.PropertyName is nameof(SearchState.Filter) or nameof(SearchState.SearchTerm)
@@ -256,6 +264,7 @@ namespace EverythingToolbar.App.Search
         {
             ReleaseCollection();
             _searchState.PropertyChanged -= OnSearchStateChanged;
+            _settings.PropertyChanged -= OnSettingsChanged;
         }
     }
 }

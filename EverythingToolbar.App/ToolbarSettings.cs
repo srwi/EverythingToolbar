@@ -107,6 +107,9 @@ namespace EverythingToolbar.App
         [Option(DefaultValue = false)]
         bool IsStartMenuFilterEnabled { get; set; }
 
+        [Option(DefaultValue = true)]
+        bool StartMenuShowWindowsSettings { get; set; }
+
         [Option(DefaultValue = false)]
         bool WasStartMenuSelected { get; set; }
 

@@ -816,6 +816,9 @@
   <data name="StartMenuApplication" xml:space="preserve">
     <value>Application</value>
   </data>
+  <data name="StartMenuShowWindowsSettings" xml:space="preserve">
+    <value>Show Windows settings</value>
+  </data>
   <data name="StartMenuSetting" xml:space="preserve">
     <value>Windows setting</value>
   </data>

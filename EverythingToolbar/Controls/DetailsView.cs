@@ -90,7 +90,7 @@ namespace EverythingToolbar.Controls
             _listView = listView;
             _settings = settings;
             _searchState = searchState;
-            _provider = SearchProviderFactory.Describe(searchState.Filter.Source);
+            _provider = searchState.Provider.Descriptor;
             _defaultItemStyle = listView.ItemContainerStyle;
 
             listView.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(OnHeaderClicked));
@@ -146,7 +146,7 @@ namespace EverythingToolbar.Controls
 
         private void Apply()
         {
-            _provider = SearchProviderFactory.Describe(_searchState.Filter.Source);
+            _provider = _searchState.Provider.Descriptor;
             UnwatchColumns();
 
             bool isNormal = string.Equals(
@@ -489,7 +489,7 @@ namespace EverythingToolbar.Controls
             )
                 _listView.Dispatcher.BeginInvoke(() =>
                 {
-                    if (_provider != SearchProviderFactory.Describe(_searchState.Filter.Source))
+                    if (_provider != _searchState.Provider.Descriptor)
                         Apply();
                     else
                         UpdateSortGlyphs();

@@ -26,8 +26,8 @@ namespace EverythingToolbar.App.Search
         public bool IsMatchSuffix => _settings.IsMatchSuffix;
         public bool IsIgnorePunctuation => _settings.IsIgnorePunctuation;
         public bool IsIgnoreWhitespace => _settings.IsIgnoreWhitespace;
-        public bool ShowEverything15Options =>
-            Filter.UsesEverything && _everythingClient.GetEverythingVersion().Minor >= 5;
+        public ISearchProvider Provider => _providers[Filter.Source];
+        private readonly SearchProviderRegistry _providers;
         public bool IsRegExEnabled => _settings.IsRegExEnabled;
         public bool IsHideResultOmissions => _settings.IsHideResultOmissions;
 
@@ -48,7 +48,6 @@ namespace EverythingToolbar.App.Search
                 _useSettingsSortKey = false;
                 _useSettingsSortDirection = false;
                 SetProperty(ref _currentFilter, value);
-                OnPropertyChanged(nameof(ShowEverything15Options));
                 _settings.WasStartMenuSelected = value.IsStartMenu;
                 if (value.UsesEverything)
                     _settings.LastFilter = value.Name;
@@ -64,9 +63,11 @@ namespace EverythingToolbar.App.Search
             SearchHistory history,
             FilterProvider filterProvider,
             ISettings settings,
-            IEverythingClient everythingClient
+            IEverythingClient everythingClient,
+            SearchProviderRegistry providers
         )
         {
+            _providers = providers;
             _history = history;
             _filterProvider = filterProvider;
             _settings = settings;
@@ -239,33 +240,6 @@ namespace EverythingToolbar.App.Search
                 case nameof(ISettings.IsStartMenuFilterEnabled):
                     if (!_settings.IsStartMenuFilterEnabled && Filter.IsStartMenu)
                         Filter = _filterProvider.GetInitialFilter();
-                    break;
-                case nameof(ISettings.IsMatchCase):
-                    OnPropertyChanged(nameof(IsMatchCase));
-                    break;
-                case nameof(ISettings.IsMatchPath):
-                    OnPropertyChanged(nameof(IsMatchPath));
-                    break;
-                case nameof(ISettings.IsMatchWholeWord):
-                    OnPropertyChanged(nameof(IsMatchWholeWord));
-                    break;
-                case nameof(ISettings.IsMatchDiacritics):
-                    OnPropertyChanged(nameof(IsMatchDiacritics));
-                    break;
-                case nameof(ISettings.IsMatchPrefix):
-                    OnPropertyChanged(nameof(IsMatchPrefix));
-                    break;
-                case nameof(ISettings.IsMatchSuffix):
-                    OnPropertyChanged(nameof(IsMatchSuffix));
-                    break;
-                case nameof(ISettings.IsIgnorePunctuation):
-                    OnPropertyChanged(nameof(IsIgnorePunctuation));
-                    break;
-                case nameof(ISettings.IsIgnoreWhitespace):
-                    OnPropertyChanged(nameof(IsIgnoreWhitespace));
-                    break;
-                case nameof(ISettings.IsRegExEnabled):
-                    OnPropertyChanged(nameof(IsRegExEnabled));
                     break;
                 case nameof(ISettings.IsHideResultOmissions):
                     OnPropertyChanged(nameof(IsHideResultOmissions));

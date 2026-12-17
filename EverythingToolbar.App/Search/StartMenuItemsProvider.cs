@@ -11,8 +11,12 @@ using EverythingToolbar.Core.Search;
 
 namespace EverythingToolbar.App.Search
 {
-    internal sealed class StartMenuItemsProvider(IStartMenuCatalog catalog, ISettingsPages settings, string query)
-        : IItemsProvider<SearchResultItem>
+    internal sealed class StartMenuItemsProvider(
+        IStartMenuCatalog catalog,
+        ISettingsPages settings,
+        string query,
+        bool showWindowsSettings
+    ) : IItemsProvider<SearchResultItem>
     {
         private SearchResultItem[] _results = [];
         private int _pageSize;
@@ -27,7 +31,7 @@ namespace EverythingToolbar.App.Search
             try
             {
                 var apps = await catalog.GetApplicationsAsync().WaitAsync(cancellationToken);
-                var pages = settings.Pages.ToArray();
+                SettingsEntry[] pages = showWindowsSettings ? settings.Pages.ToArray() : [];
                 _results = await Task.Run(
                     () => Search(apps.Cast<LaunchTarget>().Concat(pages), query, cancellationToken),
                     cancellationToken

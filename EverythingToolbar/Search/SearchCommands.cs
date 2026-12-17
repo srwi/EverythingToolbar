@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Windows.Input;
 using EverythingToolbar.Core.Data;
+using EverythingToolbar.ViewModels;
 
 namespace EverythingToolbar.Search
 {
@@ -12,6 +13,7 @@ namespace EverythingToolbar.Search
         private readonly SearchWindowController _controller;
         private readonly ISettings _settings;
         private readonly SearchState _searchState;
+        private readonly SearchOptionsViewModel _options;
 
         public SearchCommands(
             SearchSession session,
@@ -19,9 +21,11 @@ namespace EverythingToolbar.Search
             CustomActionService customActions,
             SearchWindowController controller,
             ISettings settings,
-            SearchState searchState
+            SearchState searchState,
+            SearchOptionsViewModel options
         )
         {
+            _options = options;
             _session = session;
             _actions = actions;
             _customActions = customActions;
@@ -66,33 +70,8 @@ namespace EverythingToolbar.Search
                 return true;
             }
 
-            if (
-                !_searchState.Filter.UsesEverything
-                && modifiers == ModifierKeys.Control
-                && key is Key.I or Key.B or Key.U or Key.R
-            )
-                return false;
-
-            if (modifiers == ModifierKeys.Control && key == Key.I)
-            {
-                _settings.IsMatchCase = !_settings.IsMatchCase;
+            if (modifiers == ModifierKeys.Control && _options.TryToggle(key))
                 return true;
-            }
-            if (modifiers == ModifierKeys.Control && key == Key.B)
-            {
-                _settings.IsMatchWholeWord = !_settings.IsMatchWholeWord;
-                return true;
-            }
-            if (modifiers == ModifierKeys.Control && key == Key.U)
-            {
-                _settings.IsMatchPath = !_settings.IsMatchPath;
-                return true;
-            }
-            if (modifiers == ModifierKeys.Control && key == Key.R)
-            {
-                _settings.IsRegExEnabled = !_settings.IsRegExEnabled;
-                return true;
-            }
 
             if (modifiers == ModifierKeys.Control && key is >= Key.D0 and <= Key.D9)
             {

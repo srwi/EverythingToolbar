@@ -117,6 +117,7 @@ namespace EverythingToolbar.Controls
         {
             InitializeComponent();
             DataContext = _viewModel;
+            UpdateQuickToggles();
 
             InputMethod.SetPreferredImeState(this, InputMethodState.DoNotCare);
 
@@ -187,8 +188,29 @@ namespace EverythingToolbar.Controls
 
         private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName is nameof(ISettings.IsShowQuickToggles) or nameof(SearchState.Filter))
+            if (e.PropertyName == nameof(SearchState.Filter))
+                UpdateQuickToggles();
+            else if (e.PropertyName == nameof(ISettings.IsShowQuickToggles))
                 UpdateQuickTogglesVisibility();
+        }
+
+        private void UpdateQuickToggles()
+        {
+            QuickToggleButtons.Children.Clear();
+            var options = Ioc.Default.GetRequiredService<SearchOptionsViewModel>();
+            foreach (var group in options.Groups)
+            {
+                foreach (var option in group)
+                {
+                    if (QuickToggleButtons.Resources[option.Setting] is not DataTemplate template)
+                        continue;
+
+                    var button = (FrameworkElement)template.LoadContent();
+                    button.DataContext = option;
+                    QuickToggleButtons.Children.Add(button);
+                }
+            }
+            UpdateQuickTogglesVisibility();
         }
 
         private void OnSizeChanged(object? sender, SizeChangedEventArgs e)
@@ -199,9 +221,7 @@ namespace EverythingToolbar.Controls
         private void UpdateQuickTogglesVisibility()
         {
             QuickToggleButtons.Visibility =
-                _viewModel.SearchState.Filter.UsesEverything
-                && _viewModel.Settings.IsShowQuickToggles
-                && ActualWidth > 200
+                QuickToggleButtons.Children.Count > 0 && _viewModel.Settings.IsShowQuickToggles && ActualWidth > 200
                     ? Visibility.Visible
                     : Visibility.Collapsed;
         }

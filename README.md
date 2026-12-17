@@ -26,7 +26,7 @@ EverythingToolbar seamlessly blends into Windows 10 and 11, automatically adjust
 <img src="https://raw.githubusercontent.com/srwi/EverythingToolbar/develop/.github/images/fast.png" alt="Light and dark themes" width="80%">
 
 ### Apps and Windows settings
-Enable **Settings → Filters → Apps & settings** to search Start menu shortcuts, packaged apps and Windows settings in a separate tab. Type an app name or a keyword such as `volume` and press Enter to open the selected result. This tab works even when Everything is closed.
+Enable **Settings → Filters → Apps & settings** to search Start menu shortcuts, packaged apps and Windows settings in a separate tab. Type an app name or a keyword such as `volume` and press Enter to open the selected result. This tab works even when Everything is closed. To search only for apps, clear **Show Windows settings** in the gear menu or right-click the search box and clear the same option.
 
 In either table view, Apps & settings shows **Name** and **Type** by default. Right-click a column header to choose columns. Everything and Apps & settings remember their column selections separately.
 

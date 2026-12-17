@@ -2,7 +2,6 @@
   x:Class="EverythingToolbar.Controls.SearchBox"
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-  xmlns:c="clr-namespace:EverythingToolbar.Converters"
   xmlns:controls="clr-namespace:EverythingToolbar.Controls"
   xmlns:properties="clr-namespace:EverythingToolbar.Properties"
   SizeChanged="OnSizeChanged">
@@ -27,97 +26,56 @@
         VerticalAlignment="Stretch"
         Background="Transparent"
         Orientation="Horizontal">
-        <ToggleButton
-          Content="Aa"
-          IsChecked="{Binding Settings.IsMatchCase}"
-          Style="{DynamicResource QuickSettingsToggleButton}"
-          ToolTip="{x:Static properties:Resources.SettingsMatchCase}" />
-        <ToggleButton
-          IsChecked="{Binding Settings.IsMatchWholeWord}"
-          IsEnabled="{Binding Settings.IsRegExEnabled, Mode=OneWay, TargetNullValue=True, Converter={c:NotConverter}}"
-          Style="{DynamicResource QuickSettingsToggleButton}"
-          ToolTip="{x:Static properties:Resources.SettingsMatchWholeWord}">
-          <TextBlock
-            Margin="0 3 0 0"
-            HorizontalAlignment="Center"
-            FontSize="9"
-            Text="Abl"
-            TextDecorations="Underline,OverLine" />
-        </ToggleButton>
-        <ToggleButton
-          IsChecked="{Binding Settings.IsMatchPath}"
-          Style="{DynamicResource QuickSettingsToggleButton}"
-          ToolTip="{x:Static properties:Resources.SettingsMatchPath}">
-          <TextBlock
-            Margin="0 -2 0 0"
-            HorizontalAlignment="Center"
-            Text="..\" />
-        </ToggleButton>
-        <ToggleButton
-          Content=".*"
-          FontWeight="Bold"
-          IsChecked="{Binding Settings.IsRegExEnabled}"
-          Style="{DynamicResource QuickSettingsToggleButton}"
-          ToolTip="{x:Static properties:Resources.SettingsRegularExpressions}" />
+        <StackPanel.Resources>
+          <DataTemplate x:Key="IsMatchCase">
+            <ToggleButton
+              Content="Aa"
+              IsChecked="{Binding IsChecked, Mode=TwoWay}"
+              IsEnabled="{Binding IsEnabled}"
+              Style="{DynamicResource QuickSettingsToggleButton}"
+              ToolTip="{Binding Label}" />
+          </DataTemplate>
+          <DataTemplate x:Key="IsMatchWholeWord">
+            <ToggleButton
+              IsChecked="{Binding IsChecked, Mode=TwoWay}"
+              IsEnabled="{Binding IsEnabled}"
+              Style="{DynamicResource QuickSettingsToggleButton}"
+              ToolTip="{Binding Label}">
+              <TextBlock
+                Margin="0 3 0 0"
+                HorizontalAlignment="Center"
+                FontSize="9"
+                Text="Abl"
+                TextDecorations="Underline,OverLine" />
+            </ToggleButton>
+          </DataTemplate>
+          <DataTemplate x:Key="IsMatchPath">
+            <ToggleButton
+              IsChecked="{Binding IsChecked, Mode=TwoWay}"
+              IsEnabled="{Binding IsEnabled}"
+              Style="{DynamicResource QuickSettingsToggleButton}"
+              ToolTip="{Binding Label}">
+              <TextBlock
+                Margin="0 -2 0 0"
+                HorizontalAlignment="Center"
+                Text="..\" />
+            </ToggleButton>
+          </DataTemplate>
+          <DataTemplate x:Key="IsRegExEnabled">
+            <ToggleButton
+              Content=".*"
+              FontWeight="Bold"
+              IsChecked="{Binding IsChecked, Mode=TwoWay}"
+              IsEnabled="{Binding IsEnabled}"
+              Style="{DynamicResource QuickSettingsToggleButton}"
+              ToolTip="{Binding Label}" />
+          </DataTemplate>
+        </StackPanel.Resources>
       </StackPanel>
     </controls:SearchBox.TrailingContent>
 
     <TextBox.ContextMenu>
-      <ContextMenu>
-        <MenuItem
-          Header="{x:Static properties:Resources.SettingsMatchCase}"
-          IsCheckable="True"
-          IsChecked="{Binding Settings.IsMatchCase, Mode=TwoWay}"
-          Visibility="{Binding SearchState.Filter.UsesEverything, Converter={c:BoolToVisibilityConverter}}" />
-        <MenuItem
-          Header="{x:Static properties:Resources.SettingsMatchDiacritics}"
-          IsCheckable="True"
-          IsChecked="{Binding Settings.IsMatchDiacritics, Mode=TwoWay}"
-          IsEnabled="{Binding Settings.IsRegExEnabled, Mode=OneWay, TargetNullValue=True, Converter={c:NotConverter}}"
-          Visibility="{Binding SearchState.Filter.UsesEverything, Converter={c:BoolToVisibilityConverter}}" />
-        <MenuItem
-          Header="{x:Static properties:Resources.SettingsMatchWholeWord}"
-          IsCheckable="True"
-          IsChecked="{Binding Settings.IsMatchWholeWord, Mode=TwoWay}"
-          IsEnabled="{Binding Settings.IsRegExEnabled, Mode=OneWay, TargetNullValue=True, Converter={c:NotConverter}}"
-          Visibility="{Binding SearchState.Filter.UsesEverything, Converter={c:BoolToVisibilityConverter}}" />
-        <MenuItem
-          Header="{x:Static properties:Resources.SettingsMatchPath}"
-          IsCheckable="True"
-          IsChecked="{Binding Settings.IsMatchPath, Mode=TwoWay}"
-          Visibility="{Binding SearchState.Filter.UsesEverything, Converter={c:BoolToVisibilityConverter}}" />
-        <Separator Visibility="{Binding SearchState.Filter.UsesEverything, Converter={c:BoolToVisibilityConverter}}" />
-        <MenuItem
-          Header="{x:Static properties:Resources.SettingsMatchPrefix}"
-          IsCheckable="True"
-          IsChecked="{Binding Settings.IsMatchPrefix, Mode=TwoWay}"
-          IsEnabled="{Binding Settings.IsRegExEnabled, Mode=OneWay, TargetNullValue=True, Converter={c:NotConverter}}"
-          Visibility="{Binding SearchState.ShowEverything15Options, Converter={c:BoolToVisibilityConverter}}" />
-        <MenuItem
-          Header="{x:Static properties:Resources.SettingsMatchSuffix}"
-          IsCheckable="True"
-          IsChecked="{Binding Settings.IsMatchSuffix, Mode=TwoWay}"
-          IsEnabled="{Binding Settings.IsRegExEnabled, Mode=OneWay, TargetNullValue=True, Converter={c:NotConverter}}"
-          Visibility="{Binding SearchState.ShowEverything15Options, Converter={c:BoolToVisibilityConverter}}" />
-        <MenuItem
-          Header="{x:Static properties:Resources.SettingsIgnorePunctuation}"
-          IsCheckable="True"
-          IsChecked="{Binding Settings.IsIgnorePunctuation, Mode=TwoWay}"
-          IsEnabled="{Binding Settings.IsRegExEnabled, Mode=OneWay, TargetNullValue=True, Converter={c:NotConverter}}"
-          Visibility="{Binding SearchState.ShowEverything15Options, Converter={c:BoolToVisibilityConverter}}" />
-        <MenuItem
-          Header="{x:Static properties:Resources.SettingsIgnoreWhitespace}"
-          IsCheckable="True"
-          IsChecked="{Binding Settings.IsIgnoreWhitespace, Mode=TwoWay}"
-          IsEnabled="{Binding Settings.IsRegExEnabled, Mode=OneWay, TargetNullValue=True, Converter={c:NotConverter}}"
-          Visibility="{Binding SearchState.ShowEverything15Options, Converter={c:BoolToVisibilityConverter}}" />
-        <Separator Visibility="{Binding SearchState.ShowEverything15Options, Converter={c:BoolToVisibilityConverter}}" />
-        <MenuItem
-          Header="{x:Static properties:Resources.SettingsRegularExpressions}"
-          IsCheckable="True"
-          IsChecked="{Binding Settings.IsRegExEnabled, Mode=TwoWay}"
-          Visibility="{Binding SearchState.Filter.UsesEverything, Converter={c:BoolToVisibilityConverter}}" />
-        <Separator Visibility="{Binding SearchState.Filter.UsesEverything, Converter={c:BoolToVisibilityConverter}}" />
+      <controls:SearchOptionsMenu>
         <MenuItem
           Click="OnCutClicked"
           Header="{x:Static properties:Resources.ContextMenuCut}"
@@ -130,7 +88,7 @@
           Click="OnPasteClicked"
           Header="{x:Static properties:Resources.ContextMenuPaste}"
           Icon="&#xE77F;" />
-      </ContextMenu>
+      </controls:SearchOptionsMenu>
     </TextBox.ContextMenu>
   </TextBox>
 </UserControl>
