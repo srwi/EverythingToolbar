@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using EverythingToolbar.Core.Data;
 using EverythingToolbar.Core.Search;
 
@@ -12,7 +11,8 @@ namespace EverythingToolbar.App.Search
         public SearchProviderDescriptor Descriptor { get; } =
             new(
                 [ResultColumn.Name, ResultColumn.Type],
-                new Dictionary<ResultColumn, SortBy>(),
+                new SearchBehavior(RefreshOnShow: true, SupportsSynchronousFetch: false, ReuseResults: false),
+                null,
                 nameof(ISettings.StartMenuDetailsColumns),
                 settings => settings.StartMenuDetailsColumns,
                 (settings, columns) => settings.StartMenuDetailsColumns = columns,
@@ -25,7 +25,8 @@ namespace EverythingToolbar.App.Search
                             (s, value) => s.StartMenuShowWindowsSettings = value
                         ),
                     ]),
-                ]
+                ],
+                []
             );
 
         public IItemsProvider<SearchResultItem> CreateQuery(SearchState state) =>

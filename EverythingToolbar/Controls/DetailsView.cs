@@ -440,26 +440,14 @@ namespace EverythingToolbar.Controls
             if (
                 !_isActive
                 || e.OriginalSource is not GridViewColumnHeader { Column.Header: DetailsColumnHeader header }
-                || !_provider.SortKeys.TryGetValue(header.Column.Key, out SortBy sortBy)
+                || _provider.Sorting?.Options.FirstOrDefault(option => option.Column == header.Column.Key)
+                    is not { } option
             )
                 return;
 
-            var column = header.Column;
-            bool isCurrent = _searchState.EffectiveSortBy == sortBy;
-            bool descending = isCurrent ? !_searchState.EffectiveIsSortDescending : column.DescendingFirst;
-
-            if (!isCurrent && !_searchState.CanSortBy(sortBy, descending))
-            {
-                FluentMessageBox
-                    .CreateRegular(
-                        Resources.MessageBoxFastSortUnavailable,
-                        Resources.MessageBoxFastSortUnavailableTitle
-                    )
-                    .ShowDialogAsync();
-                return;
-            }
-
-            _searchState.SetSort(sortBy, descending);
+            var current = _searchState.Sort;
+            bool descending = current?.Option == option ? !current.Descending : header.Column.DescendingFirst;
+            SettingsControl.ApplySort(_searchState, option, descending);
         }
 
         private void OnHeaderResized(object sender, DragCompletedEventArgs e)
@@ -476,17 +464,7 @@ namespace EverythingToolbar.Controls
 
         private void OnSearchStateChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (
-                _isActive
-                && e.PropertyName
-                    is null
-                        or ""
-                        or nameof(SearchState.EffectiveSortBy)
-                        or nameof(SearchState.EffectiveIsSortDescending)
-                        or nameof(SearchState.SortBy)
-                        or nameof(SearchState.IsSortDescending)
-                        or nameof(SearchState.Filter)
-            )
+            if (_isActive && e.PropertyName is null or "" or nameof(SearchState.Sort) or nameof(SearchState.Filter))
                 _listView.Dispatcher.BeginInvoke(() =>
                 {
                     if (_provider != _searchState.Provider.Descriptor)
@@ -498,11 +476,10 @@ namespace EverythingToolbar.Controls
 
         private void UpdateSortGlyphs()
         {
-            var sortBy = _searchState.EffectiveSortBy;
-            var glyph = _searchState.EffectiveIsSortDescending ? SortDescendingGlyph : SortAscendingGlyph;
+            var current = _searchState.Sort;
+            var glyph = current?.Descending == true ? SortDescendingGlyph : SortAscendingGlyph;
             foreach (var header in _headers)
-                header.SortGlyph =
-                    _provider.SortKeys.TryGetValue(header.Column.Key, out SortBy key) && key == sortBy ? glyph : "";
+                header.SortGlyph = current?.Option.Column == header.Column.Key ? glyph : "";
         }
 
         private HashSet<ResultColumn> ShownColumns()

@@ -1,10 +1,13 @@
-using System.Collections.Generic;
 using EverythingToolbar.Core.Data;
 using EverythingToolbar.Core.Search;
 
 namespace EverythingToolbar.App.Search
 {
-    public sealed class EverythingSearchProvider(IEverythingClient everything) : ISearchProvider
+    public sealed class EverythingSearchProvider(
+        IEverythingClient everything,
+        EverythingQueryBuilder queries,
+        EverythingSorting sorting
+    ) : ISearchProvider
     {
         public SearchSource Source => SearchSource.Everything;
 
@@ -18,14 +21,8 @@ namespace EverythingToolbar.App.Search
                     ResultColumn.Extension,
                     ResultColumn.DateModified,
                 ],
-                new Dictionary<ResultColumn, SortBy>
-                {
-                    [ResultColumn.Name] = SortBy.Name,
-                    [ResultColumn.Path] = SortBy.Path,
-                    [ResultColumn.Size] = SortBy.Size,
-                    [ResultColumn.Extension] = SortBy.Extension,
-                    [ResultColumn.DateModified] = SortBy.DateModified,
-                },
+                new SearchBehavior(RefreshOnShow: false, SupportsSynchronousFetch: true, ReuseResults: true),
+                sorting,
                 nameof(ISettings.DetailsColumns),
                 settings => settings.DetailsColumns,
                 (settings, columns) => settings.DetailsColumns = columns,
@@ -99,11 +96,12 @@ namespace EverythingToolbar.App.Search
                             (s, value) => s.IsRegExEnabled = value
                         ),
                     ]),
-                ]
+                ],
+                [nameof(ISettings.IsHideResultOmissions)]
             );
 
         public IItemsProvider<SearchResultItem> CreateQuery(SearchState state) =>
-            new EverythingItemsProvider(everything, state.BuildSearchQuery());
+            new EverythingItemsProvider(everything, queries.Build(state));
 
         private static bool WithoutRegex(ISettings settings) => !settings.IsRegExEnabled;
     }

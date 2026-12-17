@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EverythingToolbar.Core.Data;
-using EverythingToolbar.Core.Search;
 
 namespace EverythingToolbar.App.Search
 {
@@ -11,30 +10,12 @@ namespace EverythingToolbar.App.Search
         [ObservableProperty]
         private string _searchTerm = "";
 
-        public SortBy SortBy => (SortBy)_settings.SortBy;
-        public SortBy EffectiveSortBy => _useSettingsSortKey ? SortBy : Filter.SortBy ?? SortBy;
-        public bool IsSortDescending => _settings.IsSortDescending;
-        public bool EffectiveIsSortDescending =>
-            _useSettingsSortDirection ? IsSortDescending
-            : Filter.SortBy is not null ? Filter.SortDescending
-            : IsSortDescending;
-        public bool IsMatchCase => _settings.IsMatchCase;
-        public bool IsMatchPath => _settings.IsMatchPath;
-        public bool IsMatchWholeWord => _settings.IsMatchWholeWord;
-        public bool IsMatchDiacritics => _settings.IsMatchDiacritics;
-        public bool IsMatchPrefix => _settings.IsMatchPrefix;
-        public bool IsMatchSuffix => _settings.IsMatchSuffix;
-        public bool IsIgnorePunctuation => _settings.IsIgnorePunctuation;
-        public bool IsIgnoreWhitespace => _settings.IsIgnoreWhitespace;
-        public ISearchProvider Provider => _providers[Filter.Source];
         private readonly SearchProviderRegistry _providers;
-        public bool IsRegExEnabled => _settings.IsRegExEnabled;
-        public bool IsHideResultOmissions => _settings.IsHideResultOmissions;
+        public ISearchProvider Provider => _providers[Filter.Source];
+        public bool CanSort => Provider.Descriptor.Sorting != null;
+        public SortOrder? Sort => Provider.Descriptor.Sorting?.Current(Filter);
 
-        private bool _useSettingsSortKey;
-        private bool _useSettingsSortDirection;
         private bool _isSettingSort;
-
         private Filter _currentFilter;
         public Filter Filter
         {
@@ -44,10 +25,9 @@ namespace EverythingToolbar.App.Search
                 if (EqualityComparer<Filter>.Default.Equals(_currentFilter, value))
                     return;
 
-                // Cleared before the change is announced, so the search that follows uses the filter's sort.
-                _useSettingsSortKey = false;
-                _useSettingsSortDirection = false;
+                Provider.Descriptor.Sorting?.ResetOverrides();
                 SetProperty(ref _currentFilter, value);
+                OnPropertyChanged(nameof(CanSort));
                 _settings.WasStartMenuSelected = value.IsStartMenu;
                 if (value.UsesEverything)
                     _settings.LastFilter = value.Name;
@@ -57,13 +37,11 @@ namespace EverythingToolbar.App.Search
         private readonly SearchHistory _history;
         private readonly FilterProvider _filterProvider;
         private readonly ISettings _settings;
-        private readonly IEverythingClient _everythingClient;
 
         public SearchState(
             SearchHistory history,
             FilterProvider filterProvider,
             ISettings settings,
-            IEverythingClient everythingClient,
             SearchProviderRegistry providers
         )
         {
@@ -71,7 +49,6 @@ namespace EverythingToolbar.App.Search
             _history = history;
             _filterProvider = filterProvider;
             _settings = settings;
-            _everythingClient = everythingClient;
 
             _currentFilter = _filterProvider.GetInitialFilter();
 
@@ -113,124 +90,25 @@ namespace EverythingToolbar.App.Search
             Filter = _filterProvider.Filters[index];
         }
 
-        public bool CanSortBy(SortBy sortBy, bool descending) =>
-            _everythingClient.GetIsFastSort(sortBy, descending) || sortBy is SortBy.TypeName or SortBy.FileListFilename;
-
-        // Overrides the filter's sort and notifies listeners once after both settings are updated.
-        public void SetSort(SortBy? sortBy = null, bool? descending = null)
+        public bool TrySetSort(SortOption? option = null, bool? descending = null)
         {
+            if (Provider.Descriptor.Sorting is not { } sorting)
+                return false;
+
+            // Both settings can change together. Rebuild only after the complete order is stored.
             _isSettingSort = true;
             try
             {
-                if (sortBy is { } key)
-                {
-                    _useSettingsSortKey = true;
-                    _settings.SortBy = (int)key;
-                }
-
-                if (descending is { } isDescending)
-                {
-                    _useSettingsSortDirection = true;
-                    _settings.IsSortDescending = isDescending;
-                }
+                if (!sorting.TrySet(Filter, option, descending))
+                    return false;
             }
             finally
             {
                 _isSettingSort = false;
             }
 
-            OnPropertyChanged(sortBy is not null ? nameof(EffectiveSortBy) : nameof(EffectiveIsSortDescending));
-        }
-
-        private string ApplyMacros(string searchTerm)
-        {
-            var result = searchTerm;
-
-            foreach (var f in _filterProvider.Filters)
-            {
-                if (string.IsNullOrEmpty(f.Macro))
-                    continue;
-
-                result = result.Replace(f.Macro + ":", f.Search + " ");
-            }
-
-            var defaultMacros = new Dictionary<string, string>
-            {
-                // Macros quot:, gt: and lt: are not supported by the SDK
-                { "apos:", "'" },
-                { "amp:", "&" },
-            };
-            foreach (var defaultMacro in defaultMacros)
-            {
-                result = result.Replace(defaultMacro.Key, defaultMacro.Value);
-            }
-
-            return result;
-        }
-
-        public string BuildSearchTerm()
-        {
-            var supportsEverything15 = _everythingClient.GetEverythingVersion().Minor >= 5;
-            // The filter prefix comes first so the filter's own match settings aren't overridden by
-            // the global modifiers below. Its search text starts from Everything's defaults, hence
-            // the false values.
-            var rawSearchTerm =
-                Filter.GetSearchPrefix(
-                    IsMatchCase,
-                    IsMatchWholeWord,
-                    IsMatchPath,
-                    IsRegExEnabled,
-                    false,
-                    false,
-                    false,
-                    false,
-                    false,
-                    supportsEverything15
-                ) + GetGlobalModifierPrefix(supportsEverything15);
-            var searchTermWithAppliedMacros = ApplyMacros(rawSearchTerm);
-            return searchTermWithAppliedMacros;
-        }
-
-        private string GetGlobalModifierPrefix(bool supportsEverything15)
-        {
-            if (IsRegExEnabled)
-                return SearchTerm;
-
-            var modifiers = "";
-
-            if (IsMatchDiacritics)
-                modifiers += "diacritics:";
-
-            if (supportsEverything15)
-            {
-                if (IsMatchPrefix)
-                    modifiers += "prefix:";
-                if (IsMatchSuffix)
-                    modifiers += "suffix:";
-                if (IsIgnorePunctuation)
-                    modifiers += "ignore-punctuation:";
-                if (IsIgnoreWhitespace)
-                    modifiers += "ignore-whitespace:";
-            }
-
-            if (string.IsNullOrEmpty(modifiers) || string.IsNullOrEmpty(SearchTerm))
-                return SearchTerm;
-
-            return $"{modifiers}<{SearchTerm}>";
-        }
-
-        public SearchQuery BuildSearchQuery()
-        {
-            return new SearchQuery(
-                BuildSearchTerm(),
-                EffectiveSortBy,
-                EffectiveIsSortDescending,
-                IsMatchCase,
-                IsMatchPath,
-                IsMatchWholeWord,
-                IsRegExEnabled,
-                IsHideResultOmissions
-            );
+            OnPropertyChanged(nameof(Sort));
+            return true;
         }
 
         private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
@@ -241,18 +119,14 @@ namespace EverythingToolbar.App.Search
                     if (!_settings.IsStartMenuFilterEnabled && Filter.IsStartMenu)
                         Filter = _filterProvider.GetInitialFilter();
                     break;
-                case nameof(ISettings.IsHideResultOmissions):
-                    OnPropertyChanged(nameof(IsHideResultOmissions));
-                    break;
-                case nameof(ISettings.SortBy) when !_isSettingSort:
-                    OnPropertyChanged(nameof(SortBy));
-                    break;
-                case nameof(ISettings.IsSortDescending) when !_isSettingSort:
-                    OnPropertyChanged(nameof(IsSortDescending));
+                case string key when !_isSettingSort && Provider.Descriptor.Sorting?.IsSortSetting(key) == true:
+                    OnPropertyChanged(nameof(Sort));
                     break;
                 case nameof(ISettings.IsHideEmptySearchResults):
-                    SearchTerm = "";
-                    OnPropertyChanged(nameof(SearchTerm));
+                    if (SearchTerm.Length == 0)
+                        OnPropertyChanged(nameof(SearchTerm));
+                    else
+                        SearchTerm = "";
                     break;
             }
         }

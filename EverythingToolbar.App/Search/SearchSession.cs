@@ -17,7 +17,7 @@ namespace EverythingToolbar.App.Search
 
         private VirtualizingCollection<SearchResultItem>? _collection;
         private bool _started;
-        private bool _usesEverything;
+        private ISearchProvider? _activeProvider;
 
         public SearchSession(SearchState searchState, ISettings settings)
         {
@@ -147,7 +147,7 @@ namespace EverythingToolbar.App.Search
         {
             set
             {
-                if (_usesEverything && _collection != null)
+                if (_activeProvider?.Descriptor.Behavior.SupportsSynchronousFetch == true && _collection != null)
                     _collection.IsAsync = value;
             }
         }
@@ -164,10 +164,10 @@ namespace EverythingToolbar.App.Search
                 return;
 
             bool hideResults = _settings.IsHideEmptySearchResults && string.IsNullOrEmpty(_searchState.SearchTerm);
-            // Drop old rows immediately when entering, updating or leaving the local search.
-            if (hideResults || !_usesEverything || !_searchState.Filter.UsesEverything)
+            var provider = _searchState.Provider;
+            if (hideResults || provider != _activeProvider || !provider.Descriptor.Behavior.ReuseResults)
             {
-                _usesEverything = _searchState.Filter.UsesEverything;
+                _activeProvider = provider;
                 ReleaseCollection();
                 TotalCount = 0;
                 ClearSelection();
@@ -182,7 +182,7 @@ namespace EverythingToolbar.App.Search
                 return;
             }
 
-            IItemsProvider<SearchResultItem> newProvider = _searchState.Provider.CreateQuery(_searchState);
+            IItemsProvider<SearchResultItem> newProvider = provider.CreateQuery(_searchState);
 
             if (_collection == null)
             {
@@ -226,25 +226,23 @@ namespace EverythingToolbar.App.Search
 
         public void RefreshOnShow()
         {
-            if (!_searchState.Filter.UsesEverything)
+            if (_searchState.Provider.Descriptor.Behavior.RefreshOnShow)
                 Rebuild();
         }
 
         private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName is not string setting)
-                return;
-
-            var option = _searchState.Provider.Descriptor.FindOption(setting);
-            if (option != null && option.IsEnabled?.Invoke(_settings) != false)
+            if (e.PropertyName is string setting && _searchState.Provider.Descriptor.AffectsQuery(setting, _settings))
                 Rebuild();
         }
 
         private void OnSearchStateChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (
-                _searchState.Filter.UsesEverything
-                || e.PropertyName is nameof(SearchState.Filter) or nameof(SearchState.SearchTerm)
+                e.PropertyName
+                is nameof(SearchState.Filter)
+                    or nameof(SearchState.SearchTerm)
+                    or nameof(SearchState.Sort)
             )
                 Rebuild();
         }

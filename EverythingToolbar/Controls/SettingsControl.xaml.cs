@@ -2,7 +2,6 @@
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using CommunityToolkit.Mvvm.DependencyInjection;
-using EverythingToolbar.Core.Data;
 using EverythingToolbar.Settings;
 using EverythingToolbar.ViewModels;
 
@@ -17,8 +16,6 @@ namespace EverythingToolbar.Controls
         {
             InitializeComponent();
             DataContext = _viewModel;
-
-            SelectSortType();
         }
 
         private void OpenSettingsWindow(object sender, RoutedEventArgs e)
@@ -42,63 +39,48 @@ namespace EverythingToolbar.Controls
 
         private void OnSortByMenuOpened(object sender, RoutedEventArgs e)
         {
-            SelectSortType();
-        }
-
-        private void OnSortByClicked(object sender, RoutedEventArgs e)
-        {
-            if (sender is not MenuItem selectedItem)
+            var state = _viewModel.SearchState;
+            if (state.Provider.Descriptor.Sorting is not { } sorting || state.Sort is not { } current)
                 return;
 
-            var sortBy = (SortBy)SortByMenu.Items.IndexOf(selectedItem);
+            while (SortByMenu.Items[0] is MenuItem)
+                SortByMenu.Items.RemoveAt(0);
 
-            if (_viewModel.CanSortBy(sortBy, _viewModel.SearchState.EffectiveIsSortDescending))
+            int index = 0;
+            foreach (var option in sorting.Options)
             {
-                _viewModel.SearchState.SetSort(sortBy: sortBy);
+                var item = new MenuItem
+                {
+                    Header =
+                        Properties.Resources.ResourceManager.GetString(option.LabelKey, Properties.Resources.Culture)
+                        ?? option.LabelKey,
+                    IsCheckable = true,
+                    IsChecked = option == current.Option,
+                };
+                item.Click += (_, _) => ApplySort(state, option);
+                SortByMenu.Items.Insert(index++, item);
             }
-            else
-            {
+
+            SortAscendingMenuItem.IsChecked = !current.Descending;
+            SortDescendingMenuItem.IsChecked = current.Descending;
+        }
+
+        internal static void ApplySort(SearchState state, SortOption? option = null, bool? descending = null)
+        {
+            if (!state.TrySetSort(option, descending))
                 FluentMessageBox
                     .CreateRegular(
                         Properties.Resources.MessageBoxFastSortUnavailable,
                         Properties.Resources.MessageBoxFastSortUnavailableTitle
                     )
                     .ShowDialogAsync();
-            }
-
-            SelectSortType();
         }
 
-        private void OnSortAscendingClicked(object sender, RoutedEventArgs e)
-        {
-            _viewModel.SearchState.SetSort(descending: false);
-            SelectSortType();
-        }
+        private void OnSortAscendingClicked(object sender, RoutedEventArgs e) =>
+            ApplySort(_viewModel.SearchState, descending: false);
 
-        private void OnSortDescendingClicked(object sender, RoutedEventArgs e)
-        {
-            _viewModel.SearchState.SetSort(descending: true);
-            SelectSortType();
-        }
-
-        private void SelectSortType()
-        {
-            var searchState = _viewModel.SearchState;
-
-            foreach (var item in SortByMenu.Items)
-            {
-                if (item is MenuItem menuItem)
-                    menuItem.IsChecked = false;
-            }
-
-            if (SortByMenu.Items[(int)searchState.EffectiveSortBy] is MenuItem sortByMenuItem)
-                sortByMenuItem.IsChecked = true;
-
-            if (searchState.EffectiveIsSortDescending)
-                SortDescendingMenuItem.IsChecked = true;
-            else
-                SortAscendingMenuItem.IsChecked = true;
-        }
+        private void OnSortDescendingClicked(object sender, RoutedEventArgs e) =>
+            ApplySort(_viewModel.SearchState, descending: true);
 
         private void OpenButtonContextMenu(object sender, RoutedEventArgs e)
         {

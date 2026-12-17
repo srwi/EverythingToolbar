@@ -24,15 +24,36 @@ namespace EverythingToolbar.App.Search
             IsAvailable?.Invoke() == false ? [] : Options.Where(option => option.IsAvailable?.Invoke() != false);
     }
 
+    public record SortOption(string LabelKey, ResultColumn? Column = null);
+
+    public sealed record SortOrder(SortOption Option, bool Descending);
+
+    public interface ISearchSorting
+    {
+        IReadOnlyList<SortOption> Options { get; }
+        SortOrder Current(Filter filter);
+        bool TrySet(Filter filter, SortOption? option, bool? descending);
+        bool IsSortSetting(string setting);
+        void ResetOverrides();
+    }
+
+    public sealed record SearchBehavior(bool RefreshOnShow, bool SupportsSynchronousFetch, bool ReuseResults);
+
     public sealed record SearchProviderDescriptor(
         IReadOnlyList<ResultColumn> SupportedColumns,
-        IReadOnlyDictionary<ResultColumn, SortBy> SortKeys,
+        SearchBehavior Behavior,
+        ISearchSorting? Sorting,
         string ColumnsSetting,
         Func<ISettings, string> ReadColumns,
         Action<ISettings, string> WriteColumns,
-        IReadOnlyList<SearchOptionGroup> SearchOptionGroups
+        IReadOnlyList<SearchOptionGroup> SearchOptionGroups,
+        IReadOnlyList<string> AdditionalQuerySettings
     )
     {
+        public bool AffectsQuery(string setting, ISettings settings) =>
+            AdditionalQuerySettings.Contains(setting)
+            || (FindOption(setting) is { } option && option.IsEnabled?.Invoke(settings) != false);
+
         public SearchOptionDefinition? FindOption(string setting)
         {
             foreach (var group in SearchOptionGroups)

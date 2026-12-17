@@ -14,64 +14,12 @@
       FontSize="12pt"
       Style="{DynamicResource TabBarButtonStyle}"
       ToolTip="{x:Static properties:Resources.SettingsSortBy}"
-      Visibility="{Binding SearchState.Filter.UsesEverything, Converter={converters:BoolToVisibilityConverter}}">
+      Visibility="{Binding SearchState.CanSort, Converter={converters:BoolToVisibilityConverter}}">
       <Button.ContextMenu>
         <ContextMenu
           Name="SortByMenu"
           FontFamily="{Binding RelativeSource={RelativeSource AncestorType={x:Type Window}}, Path=FontFamily}"
           Opened="OnSortByMenuOpened">
-          <MenuItem
-            Click="OnSortByClicked"
-            Header="{x:Static properties:Resources.SortByName}"
-            IsCheckable="True" />
-          <MenuItem
-            Click="OnSortByClicked"
-            Header="{x:Static properties:Resources.SortByPath}"
-            IsCheckable="True" />
-          <MenuItem
-            Click="OnSortByClicked"
-            Header="{x:Static properties:Resources.SortBySize}"
-            IsCheckable="True" />
-          <MenuItem
-            Click="OnSortByClicked"
-            Header="{x:Static properties:Resources.SortByExtension}"
-            IsCheckable="True" />
-          <MenuItem
-            Click="OnSortByClicked"
-            Header="{x:Static properties:Resources.SortByTypeName}"
-            IsCheckable="True" />
-          <MenuItem
-            Click="OnSortByClicked"
-            Header="{x:Static properties:Resources.SortByDateCreated}"
-            IsCheckable="True" />
-          <MenuItem
-            Click="OnSortByClicked"
-            Header="{x:Static properties:Resources.SortByDateModified}"
-            IsCheckable="True" />
-          <MenuItem
-            Click="OnSortByClicked"
-            Header="{x:Static properties:Resources.SortByAttributes}"
-            IsCheckable="True" />
-          <MenuItem
-            Click="OnSortByClicked"
-            Header="{x:Static properties:Resources.SortByFileListFilename}"
-            IsCheckable="True" />
-          <MenuItem
-            Click="OnSortByClicked"
-            Header="{x:Static properties:Resources.SortByRunCount}"
-            IsCheckable="True" />
-          <MenuItem
-            Click="OnSortByClicked"
-            Header="{x:Static properties:Resources.SortByDateRecentlyChanged}"
-            IsCheckable="True" />
-          <MenuItem
-            Click="OnSortByClicked"
-            Header="{x:Static properties:Resources.SortByDateAccessed}"
-            IsCheckable="True" />
-          <MenuItem
-            Click="OnSortByClicked"
-            Header="{x:Static properties:Resources.SortByDateRun}"
-            IsCheckable="True" />
           <Separator />
           <MenuItem
             Name="SortAscendingMenuItem"

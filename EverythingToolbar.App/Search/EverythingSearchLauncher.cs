@@ -10,7 +10,8 @@ namespace EverythingToolbar.App.Search
         INotifier notifier,
         IShellDialogs shellDialogs,
         IFileLauncher fileLauncher,
-        ISettings settings
+        ISettings settings,
+        EverythingQueryBuilder queries
     )
     {
         private static readonly ILogger Logger = ToolbarLogger.GetLogger<EverythingSearchLauncher>();
@@ -32,19 +33,19 @@ namespace EverythingToolbar.App.Search
                 }
             }
 
-            var searchTerm = searchState.BuildSearchTerm();
+            var query = queries.Build(searchState);
             var args = "";
             if (!string.IsNullOrEmpty(settings.InstanceName))
                 args += " -instance \"" + settings.InstanceName + "\"";
             if (!string.IsNullOrEmpty(filenameToHighlight))
                 args += " -select \"" + filenameToHighlight + "\"";
-            args += " -sort \"" + searchState.EffectiveSortBy.ToCliName() + "\"";
-            args += searchState.EffectiveIsSortDescending ? " -sort-descending" : " -sort-ascending";
-            args += searchState.IsMatchCase ? " -case" : " -nocase";
-            args += searchState.IsMatchPath ? " -matchpath" : " -nomatchpath";
-            args += searchState.IsMatchWholeWord && !searchState.IsRegExEnabled ? " -ww" : " -noww";
-            args += searchState.IsRegExEnabled ? " -regex" : " -noregex";
-            args += " -s \"" + searchTerm.Replace("\"", "\"\"") + "\"";
+            args += " -sort \"" + query.SortBy.ToCliName() + "\"";
+            args += query.SortDescending ? " -sort-descending" : " -sort-ascending";
+            args += query.MatchCase ? " -case" : " -nocase";
+            args += query.MatchPath ? " -matchpath" : " -nomatchpath";
+            args += query.MatchWholeWord && !query.UseRegex ? " -ww" : " -noww";
+            args += query.UseRegex ? " -regex" : " -noregex";
+            args += " -s \"" + query.SearchText.Replace("\"", "\"\"") + "\"";
 
             Logger.Debug("Showing in Everything with args: " + args);
             fileLauncher.OpenWithArguments(settings.EverythingPath, args);
