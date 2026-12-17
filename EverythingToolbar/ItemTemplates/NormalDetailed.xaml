@@ -25,11 +25,11 @@
         Grid.Column="1"
         Margin="0 7 0 4"
         VerticalAlignment="Bottom"
-        h:HighlightedText.Source="{Binding HighlightedFileName, Mode=OneTime}"
+        h:HighlightedText.Source="{Binding HighlightedName, Mode=OneTime}"
         FontSize="12pt"
         Foreground="{DynamicResource SearchResultFileName}"
         TextTrimming="CharacterEllipsis"
-        ToolTip="{Binding FileName, Mode=OneTime}" />
+        ToolTip="{Binding DisplayName, Mode=OneTime}" />
       <TextBlock
         Grid.Row="1"
         Grid.Column="1"

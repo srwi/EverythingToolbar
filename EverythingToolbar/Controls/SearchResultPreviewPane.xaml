@@ -45,7 +45,7 @@
             HorizontalAlignment="Stretch"
             FontSize="18"
             Foreground="{DynamicResource SearchResultFileName}"
-            Text="{Binding ElementName=Root, Path=SelectedResult.FileName}"
+            Text="{Binding ElementName=Root, Path=SelectedResult.DisplayName}"
             TextAlignment="Center"
             TextTrimming="CharacterEllipsis"
             Visibility="{Binding ElementName=Root, Path=HasSelection, Converter={c:BoolToVisibilityConverter}}" />

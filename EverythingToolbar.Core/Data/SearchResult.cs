@@ -11,8 +11,12 @@ namespace EverythingToolbar.Core.Data
         bool IsFile,
         long FileSize,
         FILETIME DateModified
-    )
+    ) : SearchResultItem
     {
+        public override string DisplayName => FileName;
+
+        public override string HighlightedName => HighlightedFileName;
+
         public string Path => System.IO.Path.GetDirectoryName(FullPathAndFileName) ?? "";
 
         public string FileName => System.IO.Path.GetFileName(FullPathAndFileName);
