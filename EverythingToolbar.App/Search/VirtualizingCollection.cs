@@ -30,8 +30,6 @@ namespace EverythingToolbar.App.Search
 
             ItemsProvider = itemsProvider;
             ItemsProvider.PropertyChanged += OnItemsProviderPropertyChanged;
-
-            LoadCount();
         }
 
         // Canceled when the provider is replaced or the collection disposed, so abandoned fetches can't deliver stale results.
@@ -76,7 +74,7 @@ namespace EverythingToolbar.App.Search
             _cancellationTokenSource.Dispose();
             _cancellationTokenSource = new CancellationTokenSource();
 
-            _pages = new Dictionary<int, List<T>?>();
+            _pages = new Dictionary<int, IReadOnlyList<T>?>();
             _pageAccessOrder.Clear();
             _pageAccessNodes.Clear();
 
@@ -89,6 +87,7 @@ namespace EverythingToolbar.App.Search
 
         public void Dispose()
         {
+            ItemsProvider.PropertyChanged -= OnItemsProviderPropertyChanged;
             _cancellationTokenSource.Cancel();
             _cancellationTokenSource.Dispose();
         }
@@ -108,7 +107,7 @@ namespace EverythingToolbar.App.Search
             CollectionChanged?.Invoke(this, e);
         }
 
-        private async void LoadCount()
+        internal async void LoadCount()
         {
             var cancellationToken = _cancellationTokenSource.Token;
 
@@ -146,18 +145,16 @@ namespace EverythingToolbar.App.Search
             if (!ItemsProvider.TryFetchCachedFirstPage(out var items))
                 return;
 
-            _pages[0] = items as List<T> ?? items.ToList();
+            _pages[0] = items;
             TouchPage(0);
         }
 
-        private List<T> LoadPage(int index)
+        private IReadOnlyList<T> LoadPage(int index)
         {
-            var items = ItemsProvider
+            return ItemsProvider
                 .FetchRange(index * PageSize, PageSize, isAsync: false, _cancellationTokenSource.Token)
                 .GetAwaiter()
                 .GetResult();
-            var page = new List<T>(items);
-            return page;
         }
 
         private async void LoadPageAsync(int index)
@@ -167,40 +164,37 @@ namespace EverythingToolbar.App.Search
             // The provider can answer page 0 synchronously from the SDK's leftover result list. Without this
             // yield the Replace notifications below would fire from inside the indexer, i.e. while WPF is
             // realizing containers.
+            IItemsProvider<T> provider = ItemsProvider;
             await Task.Yield();
+            if (cancellationToken.IsCancellationRequested)
+                return;
 
             try
             {
-                var items = await ItemsProvider.FetchRange(
-                    index * PageSize,
-                    PageSize,
-                    isAsync: true,
-                    cancellationToken
-                );
+                var items = await provider.FetchRange(index * PageSize, PageSize, isAsync: true, cancellationToken);
 
                 if (cancellationToken.IsCancellationRequested)
                     return;
 
-                List<T>? newItems = items as List<T> ?? items?.ToList();
-                _pages[index] = newItems;
+                _pages[index] = items;
                 TouchPage(index);
                 TrimPages();
 
                 try
                 {
-                    for (int i = 0; i < newItems?.Count; i++)
+                    for (int i = 0; i < items.Count; i++)
                     {
                         var itemIndex = index * PageSize + i;
 
                         if (_displayedItems.TryGetValue(itemIndex, out var oldItem))
                         {
                             // Keep in sync so a later Replace reports the correct oldItem.
-                            _displayedItems[itemIndex] = newItems[i];
+                            _displayedItems[itemIndex] = items[i];
 
                             OnCollectionChanged(
                                 new NotifyCollectionChangedEventArgs(
                                     NotifyCollectionChangedAction.Replace,
-                                    newItems[i],
+                                    items[i],
                                     oldItem,
                                     itemIndex
                                 )
@@ -230,7 +224,7 @@ namespace EverythingToolbar.App.Search
                     return;
 
                 // Clear the loading marker so the next access retries.
-                if (_pages.TryGetValue(index, out List<T>? page) && page == null)
+                if (_pages.TryGetValue(index, out IReadOnlyList<T>? page) && page == null)
                 {
                     _pages.Remove(index);
                     RemovePageTracking(index);
@@ -431,7 +425,7 @@ namespace EverythingToolbar.App.Search
 
         public bool IsFixedSize => false;
 
-        private Dictionary<int, List<T>?> _pages = new();
+        private Dictionary<int, IReadOnlyList<T>?> _pages = new();
         private readonly Dictionary<int, T> _displayedItems = new();
 
         private const int MaxResidentPages = 40;

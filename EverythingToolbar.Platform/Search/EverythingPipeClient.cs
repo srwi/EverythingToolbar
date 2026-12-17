@@ -109,7 +109,7 @@ namespace EverythingToolbar.Platform.Search
             }
         }
 
-        public Task<IList<SearchResult>> QueryRangeAsync(
+        public Task<IReadOnlyList<SearchResult>> QueryRangeAsync(
             SearchQuery query,
             int startIndex,
             int pageSize,
@@ -117,12 +117,12 @@ namespace EverythingToolbar.Platform.Search
         )
         {
             if (cancellationToken.IsCancellationRequested)
-                return Task.FromCanceled<IList<SearchResult>>(cancellationToken);
+                return Task.FromCanceled<IReadOnlyList<SearchResult>>(cancellationToken);
 
             return Task.Run(() => QueryRangeSync(query, startIndex, pageSize, cancellationToken), cancellationToken);
         }
 
-        public IList<SearchResult> QueryRangeSync(
+        public IReadOnlyList<SearchResult> QueryRangeSync(
             SearchQuery query,
             int startIndex,
             int pageSize,
@@ -171,7 +171,7 @@ namespace EverythingToolbar.Platform.Search
             return false;
         }
 
-        public bool TryReadCachedFirstPage(SearchQuery query, out IList<SearchResult> results)
+        public bool TryReadCachedFirstPage(SearchQuery query, out IReadOnlyList<SearchResult> results)
         {
             if (!Monitor.TryEnter(_gate))
             {
@@ -318,7 +318,7 @@ namespace EverythingToolbar.Platform.Search
             _resultListOffset = offset;
         }
 
-        private unsafe IList<SearchResult> ReadResultsFromResultListLocked()
+        private unsafe IReadOnlyList<SearchResult> ReadResultsFromResultListLocked()
         {
             if (_resultList == IntPtr.Zero)
                 return new List<SearchResult>();

@@ -20,6 +20,21 @@ namespace EverythingToolbar.App.Search
     {
         private static readonly ILogger Logger = ToolbarLogger.GetLogger<SearchResultActions>();
 
+        public bool Open(StartMenuResult result)
+        {
+            try
+            {
+                fileLauncher.Open(result.Entry.LaunchPath);
+                return true;
+            }
+            catch (Exception e)
+            {
+                Logger.Error(e, "Failed to open Start menu item");
+                notifier.ShowError("StartMenuOpenFailed", e.Message);
+                return false;
+            }
+        }
+
         public void Open(SearchResult r)
         {
             try

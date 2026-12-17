@@ -121,6 +121,11 @@ namespace EverythingToolbar.Controls
             InputMethod.SetPreferredImeState(this, InputMethodState.DoNotCare);
 
             _viewModel.Settings.PropertyChanged += OnSettingsChanged;
+            PropertyChangedEventManager.AddHandler(
+                _viewModel.SearchState,
+                OnSettingsChanged,
+                nameof(SearchState.Filter)
+            );
         }
 
         private void OnTextChanged(object sender, TextChangedEventArgs e)
@@ -182,7 +187,7 @@ namespace EverythingToolbar.Controls
 
         private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == nameof(ISettings.IsShowQuickToggles))
+            if (e.PropertyName is nameof(ISettings.IsShowQuickToggles) or nameof(SearchState.Filter))
                 UpdateQuickTogglesVisibility();
         }
 
@@ -194,7 +199,11 @@ namespace EverythingToolbar.Controls
         private void UpdateQuickTogglesVisibility()
         {
             QuickToggleButtons.Visibility =
-                _viewModel.Settings.IsShowQuickToggles && ActualWidth > 200 ? Visibility.Visible : Visibility.Collapsed;
+                !_viewModel.SearchState.Filter.IsStartMenu
+                && _viewModel.Settings.IsShowQuickToggles
+                && ActualWidth > 200
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
         }
 
         public new void Focus()

@@ -2,6 +2,7 @@ namespace EverythingToolbar.Core.Services
 {
     public interface IFilterNames
     {
+        string StartMenu { get; }
         string All { get; }
         string File { get; }
         string Folder { get; }

@@ -14,21 +14,21 @@ namespace EverythingToolbar.Core.Search
         // are expected to discard the result once they notice the token is canceled.
         int QueryCountSync(SearchQuery query, int pageSize, CancellationToken cancellationToken);
 
-        Task<IList<SearchResult>> QueryRangeAsync(
+        Task<IReadOnlyList<SearchResult>> QueryRangeAsync(
             SearchQuery query,
             int startIndex,
             int pageSize,
             CancellationToken cancellationToken
         );
 
-        IList<SearchResult> QueryRangeSync(
+        IReadOnlyList<SearchResult> QueryRangeSync(
             SearchQuery query,
             int startIndex,
             int pageSize,
             CancellationToken cancellationToken
         );
 
-        bool TryReadCachedFirstPage(SearchQuery query, out IList<SearchResult> results);
+        bool TryReadCachedFirstPage(SearchQuery query, out IReadOnlyList<SearchResult> results);
 
         Version GetEverythingVersion();
 

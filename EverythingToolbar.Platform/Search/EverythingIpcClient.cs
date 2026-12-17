@@ -89,7 +89,7 @@ namespace EverythingToolbar.Platform.Search
             }
         }
 
-        public Task<IList<SearchResult>> QueryRangeAsync(
+        public Task<IReadOnlyList<SearchResult>> QueryRangeAsync(
             SearchQuery query,
             int startIndex,
             int pageSize,
@@ -97,7 +97,7 @@ namespace EverythingToolbar.Platform.Search
         )
         {
             if (cancellationToken.IsCancellationRequested)
-                return Task.FromCanceled<IList<SearchResult>>(cancellationToken);
+                return Task.FromCanceled<IReadOnlyList<SearchResult>>(cancellationToken);
 
             lock (_gate)
             {
@@ -113,7 +113,7 @@ namespace EverythingToolbar.Platform.Search
             }
         }
 
-        public IList<SearchResult> QueryRangeSync(
+        public IReadOnlyList<SearchResult> QueryRangeSync(
             SearchQuery query,
             int startIndex,
             int pageSize,
@@ -137,7 +137,7 @@ namespace EverythingToolbar.Platform.Search
             }
         }
 
-        public bool TryReadCachedFirstPage(SearchQuery query, out IList<SearchResult> results)
+        public bool TryReadCachedFirstPage(SearchQuery query, out IReadOnlyList<SearchResult> results)
         {
             // Runs on the UI thread as a query completes, while a newer one may already hold _gate
             // for its entire duration. This is a shortcut, not a requirement: on a miss the caller
@@ -339,7 +339,7 @@ namespace EverythingToolbar.Platform.Search
             Everything_SetReplyWindow(_replyWindowHandle);
         }
 
-        private static unsafe IList<SearchResult> ReadResultsFromResultList()
+        private static unsafe IReadOnlyList<SearchResult> ReadResultsFromResultList()
         {
             var count = Everything_GetNumResults();
             var results = new List<SearchResult>((int)count);
@@ -540,7 +540,7 @@ namespace EverythingToolbar.Platform.Search
             CancellationToken cancellationToken
         ) : PendingQuery(query, pageSize, (uint)startIndex, replyId, cancellationToken)
         {
-            public TaskCompletionSource<IList<SearchResult>> CompletionSource { get; } =
+            public TaskCompletionSource<IReadOnlyList<SearchResult>> CompletionSource { get; } =
                 new(TaskCreationOptions.RunContinuationsAsynchronously);
 
             protected override void CancelCompletionSource() => CompletionSource.TrySetCanceled(CancellationToken);

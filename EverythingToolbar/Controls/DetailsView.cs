@@ -146,8 +146,11 @@ namespace EverythingToolbar.Controls
             return false;
         }
 
+        private bool _wasStartMenu;
+
         private void Apply()
         {
+            _wasStartMenu = _searchState.Filter.IsStartMenu;
             UnwatchColumns();
 
             bool isNormal = string.Equals(
@@ -160,7 +163,7 @@ namespace EverythingToolbar.Controls
                 CompactTemplateKey,
                 StringComparison.OrdinalIgnoreCase
             );
-            if (!isNormal && !isCompact)
+            if (_searchState.Filter.IsStartMenu || (!isNormal && !isCompact))
             {
                 if (_isActive)
                 {
@@ -475,6 +478,11 @@ namespace EverythingToolbar.Controls
 
         private void OnSearchStateChanged(object? sender, PropertyChangedEventArgs e)
         {
+            if (e.PropertyName == nameof(SearchState.Filter) && _wasStartMenu != _searchState.Filter.IsStartMenu)
+            {
+                Apply();
+                return;
+            }
             if (
                 _isActive
                 && e.PropertyName

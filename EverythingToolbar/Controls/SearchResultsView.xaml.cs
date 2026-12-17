@@ -19,14 +19,14 @@ namespace EverythingToolbar.Controls
     {
         public static readonly DependencyProperty SelectedSearchResultProperty = DependencyProperty.Register(
             nameof(SelectedSearchResult),
-            typeof(SearchResult),
+            typeof(SearchResultItem),
             typeof(SearchResultsView),
             new PropertyMetadata(null)
         );
 
-        public SearchResult? SelectedSearchResult
+        public SearchResultItem? SelectedSearchResult
         {
-            get => (SearchResult?)GetValue(SelectedSearchResultProperty);
+            get => (SearchResultItem?)GetValue(SelectedSearchResultProperty);
             set => SetValue(SelectedSearchResultProperty, value);
         }
 
@@ -43,6 +43,11 @@ namespace EverythingToolbar.Controls
         public SearchResultsView()
         {
             InitializeComponent();
+            IsVisibleChanged += (_, e) =>
+            {
+                if ((bool)e.NewValue && IsLoaded)
+                    _viewModel.Session.RefreshStartMenu();
+            };
 
             _detailsView = new DetailsView(
                 SearchResultsListView,
@@ -337,6 +342,8 @@ namespace EverythingToolbar.Controls
                 OpenWithMouseClick();
         }
 
+        internal void OpenStartMenuItem() => _viewModel.OpenSelected();
+
         private void Open(object sender, RoutedEventArgs e)
         {
             _viewModel.OpenSelected();
@@ -344,6 +351,13 @@ namespace EverythingToolbar.Controls
 
         private void OpenWithMouseClick()
         {
+            if (SelectedSearchResult is StartMenuResult)
+            {
+                if (Keyboard.Modifiers == ModifierKeys.None)
+                    _viewModel.OpenSelected();
+                return;
+            }
+
             switch (Keyboard.Modifiers)
             {
                 case ModifierKeys.Alt:
@@ -424,12 +438,12 @@ namespace EverythingToolbar.Controls
 
         private void OpenWithCustomAction(object sender, RoutedEventArgs e)
         {
-            if (SelectedSearchResult == null)
+            if (SelectedSearchResult is not SearchResult file)
                 return;
 
             var menuItem = sender as MenuItem;
             var command = menuItem?.Tag?.ToString() ?? "";
-            _viewModel.TryRunCustomAction(SelectedSearchResult, command);
+            _viewModel.TryRunCustomAction(file, command);
         }
 
         private void OnListViewItemMouseDown(object sender, MouseButtonEventArgs e)
@@ -468,7 +482,7 @@ namespace EverythingToolbar.Controls
 
         private bool TryStartDragDrop(Point currentPosition)
         {
-            if (SelectedSearchResult == null)
+            if (SelectedSearchResult is not SearchResult file)
                 return false;
 
             var diff = _dragStart - currentPosition;
@@ -479,7 +493,7 @@ namespace EverythingToolbar.Controls
             )
                 return false;
 
-            string[] files = [SelectedSearchResult.FullPathAndFileName];
+            string[] files = [file.FullPathAndFileName];
             var data = new DataObject(DataFormats.FileDrop, files);
             data.SetData(DataFormats.Text, files[0]);
             DragDrop.DoDragDrop(SearchResultsListView, data, DragDropEffects.All);
@@ -488,7 +502,7 @@ namespace EverythingToolbar.Controls
 
         private void OnContextMenuOpening(object sender, ContextMenuEventArgs e)
         {
-            if (SelectedSearchResult == null || _detailsView.IsInHeader(e.OriginalSource))
+            if (SelectedSearchResult is not SearchResult || _detailsView.IsInHeader(e.OriginalSource))
                 return;
 
             if (_viewModel.IsSystemContextMenuDefault != (Keyboard.Modifiers == ModifierKeys.Shift))
@@ -500,7 +514,7 @@ namespace EverythingToolbar.Controls
 
         private void OnContextMenuOpened(object sender, RoutedEventArgs e)
         {
-            if (SelectedSearchResult == null)
+            if (SelectedSearchResult is not SearchResult file)
                 return;
 
             var runAsAdminItem = (sender as ContextMenu)
@@ -511,10 +525,8 @@ namespace EverythingToolbar.Controls
 
             string[] extensions = [".exe", ".bat", ".cmd"];
             var isExecutable =
-                SelectedSearchResult.IsFile
-                && extensions.Any(ext =>
-                    SelectedSearchResult.FullPathAndFileName.EndsWith(ext, StringComparison.OrdinalIgnoreCase)
-                );
+                file.IsFile
+                && extensions.Any(ext => file.FullPathAndFileName.EndsWith(ext, StringComparison.OrdinalIgnoreCase));
 
             runAsAdminItem.Visibility = isExecutable ? Visibility.Visible : Visibility.Collapsed;
         }

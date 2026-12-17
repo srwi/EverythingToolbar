@@ -50,7 +50,11 @@ Yes! You can use the full power of Everything's custom filters:
 3. Select your newly created filter from the dropdown in EverythingToolbar
 
 ### ❓ How can I search for only applications?
-While EverythingToolbar's main goal is to provide fast search results rather than act as an application launcher, you can configure a dedicated applications filter:
+Enable **Settings → Filters → Apps & settings** to add a tab after your existing filters. It searches Start menu shortcuts, packaged apps and five Windows settings pages (Display, Sound, Bluetooth, Default apps and Windows Update). Use the overflow menu if the tab is outside the visible filter bar. **Remember filter** also works with this tab.
+
+The tab matches words in any order and ignores case and accents. For example, try `update windows` or `volume`. Everything search syntax and file sorting apply to the other tabs. New apps appear when a search or window opening refreshes the catalog, at most once per minute.
+
+You can also configure an applications-only filter in Everything.
 
 1. Enable `Settings → Filters → Use Everything filters` in EverythingToolbar
 2. Create a new filter in Everything: `Everything → Search → Organize Filters...`

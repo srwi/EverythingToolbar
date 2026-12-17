@@ -2118,5 +2118,131 @@ namespace EverythingToolbar.Properties {
                 return ResourceManager.GetString("ColorPickerBrightness", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Apps &amp; settings.
+        /// </summary>
+        public static string StartMenuFilter {
+            get {
+                return ResourceManager.GetString("StartMenuFilter", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show a separate tab for Start menu apps and Windows settings..
+        /// </summary>
+        public static string StartMenuFilterHelp {
+            get {
+                return ResourceManager.GetString("StartMenuFilterHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to open the selected item..
+        /// </summary>
+        public static string StartMenuOpenFailed {
+            get {
+                return ResourceManager.GetString("StartMenuOpenFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Windows setting.
+        /// </summary>
+        public static string StartMenuSetting {
+            get {
+                return ResourceManager.GetString("StartMenuSetting", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Display.
+        /// </summary>
+        public static string StartMenuDisplay {
+            get {
+                return ResourceManager.GetString("StartMenuDisplay", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to screen resolution monitor brightness.
+        /// </summary>
+        public static string StartMenuDisplayKeywords {
+            get {
+                return ResourceManager.GetString("StartMenuDisplayKeywords", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Sound.
+        /// </summary>
+        public static string StartMenuSound {
+            get {
+                return ResourceManager.GetString("StartMenuSound", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to volume speakers microphone audio.
+        /// </summary>
+        public static string StartMenuSoundKeywords {
+            get {
+                return ResourceManager.GetString("StartMenuSoundKeywords", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Bluetooth.
+        /// </summary>
+        public static string StartMenuBluetooth {
+            get {
+                return ResourceManager.GetString("StartMenuBluetooth", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to devices headphones pairing.
+        /// </summary>
+        public static string StartMenuBluetoothKeywords {
+            get {
+                return ResourceManager.GetString("StartMenuBluetoothKeywords", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Default apps.
+        /// </summary>
+        public static string StartMenuDefaultApps {
+            get {
+                return ResourceManager.GetString("StartMenuDefaultApps", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to file associations browser.
+        /// </summary>
+        public static string StartMenuDefaultAppsKeywords {
+            get {
+                return ResourceManager.GetString("StartMenuDefaultAppsKeywords", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Windows Update.
+        /// </summary>
+        public static string StartMenuWindowsUpdate {
+            get {
+                return ResourceManager.GetString("StartMenuWindowsUpdate", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to updates security.
+        /// </summary>
+        public static string StartMenuWindowsUpdateKeywords {
+            get {
+                return ResourceManager.GetString("StartMenuWindowsUpdateKeywords", resourceCulture);
+            }
+        }
     }
 }

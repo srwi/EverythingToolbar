@@ -26,6 +26,8 @@ namespace EverythingToolbar.App.Search
         public bool IsMatchSuffix => _settings.IsMatchSuffix;
         public bool IsIgnorePunctuation => _settings.IsIgnorePunctuation;
         public bool IsIgnoreWhitespace => _settings.IsIgnoreWhitespace;
+        public bool ShowEverything15Options =>
+            !Filter.IsStartMenu && _everythingClient.GetEverythingVersion().Minor >= 5;
         public bool IsRegExEnabled => _settings.IsRegExEnabled;
         public bool IsHideResultOmissions => _settings.IsHideResultOmissions;
 
@@ -46,7 +48,10 @@ namespace EverythingToolbar.App.Search
                 _useSettingsSortKey = false;
                 _useSettingsSortDirection = false;
                 SetProperty(ref _currentFilter, value);
-                _settings.LastFilter = value.Name;
+                OnPropertyChanged(nameof(ShowEverything15Options));
+                _settings.WasStartMenuSelected = value.IsStartMenu;
+                if (!value.IsStartMenu)
+                    _settings.LastFilter = value.Name;
             }
         }
 
@@ -231,6 +236,10 @@ namespace EverythingToolbar.App.Search
         {
             switch (e.PropertyName)
             {
+                case nameof(ISettings.IsStartMenuFilterEnabled):
+                    if (!_settings.IsStartMenuFilterEnabled && Filter.IsStartMenu)
+                        Filter = _filterProvider.GetInitialFilter();
+                    break;
                 case nameof(ISettings.IsMatchCase):
                     OnPropertyChanged(nameof(IsMatchCase));
                     break;

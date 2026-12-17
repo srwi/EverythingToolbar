@@ -7,7 +7,7 @@ using EverythingToolbar.Core.Search;
 
 namespace EverythingToolbar.App.Search
 {
-    public sealed class EverythingItemsProvider : IItemsProvider<SearchResult>
+    public sealed class EverythingItemsProvider : IItemsProvider<SearchResultItem>
     {
         private readonly IEverythingClient _client;
         private readonly SearchQuery _query;
@@ -33,14 +33,14 @@ namespace EverythingToolbar.App.Search
             return TrackBusyState(_client.QueryCountAsync(_query, pageSize, cancellationToken));
         }
 
-        public async Task<IList<SearchResult>> FetchRange(
+        public async Task<IReadOnlyList<SearchResultItem>> FetchRange(
             int startIndex,
             int pageSize,
             bool isAsync,
             CancellationToken cancellationToken
         )
         {
-            IList<SearchResult> data;
+            IReadOnlyList<SearchResult> data;
             if (!isAsync)
                 data = _client.QueryRangeSync(_query, startIndex, pageSize, cancellationToken);
             else
@@ -49,9 +49,11 @@ namespace EverythingToolbar.App.Search
             return data;
         }
 
-        public bool TryFetchCachedFirstPage(out IList<SearchResult> items)
+        public bool TryFetchCachedFirstPage(out IReadOnlyList<SearchResultItem> items)
         {
-            return _client.TryReadCachedFirstPage(_query, out items);
+            bool cached = _client.TryReadCachedFirstPage(_query, out var page);
+            items = page;
+            return cached;
         }
 
         private async Task<T> TrackBusyState<T>(Task<T> task)

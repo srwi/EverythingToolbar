@@ -64,6 +64,8 @@ namespace EverythingToolbar
         public static IServiceCollection AddSearchEngine(this IServiceCollection services)
         {
             return services
+                .AddSingleton<IStartMenuCatalog, StartMenuCatalog>()
+                .AddSingleton<ISettingsPages, SettingsPages>()
                 .AddSingleton<SearchHistory>()
                 .AddSingleton<IFilterNames, FilterNames>()
                 .AddSingleton<DefaultFilterProvider>()

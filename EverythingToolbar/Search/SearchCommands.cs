@@ -66,6 +66,13 @@ namespace EverythingToolbar.Search
                 return true;
             }
 
+            if (
+                _searchState.Filter.IsStartMenu
+                && modifiers == ModifierKeys.Control
+                && key is Key.I or Key.B or Key.U or Key.R
+            )
+                return false;
+
             if (modifiers == ModifierKeys.Control && key == Key.I)
             {
                 _settings.IsMatchCase = !_settings.IsMatchCase;
@@ -145,8 +152,19 @@ namespace EverythingToolbar.Search
                 _controller.FocusSelectedResult();
         }
 
-        public void OpenSelected(SearchResult? target = null) =>
+        public void OpenSelected(SearchResult? target = null)
+        {
+            if ((target ?? _session.SelectedResult) is StartMenuResult local)
+            {
+                if (_actions.Open(local))
+                {
+                    _controller.Hide();
+                    _session.ClearSelection();
+                }
+                return;
+            }
             Act(target, RunOrOpen, hide: true, clearSelection: true);
+        }
 
         public void OpenSelectedPath(SearchResult? target = null) =>
             Act(target, _actions.OpenPath, hide: true, clearSelection: true);
@@ -186,7 +204,9 @@ namespace EverythingToolbar.Search
 
         private void Act(SearchResult? target, Action<SearchResult> action, bool hide, bool clearSelection)
         {
-            var item = target ?? _session.SelectedResult;
+            if (_searchState.Filter.IsStartMenu)
+                return;
+            var item = target ?? _session.SelectedResult as SearchResult;
             if (item != null)
                 action(item);
             if (hide)

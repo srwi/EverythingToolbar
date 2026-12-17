@@ -2,6 +2,7 @@ namespace EverythingToolbar.Core.Data
 {
     public class Filter
     {
+        public bool IsStartMenu { get; init; }
         public string Name { get; init; } = "";
         public string Icon { get; init; } = "";
         public string Search { get; init; } = "";
@@ -23,12 +24,12 @@ namespace EverythingToolbar.Core.Data
             if (obj is not Filter item)
                 return false;
 
-            return Name.Equals(item.Name);
+            return IsStartMenu == item.IsStartMenu && Name.Equals(item.Name);
         }
 
         public override int GetHashCode()
         {
-            return Name.GetHashCode();
+            return System.HashCode.Combine(IsStartMenu, Name);
         }
 
         public string GetSearchPrefix(

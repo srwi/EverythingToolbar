@@ -1,0 +1,42 @@
+﻿<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:b="clr-namespace:EverythingToolbar.Behaviors"
+  xmlns:data="clr-namespace:EverythingToolbar.Core.Data;assembly=EverythingToolbar.Core">
+  <DataTemplate x:Key="StartMenuIcon">
+    <ContentControl
+      HorizontalContentAlignment="Stretch"
+      VerticalContentAlignment="Stretch"
+      Content="{Binding}">
+      <ContentControl.Resources>
+        <DataTemplate DataType="{x:Type data:ApplicationEntry}">
+          <Grid>
+            <TextBlock
+              x:Name="Fallback"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+              FontSize="20"
+              Foreground="{DynamicResource SearchResultFileName}"
+              Text="&#xECAA;"
+              Visibility="Collapsed" />
+            <Image x:Name="Icon" b:ResultIcon.Application="{Binding}" />
+          </Grid>
+          <DataTemplate.Triggers>
+            <Trigger SourceName="Icon" Property="Image.Source" Value="{x:Null}">
+              <Setter TargetName="Fallback" Property="Visibility" Value="Visible" />
+            </Trigger>
+          </DataTemplate.Triggers>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type data:SettingsEntry}">
+          <Viewbox>
+            <TextBlock
+              FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+              Foreground="{DynamicResource SearchResultFileName}"
+              Text="&#xE713;" />
+          </Viewbox>
+        </DataTemplate>
+      </ContentControl.Resources>
+    </ContentControl>
+  </DataTemplate>
+</ResourceDictionary>

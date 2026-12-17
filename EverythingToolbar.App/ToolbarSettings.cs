@@ -101,6 +101,12 @@ namespace EverythingToolbar.App
         [Option(DefaultValue = false)]
         bool IsRememberFilter { get; set; }
 
+        [Option(DefaultValue = false)]
+        bool IsStartMenuFilterEnabled { get; set; }
+
+        [Option(DefaultValue = false)]
+        bool WasStartMenuSelected { get; set; }
+
         [Option(DefaultValue = "")]
         string LastFilter { get; set; }
 

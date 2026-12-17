@@ -41,6 +41,18 @@
         BorderBrush="{ui:ThemeResource CardStrokeColorDefaultBrush}"
         BorderThickness="1 1 1 0"
         CornerRadius="0,0,0,0">
+        <controls:SettingItem Title="{x:Static properties:Resources.StartMenuFilter}" HelpText="{x:Static properties:Resources.StartMenuFilterHelp}">
+          <controls:SettingItem.SettingContent>
+            <ui:ToggleSwitch IsChecked="{Binding Settings.IsStartMenuFilterEnabled, Mode=TwoWay}" />
+          </controls:SettingItem.SettingContent>
+        </controls:SettingItem>
+      </Border>
+      <Border
+        Padding="16"
+        Background="{ui:ThemeResource CardBackgroundFillColorDefaultBrush}"
+        BorderBrush="{ui:ThemeResource CardStrokeColorDefaultBrush}"
+        BorderThickness="1 1 1 0"
+        CornerRadius="0,0,0,0">
         <controls:SettingItem Title="{x:Static properties:Resources.SettingsUseEverythingFilters}" HelpText="{x:Static properties:Resources.SettingsEverythingFiltersHelp}">
           <controls:SettingItem.SettingContent>
             <ui:ToggleSwitch IsChecked="{Binding Settings.IsImportFilters, Mode=TwoWay}" />

@@ -115,21 +115,21 @@ namespace EverythingToolbar.Platform.Search
         public int QueryCountSync(SearchQuery query, int pageSize, CancellationToken cancellationToken) =>
             Active.QueryCountSync(query, pageSize, cancellationToken);
 
-        public Task<IList<SearchResult>> QueryRangeAsync(
+        public Task<IReadOnlyList<SearchResult>> QueryRangeAsync(
             SearchQuery query,
             int startIndex,
             int pageSize,
             CancellationToken cancellationToken
         ) => Active.QueryRangeAsync(query, startIndex, pageSize, cancellationToken);
 
-        public IList<SearchResult> QueryRangeSync(
+        public IReadOnlyList<SearchResult> QueryRangeSync(
             SearchQuery query,
             int startIndex,
             int pageSize,
             CancellationToken cancellationToken
         ) => Active.QueryRangeSync(query, startIndex, pageSize, cancellationToken);
 
-        public bool TryReadCachedFirstPage(SearchQuery query, out IList<SearchResult> results) =>
+        public bool TryReadCachedFirstPage(SearchQuery query, out IReadOnlyList<SearchResult> results) =>
             Active.TryReadCachedFirstPage(query, out results);
 
         public Version GetEverythingVersion() => _version ??= Active.GetEverythingVersion();

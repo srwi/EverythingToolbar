@@ -16,14 +16,25 @@ namespace EverythingToolbar.App.Search
         private readonly IEverythingClient _everythingClient;
         private readonly ISettings _settings;
 
-        private VirtualizingCollection<SearchResult>? _collection;
+        private VirtualizingCollection<SearchResultItem>? _collection;
         private bool _started;
+        private bool _isStartMenu;
+        private readonly IStartMenuCatalog _catalog;
+        private readonly ISettingsPages _pages;
 
-        public SearchSession(SearchState searchState, IEverythingClient everythingClient, ISettings settings)
+        public SearchSession(
+            SearchState searchState,
+            IEverythingClient everythingClient,
+            ISettings settings,
+            IStartMenuCatalog catalog,
+            ISettingsPages pages
+        )
         {
             _searchState = searchState;
             _everythingClient = everythingClient;
             _settings = settings;
+            _catalog = catalog;
+            _pages = pages;
 
             _searchState.PropertyChanged += OnSearchStateChanged;
         }
@@ -40,7 +51,7 @@ namespace EverythingToolbar.App.Search
         [NotifyPropertyChangedFor(nameof(SelectedResult))]
         private int _selectedIndex = -1;
 
-        public SearchResult? SelectedResult =>
+        public SearchResultItem? SelectedResult =>
             _collection != null && SelectedIndex >= 0 && SelectedIndex < _collection.Count
                 ? _collection[SelectedIndex]
                 : null;
@@ -146,7 +157,7 @@ namespace EverythingToolbar.App.Search
         {
             set
             {
-                if (_collection != null)
+                if (!_isStartMenu && _collection != null)
                     _collection.IsAsync = value;
             }
         }
@@ -162,24 +173,35 @@ namespace EverythingToolbar.App.Search
             if (!_started)
                 return;
 
-            if (_settings.IsHideEmptySearchResults && string.IsNullOrEmpty(_searchState.SearchTerm))
+            bool hideResults = _settings.IsHideEmptySearchResults && string.IsNullOrEmpty(_searchState.SearchTerm);
+            // Drop old rows immediately when entering, updating or leaving the local search.
+            if (hideResults || _isStartMenu || _searchState.Filter.IsStartMenu)
             {
+                _isStartMenu = _searchState.Filter.IsStartMenu;
                 ReleaseCollection();
                 TotalCount = 0;
                 ClearSelection();
-                OnPropertyChanged(nameof(Results));
                 OnPropertyChanged(nameof(TotalCount));
+                OnPropertyChanged(nameof(SelectedResult));
+            }
+
+            if (hideResults)
+            {
+                OnPropertyChanged(nameof(Results));
                 OnPropertyChanged(nameof(IsBusy));
                 return;
             }
 
-            var newProvider = new EverythingItemsProvider(_everythingClient, _searchState.BuildSearchQuery());
+            IItemsProvider<SearchResultItem> newProvider = _isStartMenu
+                ? new StartMenuItemsProvider(_catalog, _pages, _searchState.SearchTerm)
+                : new EverythingItemsProvider(_everythingClient, _searchState.BuildSearchQuery());
 
             if (_collection == null)
             {
-                _collection = new VirtualizingCollection<SearchResult>(newProvider, PageSize);
+                _collection = new VirtualizingCollection<SearchResultItem>(newProvider, PageSize);
                 _collection.CollectionChanged += OnCollectionChanged;
                 _collection.PropertyChanged += OnCollectionPropertyChanged;
+                _collection.LoadCount();
             }
             else
             {
@@ -187,6 +209,7 @@ namespace EverythingToolbar.App.Search
             }
 
             OnPropertyChanged(nameof(Results));
+            OnPropertyChanged(nameof(IsBusy));
         }
 
         private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
@@ -209,11 +232,26 @@ namespace EverythingToolbar.App.Search
 
         private void OnCollectionPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == nameof(VirtualizingCollection<SearchResult>.IsBusy))
+            if (e.PropertyName == nameof(VirtualizingCollection<SearchResultItem>.IsBusy))
                 OnPropertyChanged(nameof(IsBusy));
         }
 
-        private void OnSearchStateChanged(object? sender, PropertyChangedEventArgs e) => Rebuild();
+        public void RefreshStartMenu()
+        {
+            if (_searchState.Filter.IsStartMenu)
+                Rebuild();
+        }
+
+        private void OnSearchStateChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(SearchState.ShowEverything15Options))
+                return;
+            if (
+                !_searchState.Filter.IsStartMenu
+                || e.PropertyName is nameof(SearchState.Filter) or nameof(SearchState.SearchTerm)
+            )
+                Rebuild();
+        }
 
         private void ReleaseCollection()
         {

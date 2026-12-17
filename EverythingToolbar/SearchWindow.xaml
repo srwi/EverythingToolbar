@@ -1,4 +1,4 @@
-<controls:AcrylicWindow
+﻿<controls:AcrylicWindow
   x:Class="EverythingToolbar.SearchWindow"
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -8,9 +8,11 @@
   xmlns:c="clr-namespace:EverythingToolbar.Converters"
   xmlns:controls="clr-namespace:EverythingToolbar.Controls"
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:data="clr-namespace:EverythingToolbar.Core.Data;assembly=EverythingToolbar.Core"
   xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
   xmlns:markup="clr-namespace:EverythingToolbar.Markup"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:properties="clr-namespace:EverythingToolbar.Properties"
   xmlns:services="clr-namespace:EverythingToolbar.Services"
   MinWidth="600"
   MinHeight="300"
@@ -22,6 +24,9 @@
   ShowInTaskbar="False"
   UseLayoutRounding="True"
   mc:Ignorable="d">
+  <controls:AcrylicWindow.Resources>
+    <ResourceDictionary Source="pack://application:,,,/EverythingToolbar;component/ItemTemplates/StartMenuIcon.xaml" />
+  </controls:AcrylicWindow.Resources>
   <i:Interaction.Behaviors>
     <b:FlowDirectionAwareness />
     <b:Themed Surface="TaskbarSurface" />
@@ -53,6 +58,7 @@
             <Button
               Click="OpenSearchInEverything"
               Content="{Binding Source={markup:Service {x:Type appsearch:SearchSession}}, Path=TotalCount, Converter={c:SearchResultsCountConverter}}"
+              IsEnabled="{Binding Source={markup:Service {x:Type appsearch:SearchState}}, Path=Filter.IsStartMenu, Converter={c:NotConverter}}"
               Style="{DynamicResource TabBarButtonStyle}"
               Visibility="{Binding Source={markup:Service {x:Type app:ISettings}}, Path=IsShowResultsCount, Converter={c:BoolToVisibilityConverter}}" />
           </Border>
@@ -79,12 +85,46 @@
           x:Name="PreviewPane"
           Grid.Column="1"
           Content="{Binding ElementName=SearchResultsView, Path=SelectedSearchResult}">
+          <ContentControl.Resources>
+            <DataTemplate DataType="{x:Type data:SearchResult}">
+              <controls:SearchResultPreviewPane SelectedResult="{Binding}" />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type data:StartMenuResult}">
+              <Border
+                Margin="{DynamicResource SearchResultPreviewPaneMargin}"
+                Background="{DynamicResource TextBoxBackground}"
+                BorderBrush="{DynamicResource TextBoxBorder}"
+                BorderThickness="1"
+                CornerRadius="{DynamicResource SearchResultPreviewPaneCornerRadius}">
+                <StackPanel Margin="18">
+                  <ContentControl
+                    Width="64"
+                    Height="64"
+                    Content="{Binding Entry}"
+                    ContentTemplate="{StaticResource StartMenuIcon}" />
+                  <TextBlock
+                    Margin="0 14"
+                    FontSize="18"
+                    Foreground="{DynamicResource SearchResultFileName}"
+                    Text="{Binding DisplayName}"
+                    TextAlignment="Center"
+                    TextWrapping="Wrap" />
+                  <Button
+                    Click="OpenStartMenuItem"
+                    Content="{x:Static properties:Resources.ContextMenuOpen}"
+                    Style="{DynamicResource PreviewActionButtonStyle}" />
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ContentControl.Resources>
           <ContentControl.Style>
             <Style TargetType="{x:Type ContentControl}">
               <Setter Property="Visibility" Value="Collapsed" />
               <Style.Triggers>
                 <DataTrigger Binding="{Binding Source={markup:Service {x:Type app:ISettings}}, Path=IsPreviewPaneEnabled}" Value="True">
                   <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ElementName=SearchResultsView, Path=SelectedSearchResult}" Value="{x:Null}">
                   <Setter Property="ContentTemplate">
                     <Setter.Value>
                       <DataTemplate>

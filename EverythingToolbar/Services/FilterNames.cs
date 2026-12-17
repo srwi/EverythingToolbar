@@ -4,6 +4,7 @@ namespace EverythingToolbar.Services
 {
     public sealed class FilterNames : IFilterNames
     {
+        public string StartMenu => Resources.StartMenuFilter;
         public string All => Resources.DefaultFilterAll;
         public string File => Resources.DefaultFilterFile;
         public string Folder => Resources.DefaultFilterFolder;

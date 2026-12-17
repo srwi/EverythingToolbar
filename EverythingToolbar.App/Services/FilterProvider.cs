@@ -11,6 +11,7 @@ namespace EverythingToolbar.App.Services
         private readonly DefaultFilterProvider _defaultLoader;
         private readonly EverythingFilterProvider _everythingLoader;
         private readonly ISettings _settings;
+        private readonly Filter _startMenu;
 
         // Cached so repeated reads return the same instances; invalidated (nulled) whenever an input
         // changes, via NotifyFilterCollectionsChanged. Previously every get allocated a fresh collection.
@@ -27,6 +28,14 @@ namespace EverythingToolbar.App.Services
             _overflowFilters ??= new ObservableCollection<Filter>(Filters.Skip(_settings.MaxTabItems));
 
         private ObservableCollection<Filter> BuildFilters()
+        {
+            var filters = GetEverythingFilters();
+            if (!_settings.IsStartMenuFilterEnabled)
+                return filters;
+            return new ObservableCollection<Filter>(filters) { _startMenu };
+        }
+
+        private ObservableCollection<Filter> GetEverythingFilters()
         {
             if (_settings.IsRegExEnabled)
                 return new ObservableCollection<Filter>([_defaultLoader.AllFilter]);
@@ -47,12 +56,19 @@ namespace EverythingToolbar.App.Services
         public FilterProvider(
             DefaultFilterProvider defaultLoader,
             EverythingFilterProvider everythingLoader,
-            ISettings settings
+            ISettings settings,
+            IFilterNames names
         )
         {
             _defaultLoader = defaultLoader;
             _everythingLoader = everythingLoader;
             _settings = settings;
+            _startMenu = new Filter
+            {
+                Name = names.StartMenu,
+                IsStartMenu = true,
+                Icon = "\uECAA",
+            };
 
             _settings.PropertyChanged += OnSettingsChanged;
             _everythingLoader.PropertyChanged += OnEverythingFiltersChanged;
@@ -81,6 +97,7 @@ namespace EverythingToolbar.App.Services
             {
                 case nameof(ISettings.IsRegExEnabled):
                 case nameof(ISettings.IsImportFilters):
+                case nameof(ISettings.IsStartMenuFilterEnabled):
                 case nameof(ISettings.MaxTabItems):
                     NotifyFilterCollectionsChanged();
                     break;
@@ -102,9 +119,11 @@ namespace EverythingToolbar.App.Services
         {
             if (_settings.IsRememberFilter)
             {
+                if (_settings.WasStartMenuSelected && _settings.IsStartMenuFilterEnabled)
+                    return _startMenu;
                 foreach (var filter in Filters)
                 {
-                    if (filter.Name == _settings.LastFilter)
+                    if (!filter.IsStartMenu && filter.Name == _settings.LastFilter)
                         return filter;
                 }
             }

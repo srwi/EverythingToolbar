@@ -1,5 +1,7 @@
-﻿using System.Windows;
+﻿using System.ComponentModel;
+using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using EverythingToolbar.Core.Data;
 using EverythingToolbar.ViewModels;
@@ -39,7 +41,15 @@ namespace EverythingToolbar.Controls
 
             DataContext = _viewModel;
             Loaded += (_, _) => UpdateSelectedItems();
+            PropertyChangedEventManager.AddHandler(
+                _viewModel.FilterProvider,
+                OnFiltersChanged,
+                nameof(FilterProvider.Filters)
+            );
         }
+
+        private void OnFiltersChanged(object? sender, PropertyChangedEventArgs e) =>
+            Dispatcher.BeginInvoke(UpdateSelectedItems, DispatcherPriority.Loaded);
 
         private void UpdateSelectedItems()
         {

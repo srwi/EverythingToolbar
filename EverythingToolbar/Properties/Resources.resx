@@ -804,4 +804,46 @@
   <data name="SettingsResults" xml:space="preserve">
     <value>Results</value>
   </data>
+  <data name="StartMenuFilter" xml:space="preserve">
+    <value>Apps &amp; settings</value>
+  </data>
+  <data name="StartMenuFilterHelp" xml:space="preserve">
+    <value>Show a separate tab for Start menu apps and Windows settings.</value>
+  </data>
+  <data name="StartMenuOpenFailed" xml:space="preserve">
+    <value>Failed to open the selected item.</value>
+  </data>
+  <data name="StartMenuSetting" xml:space="preserve">
+    <value>Windows setting</value>
+  </data>
+  <data name="StartMenuDisplay" xml:space="preserve">
+    <value>Display</value>
+  </data>
+  <data name="StartMenuDisplayKeywords" xml:space="preserve">
+    <value>screen resolution monitor brightness</value>
+  </data>
+  <data name="StartMenuSound" xml:space="preserve">
+    <value>Sound</value>
+  </data>
+  <data name="StartMenuSoundKeywords" xml:space="preserve">
+    <value>volume speakers microphone audio</value>
+  </data>
+  <data name="StartMenuBluetooth" xml:space="preserve">
+    <value>Bluetooth</value>
+  </data>
+  <data name="StartMenuBluetoothKeywords" xml:space="preserve">
+    <value>devices headphones pairing</value>
+  </data>
+  <data name="StartMenuDefaultApps" xml:space="preserve">
+    <value>Default apps</value>
+  </data>
+  <data name="StartMenuDefaultAppsKeywords" xml:space="preserve">
+    <value>file associations browser</value>
+  </data>
+  <data name="StartMenuWindowsUpdate" xml:space="preserve">
+    <value>Windows Update</value>
+  </data>
+  <data name="StartMenuWindowsUpdateKeywords" xml:space="preserve">
+    <value>updates security</value>
+  </data>
 </root>
