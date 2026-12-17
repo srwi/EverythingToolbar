@@ -51,7 +51,13 @@ namespace EverythingToolbar.Services
         public void MoveTo(WidgetBounds target, TimeSpan? duration = null)
         {
             if (_target == target)
+            {
+                // Auto-hide can leave the child window displaced even when the layout hasn't changed.
+                if (_current == target)
+                    ApplyBounds(target);
+
                 return;
+            }
 
             _target = target;
 
