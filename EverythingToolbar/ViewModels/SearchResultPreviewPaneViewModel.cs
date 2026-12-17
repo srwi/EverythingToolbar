@@ -15,14 +15,6 @@ namespace EverythingToolbar.ViewModels
             _commands = commands;
         }
 
-        public void Open(SearchResultItem result) => _commands.OpenSelected(result);
-
-        public void OpenPath(SearchResult result) => _commands.OpenSelectedPath(result);
-
-        public void OpenWith(SearchResult result) => _commands.OpenSelectedWith(result);
-
-        public void ShowInEverything(SearchResult result) => _commands.ShowSelectedInEverything(result);
-
-        public void ShowProperties(SearchResult result) => _commands.ShowSelectedProperties(result);
+        internal void Execute(ResultAction action, SearchResultItem result) => _commands.Execute(action, result);
     }
 }

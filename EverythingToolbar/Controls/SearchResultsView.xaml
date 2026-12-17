@@ -8,7 +8,6 @@
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
   xmlns:markup="clr-namespace:EverythingToolbar.Markup"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-  xmlns:properties="clr-namespace:EverythingToolbar.Properties"
   d:DesignHeight="300"
   d:DesignWidth="300"
   Loaded="OnLoaded"
@@ -18,54 +17,7 @@
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/EverythingToolbar;component/Styles/DetailsView.xaml" />
       </ResourceDictionary.MergedDictionaries>
-      <ContextMenu x:Key="OpenContextMenu">
-        <MenuItem Click="Open" Header="{x:Static properties:Resources.ContextMenuOpen}" />
-      </ContextMenu>
-      <ContextMenu x:Key="ListViewItemContextMenu" Opened="OnContextMenuOpened">
-        <MenuItem
-          Click="Open"
-          FontWeight="Bold"
-          Header="{x:Static properties:Resources.ContextMenuOpen}" />
-        <MenuItem
-          Click="OpenFilePath"
-          Header="{x:Static properties:Resources.ContextMenuOpenPath}"
-          Icon="&#xE838;" />
-        <MenuItem
-          x:Name="OpenAsAdminMenuItem"
-          Click="RunAsAdmin"
-          Header="{x:Static properties:Resources.ContextMenuRunAsAdmin}"
-          Icon="&#xE7EF;" />
-        <MenuItem
-          Header="{x:Static properties:Resources.ContextMenuOpenWith}"
-          Icon="&#xE7AC;"
-          Loaded="OnOpenWithMenuLoaded">
-          <Separator />
-          <MenuItem
-            Click="OpenWith"
-            Header="{x:Static properties:Resources.ContextMenuOpenWithChooseApp}"
-            Icon="&#xE7AC;" />
-        </MenuItem>
-        <MenuItem
-          Click="ShowInEverything"
-          Header="{x:Static properties:Resources.ContextMenuShowInEverything}"
-          Icon="&#xF78B;" />
-        <Separator />
-        <MenuItem Click="CopyPathToClipBoard" Header="{x:Static properties:Resources.ContextMenuCopyFullName}" />
-        <MenuItem Click="CopyFileNameToClipboard" Header="{x:Static properties:Resources.ContextMenuCopyFileName}" />
-        <MenuItem
-          Click="CopyFile"
-          Header="{x:Static properties:Resources.ContextMenuCopyFile}"
-          Icon="&#xE8C8;" />
-        <MenuItem
-          Click="ShowFileProperties"
-          Header="{x:Static properties:Resources.ContextMenuProperties}"
-          Icon="&#xE946;" />
-        <Separator />
-        <MenuItem
-          Click="ShowFileWindowsContextMenu"
-          Header="{x:Static properties:Resources.ContextMenuOpenWinContext}"
-          Icon="&#xE712;" />
-      </ContextMenu>
+      <ContextMenu x:Key="ListViewItemContextMenu" />
 
       <Style x:Key="ListViewItemStyle" TargetType="{x:Type ListViewItem}">
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -121,11 +73,6 @@
             </ControlTemplate>
           </Setter.Value>
         </Setter>
-        <Style.Triggers>
-          <DataTrigger Binding="{Binding Converter={c:ResultFieldConverter Field=IsFileSystem}}" Value="False">
-            <Setter Property="ContextMenu" Value="{StaticResource OpenContextMenu}" />
-          </DataTrigger>
-        </Style.Triggers>
       </Style>
 
       <Style

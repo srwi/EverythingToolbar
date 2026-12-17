@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using EverythingToolbar.Core.Data;
+using EverythingToolbar.Search;
 using EverythingToolbar.ViewModels;
 
 namespace EverythingToolbar.Controls
@@ -13,8 +14,6 @@ namespace EverythingToolbar.Controls
     {
         private readonly SearchResultPreviewPaneViewModel _viewModel =
             Ioc.Default.GetRequiredService<SearchResultPreviewPaneViewModel>();
-
-        public sealed record PreviewActionItem(string Label, string Glyph, Action Action);
 
         public static readonly DependencyProperty SelectedResultProperty = DependencyProperty.Register(
             nameof(SelectedResult),
@@ -81,7 +80,7 @@ namespace EverythingToolbar.Controls
             private set => SetValue(HasVisibleFileInfoProperty, value);
         }
 
-        public ObservableCollection<PreviewActionItem> PreviewActions { get; } = [];
+        public ObservableCollection<ResultActionItem> PreviewActions { get; } = [];
 
         public SearchResultPreviewPane()
         {
@@ -110,22 +109,8 @@ namespace EverythingToolbar.Controls
             if (SelectedResult is not { } result)
                 return;
 
-            PreviewActions.Add(new(Properties.Resources.ContextMenuOpen, "\uE8A5", () => _viewModel.Open(result)));
-            if (result is not SearchResult file)
-                return;
-
-            PreviewActions.Add(
-                new(Properties.Resources.ContextMenuOpenPath, "\uE838", () => _viewModel.OpenPath(file))
-            );
-            PreviewActions.Add(
-                new(Properties.Resources.ContextMenuOpenWith, "\uE7AC", () => _viewModel.OpenWith(file))
-            );
-            PreviewActions.Add(
-                new(Properties.Resources.ContextMenuShowInEverything, "\uF78B", () => _viewModel.ShowInEverything(file))
-            );
-            PreviewActions.Add(
-                new(Properties.Resources.ContextMenuProperties, "\uE946", () => _viewModel.ShowProperties(file))
-            );
+            foreach (var item in ResultActions.ForPreview(result))
+                PreviewActions.Add(item);
         }
 
         private void UpdateFileInfoVisibility()
@@ -142,11 +127,11 @@ namespace EverythingToolbar.Controls
 
         private void OnActionButtonClick(object sender, RoutedEventArgs e)
         {
-            if (SelectedResult == null || sender is not Button { DataContext: PreviewActionItem item })
+            if (SelectedResult == null || sender is not Button { DataContext: ResultActionItem item })
                 return;
 
             // The action (a view-model method) hides the search window itself.
-            item.Action();
+            _viewModel.Execute(item.Action, SelectedResult);
         }
     }
 }

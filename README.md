@@ -68,7 +68,7 @@ EverythingToolbar works seamlessly on Windows 10 and Windows 11. On Windows 11 t
 | <kbd>Shift</kbd> + <kbd>Enter</kbd> / <kbd>Click</kbd>                   | Open in Everything                       |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd>                        | Copy full path to clipboard              |
 | <kbd>Alt</kbd> + <kbd>Enter</kbd> / <kbd>Click</kbd>                     | Show file properties                     |
-| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Enter</kbd> / <kbd>Click</kbd> | Run as administrator                     |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Enter</kbd> / <kbd>Click</kbd> | Run as administrator (.exe, .bat, .cmd)  |
 | <kbd>Shift</kbd> + <kbd>Right Click</kbd>                                | Open system context menu                 |
 | (<kbd>Shift</kbd> +) <kbd>Tab</kbd>                                      | Cycle through filters                    |
 | <kbd>Ctrl</kbd> + <kbd>0-9</kbd>                                         | Select filter by number                  |

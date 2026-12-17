@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -11,6 +9,7 @@ using System.Windows.Threading;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using EverythingToolbar.Core.Data;
 using EverythingToolbar.Icons;
+using EverythingToolbar.Search;
 using EverythingToolbar.ViewModels;
 
 namespace EverythingToolbar.Controls
@@ -271,24 +270,6 @@ namespace EverythingToolbar.Controls
 
         private void OnKeyPressed(object? sender, KeyEventArgs e)
         {
-            if (e.Key == Key.Space)
-            {
-                _viewModel.PreviewSelected();
-                e.Handled = true;
-                return;
-            }
-            if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.C)
-            {
-                _viewModel.CopySelectedPath();
-                e.Handled = true;
-                return;
-            }
-            if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.C)
-            {
-                _viewModel.CopySelected();
-                e.Handled = true;
-                return;
-            }
             if (e.Key == Key.Escape)
             {
                 _viewModel.HideWindow();
@@ -298,36 +279,6 @@ namespace EverythingToolbar.Controls
 
             if (_viewModel.TryHandleResultsGesture(e.Key, e.SystemKey, Keyboard.Modifiers))
                 e.Handled = true;
-        }
-
-        private void OpenFilePath(object sender, RoutedEventArgs e)
-        {
-            _viewModel.OpenSelectedPath();
-        }
-
-        private void CopyPathToClipBoard(object sender, RoutedEventArgs e)
-        {
-            _viewModel.CopySelectedPath();
-        }
-
-        private void CopyFileNameToClipboard(object sender, RoutedEventArgs e)
-        {
-            _viewModel.CopySelectedFileName();
-        }
-
-        private void OpenWith(object sender, RoutedEventArgs e)
-        {
-            _viewModel.OpenSelectedWith();
-        }
-
-        private void ShowInEverything(object sender, RoutedEventArgs e)
-        {
-            _viewModel.ShowSelectedInEverything();
-        }
-
-        private void CopyFile(object sender, RoutedEventArgs e)
-        {
-            _viewModel.CopySelected();
         }
 
         private void SingleClickSearchResult(object sender, MouseEventArgs e)
@@ -342,106 +293,36 @@ namespace EverythingToolbar.Controls
                 OpenWithMouseClick();
         }
 
-        private void Open(object sender, RoutedEventArgs e)
+        private void OpenWithMouseClick() => _viewModel.Activate(SelectedSearchResult, Keyboard.Modifiers);
+
+        private void PopulateOpenWith(MenuItem menu, SearchResultItem result, string glyph)
         {
-            _viewModel.OpenSelected();
-        }
-
-        private void OpenWithMouseClick()
-        {
-            if (SelectedSearchResult is LaunchResult)
-            {
-                if (Keyboard.Modifiers == ModifierKeys.None)
-                    _viewModel.OpenSelected();
-                return;
-            }
-
-            switch (Keyboard.Modifiers)
-            {
-                case ModifierKeys.Alt:
-                    _viewModel.ShowSelectedProperties();
-                    break;
-                case ModifierKeys.Control:
-                    _viewModel.OpenSelectedPath();
-                    break;
-                case ModifierKeys.Shift:
-                    _viewModel.ShowSelectedInEverything();
-                    break;
-                default:
-                    _viewModel.OpenSelected();
-                    break;
-            }
-            SearchResultsListView.SelectedIndex = -1;
-        }
-
-        private void RunAsAdmin(object sender, RoutedEventArgs e)
-        {
-            _viewModel.RunSelectedAsAdmin();
-        }
-
-        private void ShowFileProperties(object sender, RoutedEventArgs e)
-        {
-            _viewModel.ShowSelectedProperties();
-        }
-
-        private void ShowFileWindowsContextMenu(object sender, RoutedEventArgs e)
-        {
-            _viewModel.ShowSelectedWindowsContextMenu();
-        }
-
-        private void OnOpenWithMenuLoaded(object sender, RoutedEventArgs e)
-        {
-            if (sender is not MenuItem menuItem)
-                return;
-
-            // Remove previously injected custom-action items (everything before the static separator),
-            // rather than assuming a fixed count of trailing static entries.
-            while (menuItem.Items.Count > 0 && menuItem.Items[0] is not Separator)
-                menuItem.Items.RemoveAt(0);
-
-            List<Rule> actions = _viewModel.LoadCustomActions();
-
+            var actions = _viewModel.LoadCustomActions();
             if (actions.Count == 0)
-            {
-                menuItem.Items.Insert(
-                    0,
+                menu.Items.Add(
                     new MenuItem { Header = Properties.Resources.ContextMenuOpenWithNoCustomActions, IsEnabled = false }
                 );
-                return;
-            }
 
-            for (int i = 0; i < actions.Count; i++)
+            foreach (var action in actions)
             {
-                Rule action = actions[i];
-                MenuItem actionMenuItem = new()
-                {
-                    Header = action.Name,
-                    Tag = action.Command,
-                    DataContext = action,
-                };
-                var actionIcon = CustomActionIcons.Load(action.Command);
-                if (actionIcon != null)
-                {
-                    actionMenuItem.Icon = new Image
+                var item = new MenuItem { Header = action.Name };
+                var icon = CustomActionIcons.Load(action.Command);
+                if (icon != null)
+                    item.Icon = new Image
                     {
                         Width = 16,
                         Height = 16,
-                        Source = actionIcon,
+                        Source = icon,
                     };
-                }
-                actionMenuItem.Click += OpenWithCustomAction;
-                menuItem.Items.Insert(i, actionMenuItem);
+
+                item.Click += (_, _) => _viewModel.Execute(ResultAction.OpenWith, result, action.Command);
+                menu.Items.Add(item);
             }
-        }
 
-        private void OpenWithCustomAction(object sender, RoutedEventArgs e)
-        {
-            if (SelectedSearchResult is not SearchResult file)
-                return;
-
-            var menuItem = sender as MenuItem;
-            var command = menuItem?.Tag?.ToString() ?? "";
-            _viewModel.TryRunCustomAction(file, command);
+            menu.Items.Add(new Separator());
+            var choose = new MenuItem { Header = Properties.Resources.ContextMenuOpenWithChooseApp, Icon = glyph };
+            choose.Click += (_, _) => _viewModel.Execute(ResultAction.OpenWith, result);
+            menu.Items.Add(choose);
         }
 
         private void OnListViewItemMouseDown(object sender, MouseButtonEventArgs e)
@@ -480,7 +361,7 @@ namespace EverythingToolbar.Controls
 
         private bool TryStartDragDrop(Point currentPosition)
         {
-            if (SelectedSearchResult is not SearchResult file)
+            if (ResultActions.DragPath(SelectedSearchResult) is not string path)
                 return false;
 
             var diff = _dragStart - currentPosition;
@@ -491,7 +372,7 @@ namespace EverythingToolbar.Controls
             )
                 return false;
 
-            string[] files = [file.FullPathAndFileName];
+            string[] files = [path];
             var data = new DataObject(DataFormats.FileDrop, files);
             data.SetData(DataFormats.Text, files[0]);
             DragDrop.DoDragDrop(SearchResultsListView, data, DragDropEffects.All);
@@ -500,33 +381,56 @@ namespace EverythingToolbar.Controls
 
         private void OnContextMenuOpening(object sender, ContextMenuEventArgs e)
         {
-            if (SelectedSearchResult is not SearchResult || _detailsView.IsInHeader(e.OriginalSource))
+            if (_detailsView.IsInHeader(e.OriginalSource))
                 return;
 
-            if (_viewModel.IsSystemContextMenuDefault != (Keyboard.Modifiers == ModifierKeys.Shift))
+            var row = e.OriginalSource is DependencyObject source
+                ? ItemsControl.ContainerFromElement(SearchResultsListView, source) as ListViewItem
+                : null;
+            var result = row == null ? SelectedSearchResult : row.Content as SearchResultItem;
+            if (result == null)
             {
-                _viewModel.ShowSelectedWindowsContextMenu();
                 e.Handled = true;
+                return;
             }
+
+            if (
+                _viewModel.IsSystemContextMenuDefault != (Keyboard.Modifiers == ModifierKeys.Shift)
+                && ResultActions.CanExecute(ResultAction.WindowsContextMenu, result)
+            )
+            {
+                _viewModel.Execute(ResultAction.WindowsContextMenu, result);
+                e.Handled = true;
+                return;
+            }
+
+            PopulateContextMenu((ContextMenu)Resources["ListViewItemContextMenu"], result);
         }
 
-        private void OnContextMenuOpened(object sender, RoutedEventArgs e)
+        private void PopulateContextMenu(ContextMenu menu, SearchResultItem result)
         {
-            if (SelectedSearchResult is not SearchResult file)
-                return;
+            menu.Items.Clear();
+            foreach (var group in ResultActions.ForMenu(result))
+            {
+                if (menu.Items.Count > 0)
+                    menu.Items.Add(new Separator());
 
-            var runAsAdminItem = (sender as ContextMenu)
-                ?.Items.OfType<MenuItem>()
-                .FirstOrDefault(mi => mi.Name == "OpenAsAdminMenuItem");
-            if (runAsAdminItem == null)
-                return;
+                foreach (var action in group)
+                {
+                    var item = new MenuItem { Header = action.Label };
+                    if (action.Action == ResultAction.Open)
+                        item.FontWeight = FontWeights.Bold;
+                    else if (action.Glyph.Length > 0)
+                        item.Icon = action.Glyph;
 
-            string[] extensions = [".exe", ".bat", ".cmd"];
-            var isExecutable =
-                file.IsFile
-                && extensions.Any(ext => file.FullPathAndFileName.EndsWith(ext, StringComparison.OrdinalIgnoreCase));
+                    if (action.Action == ResultAction.OpenWith)
+                        PopulateOpenWith(item, result, action.Glyph);
+                    else
+                        item.Click += (_, _) => _viewModel.Execute(action.Action, result);
 
-            runAsAdminItem.Visibility = isExecutable ? Visibility.Visible : Visibility.Collapsed;
+                    menu.Items.Add(item);
+                }
+            }
         }
     }
 }

@@ -1,5 +1,4 @@
-﻿using System;
-using System.Windows.Input;
+﻿using System.Windows.Input;
 using EverythingToolbar.Core.Data;
 using EverythingToolbar.ViewModels;
 
@@ -36,38 +35,32 @@ namespace EverythingToolbar.Search
 
         public bool TranslateResultsGesture(Key key, Key systemKey, ModifierKeys modifiers, bool fromSearchBox)
         {
-            if (key == Key.Enter && modifiers == ModifierKeys.None)
+            if (key == Key.Enter || (systemKey == Key.Enter && modifiers == ModifierKeys.Alt))
             {
-                if (_session.SelectedResult == null)
+                if (_session.SelectedResult == null && modifiers == ModifierKeys.None)
                 {
                     _session.MoveDown();
                     SyncFocusToSelection();
                 }
                 else
+                    Activate(_session.SelectedResult, modifiers);
+                return true;
+            }
+
+            if (!fromSearchBox)
+            {
+                ResultAction? action = (key, modifiers) switch
                 {
-                    OpenSelected();
+                    (Key.Space, _) => ResultAction.Preview,
+                    (Key.C, ModifierKeys.Control | ModifierKeys.Shift) => ResultAction.CopyPath,
+                    (Key.C, ModifierKeys.Control) => ResultAction.CopyFile,
+                    _ => null,
+                };
+                if (action.HasValue)
+                {
+                    Execute(action.Value, _session.SelectedResult);
+                    return true;
                 }
-                return true;
-            }
-            if (key == Key.Enter && modifiers == ModifierKeys.Control)
-            {
-                OpenSelectedPath();
-                return true;
-            }
-            if (key == Key.Enter && modifiers == ModifierKeys.Shift)
-            {
-                ShowSelectedInEverything();
-                return true;
-            }
-            if (key == Key.Enter && modifiers == (ModifierKeys.Control | ModifierKeys.Shift))
-            {
-                RunSelectedAsAdmin();
-                return true;
-            }
-            if ((key == Key.Enter || systemKey == Key.Enter) && modifiers == ModifierKeys.Alt)
-            {
-                ShowSelectedProperties();
-                return true;
             }
 
             if (modifiers == ModifierKeys.Control && _options.TryToggle(key))
@@ -131,65 +124,79 @@ namespace EverythingToolbar.Search
                 _controller.FocusSelectedResult();
         }
 
-        public void OpenSelected(SearchResultItem? target = null)
+        internal void Activate(SearchResultItem? result, ModifierKeys modifiers)
         {
-            if ((target ?? _session.SelectedResult) is LaunchResult local)
+            ResultAction? action = modifiers switch
             {
-                if (_actions.Open(local))
-                {
-                    _controller.Hide();
-                    _session.ClearSelection();
-                }
+                ModifierKeys.None => ResultAction.Open,
+                ModifierKeys.Control => ResultAction.OpenPath,
+                ModifierKeys.Shift => ResultAction.ShowInEverything,
+                ModifierKeys.Alt => ResultAction.Properties,
+                ModifierKeys.Control | ModifierKeys.Shift => ResultAction.RunAsAdmin,
+                _ => null,
+            };
+            if (action.HasValue)
+                Execute(action.Value, result);
+        }
+
+        internal void Execute(ResultAction action, SearchResultItem? result, string? customCommand = null)
+        {
+            if (!ResultActions.CanExecute(action, result))
                 return;
+
+            if (result is LaunchResult launch)
+            {
+                if (!_actions.Open(launch))
+                    return;
             }
-            Act(target, RunOrOpen, hide: true, clearSelection: true);
-        }
+            else if (result is SearchResult file)
+            {
+                switch (action)
+                {
+                    case ResultAction.Open:
+                        if (!_customActions.TryRun(file))
+                            _actions.Open(file);
+                        break;
+                    case ResultAction.OpenPath:
+                        _actions.OpenPath(file);
+                        break;
+                    case ResultAction.RunAsAdmin:
+                        _actions.RunAsAdmin(file);
+                        break;
+                    case ResultAction.OpenWith when customCommand != null:
+                        _customActions.TryRun(file, customCommand);
+                        return;
+                    case ResultAction.OpenWith:
+                        _actions.OpenWith(file);
+                        break;
+                    case ResultAction.ShowInEverything:
+                        _actions.ShowInEverything(file);
+                        break;
+                    case ResultAction.Properties:
+                        _actions.ShowProperties(file);
+                        break;
+                    case ResultAction.CopyPath:
+                        _actions.CopyPathToClipboard(file);
+                        return;
+                    case ResultAction.CopyFileName:
+                        _actions.CopyFileNameToClipboard(file);
+                        return;
+                    case ResultAction.CopyFile:
+                        _actions.CopyToClipboard(file);
+                        return;
+                    case ResultAction.WindowsContextMenu:
+                        _actions.ShowWindowsContextMenu(file);
+                        return;
+                    case ResultAction.Preview:
+                        _actions.Preview(file);
+                        return;
+                    default:
+                        return;
+                }
+            }
 
-        public void OpenSelectedPath(SearchResult? target = null) =>
-            Act(target, _actions.OpenPath, hide: true, clearSelection: true);
-
-        public void RunSelectedAsAdmin(SearchResult? target = null) =>
-            Act(target, _actions.RunAsAdmin, hide: true, clearSelection: true);
-
-        public void ShowSelectedProperties(SearchResult? target = null) =>
-            Act(target, _actions.ShowProperties, hide: true, clearSelection: true);
-
-        public void OpenSelectedWith(SearchResult? target = null) =>
-            Act(target, _actions.OpenWith, hide: true, clearSelection: true);
-
-        public void ShowSelectedInEverything(SearchResult? target = null) =>
-            Act(target, _actions.ShowInEverything, hide: true, clearSelection: true);
-
-        public void CopySelected(SearchResult? target = null) =>
-            Act(target, _actions.CopyToClipboard, hide: false, clearSelection: false);
-
-        public void CopySelectedPath(SearchResult? target = null) =>
-            Act(target, _actions.CopyPathToClipboard, hide: false, clearSelection: false);
-
-        public void CopySelectedFileName(SearchResult? target = null) =>
-            Act(target, _actions.CopyFileNameToClipboard, hide: false, clearSelection: false);
-
-        public void ShowSelectedWindowsContextMenu(SearchResult? target = null) =>
-            Act(target, _actions.ShowWindowsContextMenu, hide: false, clearSelection: false);
-
-        public void PreviewSelected(SearchResult? target = null) =>
-            Act(target, _actions.Preview, hide: false, clearSelection: false);
-
-        private void RunOrOpen(SearchResult item)
-        {
-            if (!_customActions.TryRun(item))
-                _actions.Open(item);
-        }
-
-        private void Act(SearchResultItem? target, Action<SearchResult> action, bool hide, bool clearSelection)
-        {
-            if ((target ?? _session.SelectedResult) is not SearchResult item)
-                return;
-            action(item);
-            if (hide)
-                _controller.Hide();
-            if (clearSelection)
-                _session.ClearSelection();
+            _controller.Hide();
+            _session.ClearSelection();
         }
     }
 }

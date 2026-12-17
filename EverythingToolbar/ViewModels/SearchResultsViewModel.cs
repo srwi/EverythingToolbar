@@ -42,30 +42,12 @@ namespace EverythingToolbar.ViewModels
         public bool TryHandleResultsGesture(Key key, Key systemKey, ModifierKeys modifiers) =>
             _commands.TranslateResultsGesture(key, systemKey, modifiers, fromSearchBox: false);
 
-        public void OpenSelected() => _commands.OpenSelected();
+        internal void Activate(SearchResultItem? result, ModifierKeys modifiers) =>
+            _commands.Activate(result, modifiers);
 
-        public void OpenSelectedPath() => _commands.OpenSelectedPath();
-
-        public void RunSelectedAsAdmin() => _commands.RunSelectedAsAdmin();
-
-        public void ShowSelectedProperties() => _commands.ShowSelectedProperties();
-
-        public void OpenSelectedWith() => _commands.OpenSelectedWith();
-
-        public void CopySelected() => _commands.CopySelected();
-
-        public void CopySelectedPath() => _commands.CopySelectedPath();
-
-        public void CopySelectedFileName() => _commands.CopySelectedFileName();
-
-        public void PreviewSelected() => _commands.PreviewSelected();
-
-        public void ShowSelectedWindowsContextMenu() => _commands.ShowSelectedWindowsContextMenu();
-
-        public void ShowSelectedInEverything() => _commands.ShowSelectedInEverything();
+        internal void Execute(ResultAction action, SearchResultItem result, string? customCommand = null) =>
+            _commands.Execute(action, result, customCommand);
 
         public List<Rule> LoadCustomActions() => _customActions.Load();
-
-        public bool TryRunCustomAction(SearchResult item, string command = "") => _customActions.TryRun(item, command);
     }
 }
