@@ -2156,6 +2156,15 @@ namespace EverythingToolbar.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Show Windows settings.
+        /// </summary>
+        public static string StartMenuShowWindowsSettings {
+            get {
+                return ResourceManager.GetString("StartMenuShowWindowsSettings", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Windows setting.
         /// </summary>
         public static string StartMenuSetting {
@@ -2251,6 +2260,24 @@ namespace EverythingToolbar.Properties {
         public static string StartMenuWindowsUpdateKeywords {
             get {
                 return ResourceManager.GetString("StartMenuWindowsUpdateKeywords", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to File.
+        /// </summary>
+        public static string ResultTypeFile {
+            get {
+                return ResourceManager.GetString("ResultTypeFile", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Folder.
+        /// </summary>
+        public static string ResultTypeFolder {
+            get {
+                return ResourceManager.GetString("ResultTypeFolder", resourceCulture);
             }
         }
     }

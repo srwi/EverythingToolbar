@@ -52,8 +52,8 @@ namespace EverythingToolbar.Converters
         private static string TypeLabel(ResultKind kind) =>
             kind switch
             {
-                ResultKind.File => Resources.DefaultFilterFile,
-                ResultKind.Folder => Resources.DefaultFilterFolder,
+                ResultKind.File => Resources.ResultTypeFile,
+                ResultKind.Folder => Resources.ResultTypeFolder,
                 ResultKind.Application => Resources.StartMenuApplication,
                 ResultKind.WindowsSetting => Resources.StartMenuSetting,
                 _ => throw new ArgumentOutOfRangeException(nameof(kind)),

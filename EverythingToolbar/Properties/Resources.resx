@@ -852,4 +852,10 @@
   <data name="StartMenuWindowsUpdateKeywords" xml:space="preserve">
     <value>updates security</value>
   </data>
+  <data name="ResultTypeFile" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="ResultTypeFolder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
 </root>
