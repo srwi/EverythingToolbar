@@ -62,7 +62,18 @@ namespace EverythingToolbar.App.Search
             else
                 SearchTerm = "";
 
-            Filter = _filterProvider.GetInitialFilter();
+            Filter initialFilter = _filterProvider.GetInitialFilter();
+            if (!EqualityComparer<Filter>.Default.Equals(_currentFilter, initialFilter))
+            {
+                Filter = initialFilter;
+            }
+            else if (Provider.Descriptor.Sorting is { } sorting)
+            {
+                SortOrder? previousSort = Sort;
+                sorting.ResetOverrides();
+                if (!Equals(previousSort, Sort))
+                    OnPropertyChanged(nameof(Sort));
+            }
         }
 
         public string GetPreviousSearchTerm() => _history.GetPreviousItem();

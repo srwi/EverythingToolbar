@@ -858,4 +858,7 @@
   <data name="ResultTypeFolder" xml:space="preserve">
     <value>Folder</value>
   </data>
+  <data name="SortByRelevance" xml:space="preserve">
+    <value>Relevance</value>
+  </data>
 </root>

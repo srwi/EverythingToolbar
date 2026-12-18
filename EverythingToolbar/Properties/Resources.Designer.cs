@@ -2280,5 +2280,14 @@ namespace EverythingToolbar.Properties {
                 return ResourceManager.GetString("ResultTypeFolder", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Relevance.
+        /// </summary>
+        public static string SortByRelevance {
+            get {
+                return ResourceManager.GetString("SortByRelevance", resourceCulture);
+            }
+        }
     }
 }

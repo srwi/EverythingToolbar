@@ -15,7 +15,9 @@ namespace EverythingToolbar.App.Search
         IStartMenuCatalog catalog,
         ISettingsPages settings,
         string query,
-        bool showWindowsSettings
+        bool showWindowsSettings,
+        StartMenuSortBy sortBy,
+        bool sortDescending
     ) : IItemsProvider<SearchResultItem>
     {
         private SearchResultItem[] _results = [];
@@ -33,7 +35,14 @@ namespace EverythingToolbar.App.Search
                 var apps = await catalog.GetApplicationsAsync().WaitAsync(cancellationToken);
                 SettingsEntry[] pages = showWindowsSettings ? settings.Pages.ToArray() : [];
                 _results = await Task.Run(
-                    () => Search(apps.Cast<LaunchTarget>().Concat(pages), query, cancellationToken),
+                    () =>
+                        Search(
+                            apps.Cast<LaunchTarget>().Concat(pages),
+                            query,
+                            sortBy,
+                            sortDescending,
+                            cancellationToken
+                        ),
                     cancellationToken
                 );
                 return _results.Length;
@@ -70,6 +79,8 @@ namespace EverythingToolbar.App.Search
         private static SearchResultItem[] Search(
             IEnumerable<LaunchTarget> entries,
             string query,
+            StartMenuSortBy sortBy,
+            bool sortDescending,
             CancellationToken token
         )
         {
@@ -83,9 +94,31 @@ namespace EverythingToolbar.App.Search
                     matches.Add((rank, result));
             }
 
-            return matches
-                .OrderBy(match => match.Rank)
-                .ThenBy(match => match.Result.DisplayName, StringComparer.CurrentCultureIgnoreCase)
+            IOrderedEnumerable<(int Rank, LaunchResult Result)> ordered = (sortBy, sortDescending) switch
+            {
+                (StartMenuSortBy.Name, false) => matches
+                    .OrderBy(match => match.Result.DisplayName, StringComparer.CurrentCultureIgnoreCase)
+                    .ThenBy(match => match.Rank),
+                (StartMenuSortBy.Name, true) => matches
+                    .OrderByDescending(match => match.Result.DisplayName, StringComparer.CurrentCultureIgnoreCase)
+                    .ThenBy(match => match.Rank),
+                (StartMenuSortBy.Type, false) => matches
+                    .OrderBy(match => match.Result.Kind)
+                    .ThenBy(match => match.Rank)
+                    .ThenBy(match => match.Result.DisplayName, StringComparer.CurrentCultureIgnoreCase),
+                (StartMenuSortBy.Type, true) => matches
+                    .OrderByDescending(match => match.Result.Kind)
+                    .ThenBy(match => match.Rank)
+                    .ThenBy(match => match.Result.DisplayName, StringComparer.CurrentCultureIgnoreCase),
+                (_, false) => matches
+                    .OrderBy(match => match.Rank)
+                    .ThenBy(match => match.Result.DisplayName, StringComparer.CurrentCultureIgnoreCase),
+                (_, true) => matches
+                    .OrderByDescending(match => match.Rank)
+                    .ThenByDescending(match => match.Result.DisplayName, StringComparer.CurrentCultureIgnoreCase),
+            };
+
+            return ordered
                 .ThenBy(match => match.Result.Entry.LaunchPath, StringComparer.Ordinal)
                 .Select(match => (SearchResultItem)match.Result)
                 .ToArray();
