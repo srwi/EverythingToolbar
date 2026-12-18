@@ -178,7 +178,7 @@
     <value>紧凑（详细）</value>
   </data>
   <data name="ItemTemplateCompactTabular" xml:space="preserve">
-    <value>Compact (tabular)</value>
+    <value>紧凑（表格）</value>
   </data>
   <data name="ItemTemplateNormal" xml:space="preserve">
     <value>普通</value>
@@ -187,7 +187,7 @@
     <value>普通（详细）</value>
   </data>
   <data name="ItemTemplateNormalTabular" xml:space="preserve">
-    <value>Normal (tabular)</value>
+    <value>正常（表格）</value>
   </data>
   <data name="KeyAlt" xml:space="preserve">
     <value>Alt</value>
