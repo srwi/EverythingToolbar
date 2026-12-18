@@ -24,7 +24,10 @@
               Foreground="{DynamicResource SearchResultFileName}"
               Text="&#xECAA;"
               Visibility="Collapsed" />
-            <Image x:Name="Icon" b:ResultIcon.Application="{Binding}" />
+            <Image
+              x:Name="Icon"
+              b:ResultIcon.Application="{Binding}"
+              RenderOptions.BitmapScalingMode="Fant" />
           </Grid>
           <DataTemplate.Triggers>
             <Trigger SourceName="Icon" Property="Image.Source" Value="{x:Null}">
