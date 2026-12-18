@@ -805,34 +805,34 @@
     <value>Результаты</value>
   </data>
   <data name="SettingsSearchIconLight" xml:space="preserve">
-    <value>Light</value>
+    <value>Светлый</value>
   </data>
   <data name="SettingsSearchIconDark" xml:space="preserve">
-    <value>Dark</value>
+    <value>Тёмный</value>
   </data>
   <data name="SettingsSearchIconBlue" xml:space="preserve">
-    <value>Blue</value>
+    <value>Синий</value>
   </data>
   <data name="CustomActionsTypeAny" xml:space="preserve">
-    <value>Any</value>
+    <value>Любой</value>
   </data>
   <data name="CustomActionsTypeFile" xml:space="preserve">
-    <value>File</value>
+    <value>Файл</value>
   </data>
   <data name="CustomActionsTypeFolder" xml:space="preserve">
-    <value>Folder</value>
+    <value>Папка</value>
   </data>
   <data name="KeyClick" xml:space="preserve">
-    <value>Click</value>
+    <value>Щелчок</value>
   </data>
   <data name="KeyRightClick" xml:space="preserve">
-    <value>Right Click</value>
+    <value>Правый щелчок</value>
   </data>
   <data name="KeyEnter" xml:space="preserve">
     <value>Enter</value>
   </data>
   <data name="KeySpace" xml:space="preserve">
-    <value>Space</value>
+    <value>Пробел</value>
   </data>
   <data name="KeyTab" xml:space="preserve">
     <value>Tab</value>
