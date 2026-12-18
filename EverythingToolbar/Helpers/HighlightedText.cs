@@ -29,17 +29,25 @@ namespace EverythingToolbar.Helpers
                 return;
 
             var input = e.NewValue as string ?? "";
+            bool hasEscapedAsterisk = input.Contains("**");
+            if (hasEscapedAsterisk)
+                input = input.Replace("**", "\0");
 
             // Nothing to highlight: assigning Text keeps the text block on its plain-text path,
             // which is about twice as cheap to lay out as an inline collection. Reading
             // textBlock.Inlines would itself create the machinery this branch avoids.
             if (!input.Contains('*'))
             {
-                textBlock.Text = input;
+                textBlock.Text = hasEscapedAsterisk ? input.Replace('\0', '*') : input;
                 return;
             }
 
             var segments = input.Split('*');
+            if (hasEscapedAsterisk)
+            {
+                for (var i = 0; i < segments.Length; i++)
+                    segments[i] = segments[i].Replace('\0', '*');
+            }
             var inlines = textBlock.Inlines;
 
             if (TryUpdateRuns(inlines, segments))

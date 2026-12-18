@@ -98,7 +98,7 @@ namespace EverythingToolbar.App.Search
             string name = entry.Name;
             rank = 0;
             if (words.Length == 0)
-                return new(entry, name);
+                return new(entry, name.Replace("*", "**"));
 
             bool[] marked = new bool[name.Length];
             foreach (string word in words)
@@ -127,7 +127,10 @@ namespace EverythingToolbar.App.Search
                 if (marked[i] != highlighting)
                     title.Append('*');
                 highlighting = marked[i];
-                title.Append(name[i]);
+                if (name[i] == '*')
+                    title.Append("**");
+                else
+                    title.Append(name[i]);
             }
             if (highlighting)
                 title.Append('*');
