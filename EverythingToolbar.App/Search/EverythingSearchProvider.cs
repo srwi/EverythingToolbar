@@ -21,7 +21,7 @@ namespace EverythingToolbar.App.Search
                     ResultColumn.Extension,
                     ResultColumn.DateModified,
                 ],
-                new SearchBehavior(RefreshOnShow: false, SupportsSynchronousFetch: true, ReuseResults: true),
+                new SearchBehavior(RefreshOnShow: false, SupportsSynchronousFetch: true),
                 sorting,
                 nameof(ISettings.DetailsColumns),
                 settings => settings.DetailsColumns,

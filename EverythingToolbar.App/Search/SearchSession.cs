@@ -165,7 +165,7 @@ namespace EverythingToolbar.App.Search
 
             bool hideResults = _settings.IsHideEmptySearchResults && string.IsNullOrEmpty(_searchState.SearchTerm);
             var provider = _searchState.Provider;
-            if (hideResults || provider != _activeProvider || !provider.Descriptor.Behavior.ReuseResults)
+            if (hideResults || provider != _activeProvider)
             {
                 _activeProvider = provider;
                 ReleaseCollection();
@@ -226,7 +226,7 @@ namespace EverythingToolbar.App.Search
 
         public void RefreshOnShow()
         {
-            if (_searchState.Provider.Descriptor.Behavior.RefreshOnShow)
+            if (_searchState.Provider.Descriptor.Behavior.RefreshOnShow && !IsBusy)
                 Rebuild();
         }
 

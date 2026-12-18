@@ -37,7 +37,7 @@ namespace EverythingToolbar.App.Search
         void ResetOverrides();
     }
 
-    public sealed record SearchBehavior(bool RefreshOnShow, bool SupportsSynchronousFetch, bool ReuseResults);
+    public sealed record SearchBehavior(bool RefreshOnShow, bool SupportsSynchronousFetch);
 
     public sealed record SearchProviderDescriptor(
         IReadOnlyList<ResultColumn> SupportedColumns,

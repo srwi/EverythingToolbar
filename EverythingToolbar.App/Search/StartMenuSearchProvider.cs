@@ -11,7 +11,7 @@ namespace EverythingToolbar.App.Search
         public SearchProviderDescriptor Descriptor { get; } =
             new(
                 [ResultColumn.Name, ResultColumn.Type],
-                new SearchBehavior(RefreshOnShow: true, SupportsSynchronousFetch: false, ReuseResults: false),
+                new SearchBehavior(RefreshOnShow: true, SupportsSynchronousFetch: false),
                 null,
                 nameof(ISettings.StartMenuDetailsColumns),
                 settings => settings.StartMenuDetailsColumns,
