@@ -97,6 +97,7 @@ namespace EverythingToolbar.Services
             {
                 _uiSettings = new UISettings();
                 _uiSettings.ColorValuesChanged += OnColorValuesChanged;
+                _uiSettings.AdvancedEffectsEnabledChanged += OnAdvancedEffectsEnabledChanged;
             }
             catch
             {
@@ -124,6 +125,26 @@ namespace EverythingToolbar.Services
         }
 
         public bool IsLightTheme() => GetEffectiveTheme(ThemeFlavor.System) == Theme.Light;
+
+        public bool IsTransparencyEnabled()
+        {
+            if (!SystemSettings.IsWindowsTransparencyEnabled())
+                return false;
+
+            if (_uiSettings != null)
+            {
+                try
+                {
+                    return _uiSettings.AdvancedEffectsEnabled;
+                }
+                catch (Exception e)
+                {
+                    Logger.Warn(e, "Failed to query advanced effects state from UISettings.");
+                }
+            }
+
+            return true;
+        }
 
         public void Register(FrameworkElement root, ThemedSurface surface)
         {
@@ -155,6 +176,8 @@ namespace EverythingToolbar.Services
         }
 
         private void OnColorValuesChanged(UISettings sender, object args) => ScheduleApply();
+
+        private void OnAdvancedEffectsEnabledChanged(UISettings sender, object args) => ScheduleApply();
 
         // Coalesces bursts from watcher/UISettings background threads into one apply pass on the UI thread.
         private void ScheduleApply()
@@ -413,7 +436,10 @@ namespace EverythingToolbar.Services
         {
             _settings.PropertyChanged -= OnSettingsChanged;
             if (_uiSettings != null)
+            {
                 _uiSettings.ColorValuesChanged -= OnColorValuesChanged;
+                _uiSettings.AdvancedEffectsEnabledChanged -= OnAdvancedEffectsEnabledChanged;
+            }
             _personalizeWatcher?.Dispose();
         }
     }

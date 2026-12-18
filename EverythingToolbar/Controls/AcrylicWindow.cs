@@ -49,6 +49,7 @@ namespace EverythingToolbar.Controls
         private enum AccentFlags
         {
             None = 0,
+            DrawState = 0x2,
             ExtendSize = 0x4,
             LeftBorder = 0x20,
             TopBorder = 0x40,
@@ -117,13 +118,6 @@ namespace EverythingToolbar.Controls
             _themeService = themeService;
             _windowsPolicy = windowsPolicy;
 
-            // Use layered window when Windows transparency is disabled to prevent white flash on open
-            if (!SystemSettings.IsWindowsTransparencyEnabled())
-            {
-                WindowStyle = WindowStyle.None;
-                AllowsTransparency = true;
-            }
-
             WindowChrome.SetWindowChrome(
                 this,
                 new WindowChrome
@@ -150,29 +144,28 @@ namespace EverythingToolbar.Controls
 
         private void OnThemeChanged(object? sender, ThemeChangedEventArgs e)
         {
-            UpdateBackgroundColor();
-        }
-
-        private void UpdateBackgroundColor()
-        {
-            var hwndSource = PresentationSource.FromVisual(this) as HwndSource;
-            if (hwndSource?.CompositionTarget != null)
-            {
-                hwndSource.CompositionTarget.BackgroundColor = SystemSettings.IsWindowsTransparencyEnabled()
-                    ? Colors.Transparent
-                    : GetThemeBackgroundColor();
-            }
+            ApplyAcrylicEffect();
         }
 
         private void OnSourceInitialized(object? sender, EventArgs e)
         {
+            if (PresentationSource.FromVisual(this) is HwndSource { CompositionTarget: not null } hwndSource)
+            {
+                // Latch an alpha-enabled swapchain even when starting with transparency disabled,
+                // so unpresented off-screen regions stay transparent and show the DWM accent backdrop.
+                hwndSource.CompositionTarget.BackgroundColor = Colors.Transparent;
+            }
+
             ApplyAcrylicEffect();
             ApplyWindowCorner();
         }
 
         private Color GetThemeBackgroundColor()
         {
-            return TryFindResource("AcrylicWindowBackgroundFallback") as Color? ?? Colors.Transparent;
+            if (TryFindResource("AcrylicWindowBackgroundFallback") is Color color)
+                return Color.FromRgb(color.R, color.G, color.B);
+
+            return _themeService.IsLightTheme() ? Color.FromRgb(0xF0, 0xF0, 0xF0) : Color.FromRgb(0x25, 0x25, 0x25);
         }
 
         private static void OnAcrylicPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -188,35 +181,50 @@ namespace EverythingToolbar.Controls
             if (!IsAcrylicEnabled)
                 return;
 
-            var hwndSource = PresentationSource.FromVisual(this) as HwndSource;
-            if (hwndSource?.Handle == IntPtr.Zero)
+            if (PresentationSource.FromVisual(this) is not HwndSource hwndSource || hwndSource.Handle == IntPtr.Zero)
                 return;
 
-            var handle = hwndSource!.Handle;
+            IntPtr handle = hwndSource.Handle;
+            bool isTransparencyEnabled = _themeService.IsTransparencyEnabled();
+            Color fallbackColor = GetThemeBackgroundColor();
+            AccentFlags borderFlags = ShowAccentBorder ? AccentFlags.AllBorder : AccentFlags.None;
 
-            var accentPolicy = new AccentPolicy
-            {
-                AccentState = AccentState.EnableAcrylicBlurBehind,
-                AccentFlags = ShowAccentBorder ? AccentFlags.AllBorder : AccentFlags.None,
-                GradientColor = CreateColorInteger(AcrylicGradientColor),
-                AnimationId = 0,
-            };
+            AccentPolicy accentPolicy = isTransparencyEnabled
+                ? new AccentPolicy
+                {
+                    AccentState = AccentState.EnableAcrylicBlurBehind,
+                    AccentFlags = borderFlags,
+                    GradientColor = CreateColorInteger(AcrylicGradientColor),
+                    AnimationId = 0,
+                }
+                : new AccentPolicy
+                {
+                    AccentState = AccentState.EnableGradient,
+                    AccentFlags = AccentFlags.DrawState | borderFlags,
+                    GradientColor = CreateColorInteger(fallbackColor),
+                    AnimationId = 0,
+                };
 
-            var accentPolicyPtr = Marshal.AllocHGlobal(Marshal.SizeOf<AccentPolicy>());
+            IntPtr accentPolicyPtr = Marshal.AllocHGlobal(Marshal.SizeOf<AccentPolicy>());
             try
             {
                 Marshal.StructureToPtr(accentPolicy, accentPolicyPtr, false);
 
-                var windowCompositionAttributeData = new WindowCompositionAttributeData
+                WindowCompositionAttributeData windowCompositionAttributeData = new()
                 {
                     Attribute = WindowCompositionAttribute.WcaAccentPolicy,
                     DataPointer = accentPolicyPtr,
                     DataSize = (uint)Marshal.SizeOf<AccentPolicy>(),
                 };
 
-                UpdateBackgroundColor();
+                if (hwndSource.CompositionTarget != null)
+                {
+                    hwndSource.CompositionTarget.BackgroundColor = isTransparencyEnabled
+                        ? Colors.Transparent
+                        : fallbackColor;
+                }
 
-                var margins = default(MARGINS);
+                MARGINS margins = default;
 
                 PInvoke.DwmExtendFrameIntoClientArea((HWND)handle, in margins);
                 SetWindowCompositionAttribute(handle, ref windowCompositionAttributeData);
