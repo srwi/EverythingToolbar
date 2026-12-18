@@ -32,8 +32,12 @@ namespace EverythingToolbar.App.Search
             PropertyChanged?.Invoke(this, new(nameof(IsBusy)));
             try
             {
-                var apps = await catalog.GetApplicationsAsync().WaitAsync(cancellationToken);
-                SettingsEntry[] pages = showWindowsSettings ? settings.Pages.ToArray() : [];
+                Task<IReadOnlyList<ApplicationEntry>> appsTask = catalog.GetApplicationsAsync();
+                Task<IReadOnlyList<SettingsEntry>> pagesTask = showWindowsSettings
+                    ? settings.GetPagesAsync()
+                    : Task.FromResult<IReadOnlyList<SettingsEntry>>([]);
+                IReadOnlyList<ApplicationEntry> apps = await appsTask.WaitAsync(cancellationToken);
+                IReadOnlyList<SettingsEntry> pages = await pagesTask.WaitAsync(cancellationToken);
                 _results = await Task.Run(
                     () =>
                         Search(

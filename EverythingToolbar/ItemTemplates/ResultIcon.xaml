@@ -40,7 +40,7 @@
             <TextBlock
               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
               Foreground="{DynamicResource SearchResultFileName}"
-              Text="&#xE713;" />
+              Text="{Binding Icon}" />
           </Viewbox>
         </DataTemplate>
       </ContentControl.Resources>

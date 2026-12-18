@@ -5,7 +5,7 @@ namespace EverythingToolbar.Core.Data
     public sealed record ApplicationEntry(string Name, string LaunchPath, string? AppId)
         : LaunchTarget(Name, LaunchPath);
 
-    public sealed record SettingsEntry(string Name, string LaunchPath, string Keywords)
+    public sealed record SettingsEntry(string Name, string LaunchPath, string Keywords, string Icon = "\uE713")
         : LaunchTarget(Name, LaunchPath);
 
     public sealed record LaunchResult(LaunchTarget Entry, string HighlightedTitle) : SearchResultItem

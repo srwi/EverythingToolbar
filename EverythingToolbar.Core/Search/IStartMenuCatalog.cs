@@ -11,6 +11,6 @@ namespace EverythingToolbar.Core.Search
 
     public interface ISettingsPages
     {
-        IEnumerable<SettingsEntry> Pages { get; }
+        Task<IReadOnlyList<SettingsEntry>> GetPagesAsync();
     }
 }

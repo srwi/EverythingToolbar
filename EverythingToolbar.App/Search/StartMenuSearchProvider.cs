@@ -36,13 +36,25 @@ namespace EverythingToolbar.App.Search
             );
 
             if (_settings.IsStartMenuFilterEnabled)
-                _ = _catalog.GetApplicationsAsync();
+                Preload();
 
             _settings.PropertyChanged += (_, e) =>
             {
-                if (e.PropertyName == nameof(ISettings.IsStartMenuFilterEnabled) && _settings.IsStartMenuFilterEnabled)
-                    _ = _catalog.GetApplicationsAsync();
+                if (
+                    (
+                        e.PropertyName == nameof(ISettings.IsStartMenuFilterEnabled)
+                        || e.PropertyName == nameof(ISettings.StartMenuShowWindowsSettings)
+                    ) && _settings.IsStartMenuFilterEnabled
+                )
+                    Preload();
             };
+        }
+
+        private void Preload()
+        {
+            _ = _catalog.GetApplicationsAsync();
+            if (_settings.StartMenuShowWindowsSettings)
+                _ = _pages.GetPagesAsync();
         }
 
         public SearchSource Source => SearchSource.StartMenu;

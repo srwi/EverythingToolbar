@@ -65,7 +65,7 @@ namespace EverythingToolbar
         {
             return services
                 .AddSingleton<IStartMenuCatalog, StartMenuCatalog>()
-                .AddSingleton<ISettingsPages, SettingsPages>()
+                .AddSingleton<ISettingsPages, WindowsSettingsCatalog>()
                 .AddSingleton<SearchHistory>()
                 .AddSingleton<IFilterNames, FilterNames>()
                 .AddSingleton<DefaultFilterProvider>()
