@@ -103,7 +103,7 @@ namespace EverythingToolbar.App.Search
             bool[] marked = new bool[name.Length];
             foreach (string word in words)
             {
-                int index = comparer.IndexOf(name.AsSpan(), word.AsSpan(), options, out int length);
+                int index = FindBestMatch(comparer, name, word, options, out int length, out int wordRank);
                 if (index < 0)
                 {
                     if (entry is not SettingsEntry page || comparer.IndexOf(page.Keywords, word, options) < 0)
@@ -113,12 +113,7 @@ namespace EverythingToolbar.App.Search
                 }
 
                 Array.Fill(marked, true, index, length);
-                rank = Math.Max(
-                    rank,
-                    index == 0 ? 1
-                        : char.IsLetterOrDigit(name[index - 1]) ? 3
-                        : 2
-                );
+                rank = Math.Max(rank, wordRank);
             }
             if (comparer.Compare(name, text, options) == 0)
                 rank = 0;
@@ -137,6 +132,46 @@ namespace EverythingToolbar.App.Search
             if (highlighting)
                 title.Append('*');
             return new(entry, title.ToString());
+        }
+
+        private static int FindBestMatch(
+            CompareInfo comparer,
+            string name,
+            ReadOnlySpan<char> word,
+            CompareOptions options,
+            out int length,
+            out int wordRank
+        )
+        {
+            int bestIndex = -1;
+            length = 0;
+            wordRank = int.MaxValue;
+
+            int offset = 0;
+            while (offset <= name.Length)
+            {
+                int matchOffset = comparer.IndexOf(name.AsSpan(offset), word, options, out int matchLength);
+                if (matchOffset < 0)
+                    break;
+
+                int index = offset + matchOffset;
+                int candidateRank =
+                    index == 0 ? 1
+                    : char.IsLetterOrDigit(name[index - 1]) ? 3
+                    : 2;
+                if (candidateRank < wordRank)
+                {
+                    bestIndex = index;
+                    length = matchLength;
+                    wordRank = candidateRank;
+                    if (candidateRank <= 2)
+                        break;
+                }
+
+                offset = index + (index < name.Length && char.IsSurrogatePair(name, index) ? 2 : 1);
+            }
+
+            return bestIndex;
         }
     }
 }
