@@ -13,7 +13,8 @@ namespace EverythingToolbar.Platform.Search
     {
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
         private readonly object _gate = new();
-        private Task<IReadOnlyList<ApplicationEntry>>? _scan;
+        private Task<IReadOnlyList<ApplicationEntry>>? _cachedTask;
+        private Task<IReadOnlyList<ApplicationEntry>>? _activeScan;
         private long _lastScan;
         private const int RefreshIntervalMilliseconds = 60_000;
 
@@ -21,44 +22,60 @@ namespace EverythingToolbar.Platform.Search
         {
             lock (_gate)
             {
-                if (
-                    _scan is { IsCompleted: false }
-                    || (_scan != null && Environment.TickCount64 - _lastScan < RefreshIntervalMilliseconds)
-                )
-                    return _scan;
+                if (_cachedTask != null)
+                {
+                    if (_activeScan == null && Environment.TickCount64 - _lastScan >= RefreshIntervalMilliseconds)
+                        StartScanLocked(_cachedTask.Result);
+                    return _cachedTask;
+                }
 
-                IReadOnlyList<ApplicationEntry> previous = _scan?.Result ?? [];
-                var completion = new TaskCompletionSource<IReadOnlyList<ApplicationEntry>>(
-                    TaskCreationOptions.RunContinuationsAsynchronously
-                );
-                // Shell automation objects stay on the apartment that created them.
-                var thread = new Thread(() =>
-                {
-                    try
-                    {
-                        completion.SetResult(Scan());
-                    }
-                    catch (Exception ex)
-                    {
-                        Logger.Warn(ex, "Could not refresh the Start menu");
-                        completion.SetResult(previous);
-                    }
-                })
-                {
-                    IsBackground = true,
-                    Name = "Start menu catalog",
-                };
-                thread.SetApartmentState(ApartmentState.STA);
-                thread.Start();
-                _lastScan = Environment.TickCount64;
-                return _scan = completion.Task;
+                return _activeScan ?? StartScanLocked([]);
             }
         }
 
-        private static IReadOnlyList<ApplicationEntry> Scan()
+        private Task<IReadOnlyList<ApplicationEntry>> StartScanLocked(IReadOnlyList<ApplicationEntry> previous)
+        {
+            var completion = new TaskCompletionSource<IReadOnlyList<ApplicationEntry>>(
+                TaskCreationOptions.RunContinuationsAsynchronously
+            );
+            _activeScan = completion.Task;
+
+            // Shell automation objects stay on the apartment that created them.
+            var thread = new Thread(() =>
+            {
+                IReadOnlyList<ApplicationEntry> result;
+                try
+                {
+                    result = Scan(previous);
+                }
+                catch (Exception ex)
+                {
+                    Logger.Warn(ex, "Could not refresh the Start menu");
+                    result = previous;
+                }
+
+                lock (_gate)
+                {
+                    _cachedTask = Task.FromResult(result);
+                    _lastScan = Environment.TickCount64;
+                    _activeScan = null;
+                }
+                completion.SetResult(result);
+            })
+            {
+                IsBackground = true,
+                Name = "Start menu catalog",
+            };
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            return _activeScan;
+        }
+
+        private static IReadOnlyList<ApplicationEntry> Scan(IReadOnlyList<ApplicationEntry> previous)
         {
             dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application", true)!)!;
             var entries = new Dictionary<string, ApplicationEntry>(StringComparer.OrdinalIgnoreCase);
+            var folders = new Dictionary<string, dynamic?>(StringComparer.OrdinalIgnoreCase);
             foreach (var root in new[] { Environment.SpecialFolder.Programs, Environment.SpecialFolder.CommonPrograms })
             {
                 string path = Environment.GetFolderPath(root);
@@ -72,22 +89,34 @@ namespace EverythingToolbar.Platform.Search
                 };
                 foreach (string file in Directory.EnumerateFiles(path, "*.lnk", options))
                 {
-                    AddShortcut(shell, file, entries);
+                    AddShortcut(shell, folders, file, entries);
                 }
             }
 
             AddPackagedApps(shell, entries);
-            return new List<ApplicationEntry>(entries.Values);
+
+            HashSet<ApplicationEntry> previousEntries = new(previous);
+            List<ApplicationEntry> result = new(entries.Count);
+            foreach (ApplicationEntry entry in entries.Values)
+                result.Add(previousEntries.TryGetValue(entry, out ApplicationEntry? cached) ? cached : entry);
+            return result;
         }
 
-        private static void AddShortcut(dynamic shell, string file, Dictionary<string, ApplicationEntry> entries)
+        private static void AddShortcut(
+            dynamic shell,
+            Dictionary<string, dynamic?> folders,
+            string file,
+            Dictionary<string, ApplicationEntry> entries
+        )
         {
             string name = Path.GetFileNameWithoutExtension(file);
             string? id = null;
             string key = file;
             try
             {
-                dynamic? folder = shell.NameSpace(Path.GetDirectoryName(file));
+                string directory = Path.GetDirectoryName(file) ?? "";
+                if (!folders.TryGetValue(directory, out dynamic? folder))
+                    folders[directory] = folder = shell.NameSpace(directory);
                 dynamic? item = folder?.ParseName(Path.GetFileName(file));
                 string? title = item?.Name;
                 if (!string.IsNullOrWhiteSpace(title))

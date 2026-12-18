@@ -3,9 +3,28 @@ using EverythingToolbar.Core.Search;
 
 namespace EverythingToolbar.App.Search
 {
-    public sealed class StartMenuSearchProvider(IStartMenuCatalog catalog, ISettingsPages pages, ISettings settings)
-        : ISearchProvider
+    public sealed class StartMenuSearchProvider : ISearchProvider
     {
+        private readonly IStartMenuCatalog _catalog;
+        private readonly ISettingsPages _pages;
+        private readonly ISettings _settings;
+
+        public StartMenuSearchProvider(IStartMenuCatalog catalog, ISettingsPages pages, ISettings settings)
+        {
+            _catalog = catalog;
+            _pages = pages;
+            _settings = settings;
+
+            if (_settings.IsStartMenuFilterEnabled)
+                _ = _catalog.GetApplicationsAsync();
+
+            _settings.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(ISettings.IsStartMenuFilterEnabled) && _settings.IsStartMenuFilterEnabled)
+                    _ = _catalog.GetApplicationsAsync();
+            };
+        }
+
         public SearchSource Source => SearchSource.StartMenu;
 
         public SearchProviderDescriptor Descriptor { get; } =
@@ -30,6 +49,6 @@ namespace EverythingToolbar.App.Search
             );
 
         public IItemsProvider<SearchResultItem> CreateQuery(SearchState state) =>
-            new StartMenuItemsProvider(catalog, pages, state.SearchTerm, settings.StartMenuShowWindowsSettings);
+            new StartMenuItemsProvider(_catalog, _pages, state.SearchTerm, _settings.StartMenuShowWindowsSettings);
     }
 }
