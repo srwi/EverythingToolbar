@@ -2118,5 +2118,104 @@ namespace EverythingToolbar.Properties {
                 return ResourceManager.GetString("ColorPickerBrightness", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Light.
+        /// </summary>
+        public static string SettingsSearchIconLight {
+            get {
+                return ResourceManager.GetString("SettingsSearchIconLight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dark.
+        /// </summary>
+        public static string SettingsSearchIconDark {
+            get {
+                return ResourceManager.GetString("SettingsSearchIconDark", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blue.
+        /// </summary>
+        public static string SettingsSearchIconBlue {
+            get {
+                return ResourceManager.GetString("SettingsSearchIconBlue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Any.
+        /// </summary>
+        public static string CustomActionsTypeAny {
+            get {
+                return ResourceManager.GetString("CustomActionsTypeAny", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to File.
+        /// </summary>
+        public static string CustomActionsTypeFile {
+            get {
+                return ResourceManager.GetString("CustomActionsTypeFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Folder.
+        /// </summary>
+        public static string CustomActionsTypeFolder {
+            get {
+                return ResourceManager.GetString("CustomActionsTypeFolder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Click.
+        /// </summary>
+        public static string KeyClick {
+            get {
+                return ResourceManager.GetString("KeyClick", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Right Click.
+        /// </summary>
+        public static string KeyRightClick {
+            get {
+                return ResourceManager.GetString("KeyRightClick", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter.
+        /// </summary>
+        public static string KeyEnter {
+            get {
+                return ResourceManager.GetString("KeyEnter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Space.
+        /// </summary>
+        public static string KeySpace {
+            get {
+                return ResourceManager.GetString("KeySpace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tab.
+        /// </summary>
+        public static string KeyTab {
+            get {
+                return ResourceManager.GetString("KeyTab", resourceCulture);
+            }
+        }
     }
 }

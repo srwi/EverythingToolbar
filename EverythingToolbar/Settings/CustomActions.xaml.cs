@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
@@ -17,6 +18,13 @@ namespace EverythingToolbar.Settings
         private ObservableCollection<Rule> _actions = new();
 
         public ISettings Settings { get; } = Ioc.Default.GetRequiredService<ISettings>();
+
+        public List<KeyValuePair<string, FileType>> FileTypeOptions { get; } =
+        [
+            new(Properties.Resources.CustomActionsTypeAny, FileType.Any),
+            new(Properties.Resources.CustomActionsTypeFile, FileType.File),
+            new(Properties.Resources.CustomActionsTypeFolder, FileType.Folder),
+        ];
 
         public CustomActions()
         {
