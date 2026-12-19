@@ -229,16 +229,10 @@
                 <ComboBox
                   HorizontalAlignment="Right"
                   DisplayMemberPath="Key"
+                  IsEnabled="{Binding Settings.TaskbarWindowEnabled}"
                   ItemsSource="{Binding TaskbarWindowAlignmentOptions}"
-                  SelectedValue="{Binding Settings.TaskbarWindowAlignment, Mode=TwoWay}"
-                  SelectedValuePath="Value">
-                  <ComboBox.IsEnabled>
-                    <MultiBinding Converter="{c:BooleanAndConverter}">
-                      <Binding Path="Settings.TaskbarWindowEnabled" />
-                      <Binding Path="AllowLeftAlignment" />
-                    </MultiBinding>
-                  </ComboBox.IsEnabled>
-                </ComboBox>
+                  SelectedValue="{Binding SelectedTaskbarWindowAlignment, Mode=TwoWay}"
+                  SelectedValuePath="Value" />
               </controls:SettingItem.SettingContent>
             </controls:SettingItem>
           </Border>

@@ -25,6 +25,7 @@ namespace EverythingToolbar.Launcher
         private bool _isConfirmingClose;
         private FileSystemWatcher? _watcher;
         private RegistryValueWatcher? _taskbarAlignmentWatcher;
+        private bool? _lastIsTaskbarCenterAligned;
         private readonly WindowsPolicy _windowsPolicy = Ioc.Default.GetRequiredService<WindowsPolicy>();
         private readonly ISettings _settings = Ioc.Default.GetRequiredService<ISettings>();
         private readonly IAutostart _autostart = Ioc.Default.GetRequiredService<IAutostart>();
@@ -58,15 +59,17 @@ namespace EverythingToolbar.Launcher
         public bool IsPinOptionAvailable => IsPinned || !_settings.TaskbarWindowEnabled;
         public bool IsWindowOptionAvailable => _settings.TaskbarWindowEnabled || !IsPinned;
 
-        // Display text is localized; the stored value stays the invariant "Left"/"Right".
-        public List<KeyValuePair<string, string>> TaskbarWindowAlignmentOptions { get; } =
-        [
-            new(EverythingToolbar.Properties.Resources.SettingsTaskbarWindowAlignmentLeft, "Left"),
-            new(EverythingToolbar.Properties.Resources.SettingsTaskbarWindowAlignmentRight, "Right"),
-        ];
+        [ObservableProperty]
+        private List<KeyValuePair<string, string>> _taskbarWindowAlignmentOptions = [];
 
         [ObservableProperty]
-        private bool _allowLeftAlignment;
+        private string? _selectedTaskbarWindowAlignment;
+
+        partial void OnSelectedTaskbarWindowAlignmentChanged(string? value)
+        {
+            if (!string.IsNullOrEmpty(value) && _settings.TaskbarWindowAlignment != value)
+                _settings.TaskbarWindowAlignment = value;
+        }
 
         [ObservableProperty]
         private int _currentStep;
@@ -158,9 +161,20 @@ namespace EverythingToolbar.Launcher
 
         private void UpdateTaskbarWindowAlignment()
         {
-            AllowLeftAlignment = _windowsPolicy.IsTaskbarCenterAligned();
-            if (!AllowLeftAlignment && _settings.TaskbarWindowAlignment == "Left")
-                _settings.TaskbarWindowAlignment = "Right";
+            bool isCenterAligned = _windowsPolicy.IsTaskbarCenterAligned();
+            string effectiveAlignment = TaskbarWindowAlignmentHelper
+                .ResolveEffectiveAlignment(_settings.TaskbarWindowAlignment, isCenterAligned)
+                .ToString();
+
+            if (_lastIsTaskbarCenterAligned != isCenterAligned)
+            {
+                _lastIsTaskbarCenterAligned = isCenterAligned;
+                TaskbarWindowAlignmentOptions = TaskbarWindowAlignmentHelper.GetAvailableOptions(isCenterAligned);
+            }
+
+            SelectedTaskbarWindowAlignment = effectiveAlignment;
+            if (_settings.TaskbarWindowAlignment != effectiveAlignment)
+                _settings.TaskbarWindowAlignment = effectiveAlignment;
         }
 
         private void SetAppIcon()

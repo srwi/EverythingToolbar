@@ -131,7 +131,7 @@ namespace EverythingToolbar
 
         private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == nameof(_settings.TaskbarWindowAlignment))
+            if (e.PropertyName is nameof(_settings.TaskbarWindowAlignment) or nameof(_settings.IsForceCenterAlignment))
             {
                 UpdatePosition();
             }
@@ -518,13 +518,18 @@ namespace EverythingToolbar
         /// </summary>
         private void FollowTray()
         {
+            TaskbarWindowAlignment alignment = TaskbarWindowAlignmentHelper.ResolveEffectiveAlignment(
+                _settings.TaskbarWindowAlignment,
+                _windowsPolicy.IsTaskbarCenterAligned()
+            );
+
             if (
                 _animator?.Target is not { } box
                 || _taskbarHandle == IntPtr.Zero
                 || TaskbarLayoutProbe.GetNotificationAreaRect(_taskbarHandle) is not { } tray
                 || !PInvoke.GetWindowRect((HWND)_taskbarHandle, out var taskbarRect)
                 || taskbarRect.bottom - taskbarRect.top > taskbarRect.right - taskbarRect.left
-                || (_settings.TaskbarWindowAlignment == "Left" && _windowsPolicy.IsTaskbarCenterAligned())
+                || alignment is TaskbarWindowAlignment.Left or TaskbarWindowAlignment.LeftOfIcons
             )
                 return;
 
@@ -534,18 +539,30 @@ namespace EverythingToolbar
                 double dpiScale = NativeMethods.GetDpiForWindow(_taskbarHandle) / 96.0;
                 int padding = (int)(HorizontalPaddingDip * dpiScale);
                 int boxRight = box.Left + box.Width;
-                bool againstTray = Math.Abs(boxRight - (previous - padding)) <= 1;
+                bool againstTray =
+                    alignment == TaskbarWindowAlignment.Right && Math.Abs(boxRight - (previous - padding)) <= 1;
                 bool overlapsTray = boxRight > trayLeft - padding;
                 if (againstTray || overlapsTray)
                 {
                     int newRight = trayLeft - padding;
-                    int newLeft = newRight - box.Width;
-                    int newWidth = box.Width;
+                    int newLeft;
+                    int newWidth;
 
-                    if (_lastGapLeft is { } minLeft && newLeft < minLeft)
+                    if (alignment == TaskbarWindowAlignment.RightOfIcons)
                     {
-                        newLeft = minLeft;
-                        newWidth = newRight - minLeft;
+                        newLeft = box.Left;
+                        newWidth = newRight - newLeft;
+                    }
+                    else
+                    {
+                        newLeft = newRight - box.Width;
+                        newWidth = box.Width;
+
+                        if (_lastGapLeft is { } minLeft && newLeft < minLeft)
+                        {
+                            newLeft = minLeft;
+                            newWidth = newRight - minLeft;
+                        }
                     }
 
                     int minWidth = CalculateIconButtonSize(taskbarRect.bottom - taskbarRect.top, dpiScale);
@@ -587,9 +604,11 @@ namespace EverythingToolbar
             int taskbarHeight
         )
         {
-            // "Left" alignment is only offered on a centered taskbar, where the box sits in the empty
-            // area to the left of the centered cluster; every other case fills the space to its right.
-            bool leftOnCentered = _settings.TaskbarWindowAlignment == "Left" && _windowsPolicy.IsTaskbarCenterAligned();
+            TaskbarWindowAlignment alignment = TaskbarWindowAlignmentHelper.ResolveEffectiveAlignment(
+                _settings.TaskbarWindowAlignment,
+                _windowsPolicy.IsTaskbarCenterAligned()
+            );
+            bool isLeftOfCluster = alignment is TaskbarWindowAlignment.Left or TaskbarWindowAlignment.LeftOfIcons;
 
             // The gap runs from the cluster edge to the nearest obstacle beyond it, falling back to the
             // taskbar edge. An unmeasurable cluster widens it to the whole taskbar, which still lands the
@@ -597,7 +616,7 @@ namespace EverythingToolbar
             double gapStart;
             double gapEnd;
 
-            if (leftOnCentered)
+            if (isLeftOfCluster)
             {
                 gapEnd = layout.IconCluster?.Left ?? taskbarRect.right;
                 gapStart = layout.Obstacles.Select(o => o.Right).Where(x => x <= gapEnd).Append(taskbarRect.left).Max();
@@ -630,15 +649,16 @@ namespace EverythingToolbar
                 height = CalculateSearchBoxHeight(taskbarHeight, dpiScale);
             }
 
-            if (!leftOnCentered)
+            if (!isLeftOfCluster)
                 _lastGapLeft = gapLeft;
 
-            return new WidgetBounds(
-                leftOnCentered ? gapLeft : gapRight - width,
-                (taskbarHeight - height) / 2,
-                width,
-                height
-            );
+            int x = alignment switch
+            {
+                TaskbarWindowAlignment.Left or TaskbarWindowAlignment.RightOfIcons => gapLeft,
+                _ => gapRight - width,
+            };
+
+            return new WidgetBounds(x, (taskbarHeight - height) / 2, width, height);
         }
 
         private WidgetBounds? CalculateBoundsVertical(
@@ -652,10 +672,15 @@ namespace EverythingToolbar
             int padding = (int)(HorizontalPaddingDip * dpiScale);
             int buttonSize = CalculateIconButtonSize(taskbarWidth, dpiScale);
 
-            bool alignTop = _settings.TaskbarWindowAlignment == "Left";
+            TaskbarWindowAlignment alignment = TaskbarWindowAlignmentHelper.ResolveEffectiveAlignment(
+                _settings.TaskbarWindowAlignment,
+                _windowsPolicy.IsTaskbarCenterAligned()
+            );
+            bool alignTop = alignment is TaskbarWindowAlignment.Left or TaskbarWindowAlignment.LeftOfIcons;
 
             double gapStart;
             double gapEnd;
+            bool inTopGap = false;
 
             if (
                 alignTop
@@ -665,6 +690,7 @@ namespace EverythingToolbar
             {
                 gapEnd = cluster.Top;
                 gapStart = layout.Obstacles.Select(o => o.Bottom).Where(y => y <= gapEnd).Append(taskbarRect.top).Max();
+                inTopGap = true;
             }
             else
             {
@@ -675,12 +701,13 @@ namespace EverythingToolbar
             var (gapTop, gapBottom) = ProjectSpan(taskbarHandle, gapStart, gapEnd, padding, isVertical: true);
             int available = gapBottom - gapTop;
 
-            if (available < buttonSize && alignTop && layout.IconCluster is not null)
+            if (available < buttonSize && inTopGap && layout.IconCluster is not null)
             {
                 gapStart = layout.IconCluster.Value.Bottom;
                 gapEnd = layout.Obstacles.Select(o => o.Top).Where(y => y >= gapStart).Append(taskbarRect.bottom).Min();
                 (gapTop, gapBottom) = ProjectSpan(taskbarHandle, gapStart, gapEnd, padding, isVertical: true);
                 available = gapBottom - gapTop;
+                inTopGap = false;
             }
 
             if (available < buttonSize)
@@ -689,7 +716,13 @@ namespace EverythingToolbar
             int width = buttonSize;
             int height = Math.Min(available, buttonSize);
             int x = (taskbarWidth - width) / 2;
-            int y = alignTop ? gapTop : gapBottom - height;
+            int y = inTopGap
+                ? (alignment == TaskbarWindowAlignment.Left ? gapTop : gapBottom - height)
+                : (
+                    alignment is TaskbarWindowAlignment.RightOfIcons or TaskbarWindowAlignment.LeftOfIcons
+                        ? gapTop
+                        : gapBottom - height
+                );
             return new WidgetBounds(x, y, width, height);
         }
 
