@@ -696,11 +696,14 @@
   <data name="SettingsTaskbarWindowAlignmentLeft" xml:space="preserve">
     <value>Esquerda</value>
   </data>
+  <data name="SettingsTaskbarWindowAlignmentLeftOfIcons" xml:space="preserve">
+    <value>Left of taskbar icons</value>
+  </data>
+  <data name="SettingsTaskbarWindowAlignmentRightOfIcons" xml:space="preserve">
+    <value>Right of taskbar icons</value>
+  </data>
   <data name="SettingsTaskbarWindowAlignmentRight" xml:space="preserve">
     <value>Direita</value>
-  </data>
-  <data name="SettingsTaskbarWindowAlignmentAutoRight" xml:space="preserve">
-    <value>A caixa de pesquisa é automaticamente alinhada à direita enquanto os ícones da barra de tarefas do Windows estão alinhados à esquerda. Defina os ícones da barra de tarefas como centralizados para escolher o alinhamento.</value>
   </data>
   <data name="SettingsTaskbarWindowUnsupported" xml:space="preserve">
     <value>A caixa de pesquisa requer a barra de tarefas original do Windows 11. Quando estiver usando o ExplorerPatcher ou StartAllBack, use a área de trabalho como alternativa.</value>
