@@ -696,11 +696,14 @@
   <data name="SettingsTaskbarWindowAlignmentLeft" xml:space="preserve">
     <value>左揃え</value>
   </data>
+  <data name="SettingsTaskbarWindowAlignmentLeftOfIcons" xml:space="preserve">
+    <value>Left of taskbar icons</value>
+  </data>
+  <data name="SettingsTaskbarWindowAlignmentRightOfIcons" xml:space="preserve">
+    <value>Right of taskbar icons</value>
+  </data>
   <data name="SettingsTaskbarWindowAlignmentRight" xml:space="preserve">
     <value>右揃え</value>
-  </data>
-  <data name="SettingsTaskbarWindowAlignmentAutoRight" xml:space="preserve">
-    <value>Windowsのタスクバーアイコンが左揃えになっている間、検索ボックスは自動的に右揃えされます。タスクバーアイコンを中央に設定して、配置を選択します。</value>
   </data>
   <data name="SettingsTaskbarWindowUnsupported" xml:space="preserve">
     <value>検索ボックスには、元のWindows 11タスクバーが必要です。ExplorerPatcherまたはStartAllBackを使用する場合は、代わりにデスクトップを使用してください。</value>
