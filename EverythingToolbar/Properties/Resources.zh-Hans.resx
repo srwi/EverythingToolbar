@@ -178,7 +178,7 @@
     <value>紧凑（详细）</value>
   </data>
   <data name="ItemTemplateCompactTabular" xml:space="preserve">
-    <value>Compact (tabular)</value>
+    <value>紧凑（表格）</value>
   </data>
   <data name="ItemTemplateNormal" xml:space="preserve">
     <value>普通</value>
@@ -187,7 +187,7 @@
     <value>普通（详细）</value>
   </data>
   <data name="ItemTemplateNormalTabular" xml:space="preserve">
-    <value>Normal (tabular)</value>
+    <value>正常（表格）</value>
   </data>
   <data name="KeyAlt" xml:space="preserve">
     <value>Alt</value>
@@ -803,5 +803,38 @@
   </data>
   <data name="SettingsResults" xml:space="preserve">
     <value>结果</value>
+  </data>
+  <data name="SettingsSearchIconLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="SettingsSearchIconDark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="SettingsSearchIconBlue" xml:space="preserve">
+    <value>Blue</value>
+  </data>
+  <data name="CustomActionsTypeAny" xml:space="preserve">
+    <value>Any</value>
+  </data>
+  <data name="CustomActionsTypeFile" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="CustomActionsTypeFolder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="KeyClick" xml:space="preserve">
+    <value>Click</value>
+  </data>
+  <data name="KeyRightClick" xml:space="preserve">
+    <value>Right Click</value>
+  </data>
+  <data name="KeyEnter" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="KeySpace" xml:space="preserve">
+    <value>Space</value>
+  </data>
+  <data name="KeyTab" xml:space="preserve">
+    <value>Tab</value>
   </data>
 </root>
