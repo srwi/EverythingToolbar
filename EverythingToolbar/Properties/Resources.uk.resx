@@ -696,11 +696,14 @@
   <data name="SettingsTaskbarWindowAlignmentLeft" xml:space="preserve">
     <value>Ліворуч</value>
   </data>
+  <data name="SettingsTaskbarWindowAlignmentLeftOfIcons" xml:space="preserve">
+    <value>Left of taskbar icons</value>
+  </data>
+  <data name="SettingsTaskbarWindowAlignmentRightOfIcons" xml:space="preserve">
+    <value>Right of taskbar icons</value>
+  </data>
   <data name="SettingsTaskbarWindowAlignmentRight" xml:space="preserve">
     <value>Праворуч</value>
-  </data>
-  <data name="SettingsTaskbarWindowAlignmentAutoRight" xml:space="preserve">
-    <value>Поле пошуку автоматично вирівнюється по правому краю, тоді як значки панелі завдань Windows — по лівому. Щоб вибрати вирівнювання, встановіть значки панелі завдань по центру.</value>
   </data>
   <data name="SettingsTaskbarWindowUnsupported" xml:space="preserve">
     <value>Для роботи поля пошуку потрібна оригінальна панель завдань Windows 11. При використанні ExplorerPatcher або StartAllBack використовуйте натомість панель інструментів (deskband).</value>
