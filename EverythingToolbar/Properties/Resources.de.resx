@@ -696,11 +696,14 @@
   <data name="SettingsTaskbarWindowAlignmentLeft" xml:space="preserve">
     <value>Links</value>
   </data>
+  <data name="SettingsTaskbarWindowAlignmentLeftOfIcons" xml:space="preserve">
+    <value>Left of taskbar icons</value>
+  </data>
+  <data name="SettingsTaskbarWindowAlignmentRightOfIcons" xml:space="preserve">
+    <value>Right of taskbar icons</value>
+  </data>
   <data name="SettingsTaskbarWindowAlignmentRight" xml:space="preserve">
     <value>Rechts</value>
-  </data>
-  <data name="SettingsTaskbarWindowAlignmentAutoRight" xml:space="preserve">
-    <value>Das Suchfeld ist automatisch rechts ausgerichtet, während die Windows-Taskleistensymbole links ausgerichtet sind. Setzen Sie die Taskleistensymbole auf zentriert, um die Ausrichtung anzupassen.</value>
   </data>
   <data name="SettingsTaskbarWindowUnsupported" xml:space="preserve">
     <value>Das Suchfeld erfordert die originale Windows-11-Taskleiste. Wenn Sie ExplorerPatcher oder StartAllBack verwenden, nutzen Sie stattdessen das Deskband.</value>
