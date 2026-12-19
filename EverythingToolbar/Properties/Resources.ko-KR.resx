@@ -696,11 +696,14 @@
   <data name="SettingsTaskbarWindowAlignmentLeft" xml:space="preserve">
     <value>왼쪽</value>
   </data>
+  <data name="SettingsTaskbarWindowAlignmentLeftOfIcons" xml:space="preserve">
+    <value>Left of taskbar icons</value>
+  </data>
+  <data name="SettingsTaskbarWindowAlignmentRightOfIcons" xml:space="preserve">
+    <value>Right of taskbar icons</value>
+  </data>
   <data name="SettingsTaskbarWindowAlignmentRight" xml:space="preserve">
     <value>오른쪽</value>
-  </data>
-  <data name="SettingsTaskbarWindowAlignmentAutoRight" xml:space="preserve">
-    <value>검색 상자는 자동으로 오른쪽 정렬되고, Windows 작업 표시줄 아이콘은 왼쪽 정렬됩니다. 작업 표시줄 아이콘을 가운데 정렬로 설정해 정렬 방식을 선택하세요.</value>
   </data>
   <data name="SettingsTaskbarWindowUnsupported" xml:space="preserve">
     <value>검색 상자는 원래의 Windows 11 작업 표시줄이 필요합니다. ExplorerPatcher나 StartAllBack을 사용할 때는 대신 deskband를 사용하세요.</value>
