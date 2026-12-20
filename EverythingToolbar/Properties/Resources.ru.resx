@@ -697,10 +697,10 @@
     <value>Слева</value>
   </data>
   <data name="SettingsTaskbarWindowAlignmentLeftOfIcons" xml:space="preserve">
-    <value>Left of taskbar icons</value>
+    <value>Слева от значков панели задач</value>
   </data>
   <data name="SettingsTaskbarWindowAlignmentRightOfIcons" xml:space="preserve">
-    <value>Right of taskbar icons</value>
+    <value>Справа от значков панели задач</value>
   </data>
   <data name="SettingsTaskbarWindowAlignmentRight" xml:space="preserve">
     <value>Справа</value>
