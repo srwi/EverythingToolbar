@@ -121,16 +121,16 @@
     <value>Версия</value>
   </data>
   <data name="ContextMenuCopy" xml:space="preserve">
-    <value>Копировать</value>
+    <value>Скопировать</value>
   </data>
   <data name="ContextMenuCopyFile" xml:space="preserve">
-    <value>Копировать</value>
+    <value>Скопировать</value>
   </data>
   <data name="ContextMenuCopyFileName" xml:space="preserve">
-    <value>Копировать имя файла в буфер обмена</value>
+    <value>Скопировать имя файла в буфер обмена</value>
   </data>
   <data name="ContextMenuCopyFullName" xml:space="preserve">
-    <value>Копировать полный путь в буфер обмена</value>
+    <value>Скопировать полное имя в буфер обмена</value>
   </data>
   <data name="ContextMenuCut" xml:space="preserve">
     <value>Вырезать</value>
@@ -163,7 +163,7 @@
     <value>Показать в Everything</value>
   </data>
   <data name="DefaultFilterAll" xml:space="preserve">
-    <value>Все</value>
+    <value>Всё</value>
   </data>
   <data name="DefaultFilterFile" xml:space="preserve">
     <value>Файлы</value>
@@ -265,7 +265,7 @@
     <value>Тип</value>
   </data>
   <data name="CustomActionsHelpText" xml:space="preserve">
-    <value>Используйте подстановки %file%, %filename% и %path% в командах.</value>
+    <value>Используйте шаблоны %file%, %filename% и %path% в командах.</value>
   </data>
   <data name="TextBoxWatermark" xml:space="preserve">
     <value>Поиск с помощью Everything</value>
@@ -355,7 +355,7 @@
     <value>Язык</value>
   </data>
   <data name="SettingsUILanguageHelp" xml:space="preserve">
-    <value>Выберите язык интерфейса. Перезапустите приложение для применения изменений.</value>
+    <value>Выберите язык интерфейса. Перезапустите приложение, чтобы применить изменения.</value>
   </data>
   <data name="SortByAttributes" xml:space="preserve">
     <value>Атрибуты</value>
@@ -379,7 +379,7 @@
     <value>Расширение</value>
   </data>
   <data name="SortByFileListFilename" xml:space="preserve">
-    <value>Имя файла списка</value>
+    <value>Имя файла-списка</value>
   </data>
   <data name="SortByName" xml:space="preserve">
     <value>Имя</value>
@@ -493,7 +493,7 @@
     <value>Свойства файла</value>
   </data>
   <data name="ShortcutCopyFullPath" xml:space="preserve">
-    <value>Копировать полный путь в буфер обмена</value>
+    <value>Скопировать полный путь в буфер обмена</value>
   </data>
   <data name="ShortcutCycleFilters" xml:space="preserve">
     <value>Переключение между фильтрами</value>
@@ -541,7 +541,7 @@
     <value>Скачать последнюю версию</value>
   </data>
   <data name="SettingsLatestVersionMessage" xml:space="preserve">
-    <value>Вы уже используете последнюю версию.</value>
+    <value>У вас новейшая версия.</value>
   </data>
   <data name="SettingsNamedInstance" xml:space="preserve">
     <value>Именованный экземпляр</value>
@@ -595,7 +595,7 @@
     <value>Показывать общее количество результатов поиска</value>
   </data>
   <data name="SettingsQuickTogglesHelp" xml:space="preserve">
-    <value>Показывать кнопки быстрого переключения параметров поиска в строке поиска</value>
+    <value>Показывать кнопки быстрого переключения параметров в строке поиска</value>
   </data>
   <data name="SettingsPreviewPaneHelp" xml:space="preserve">
     <value>Показывать боковую панель в стиле меню «Пуск» для выбранного результата</value>
