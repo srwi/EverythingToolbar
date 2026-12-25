@@ -127,7 +127,7 @@
     <value>Чтобы закрепить EverythingToolbar на панели задач, щёлкните по его значку правой кнопкой мыши и выберите «Закрепить на панели задач».</value>
   </data>
   <data name="SetupAssistantRestartExplorerDialogText" xml:space="preserve">
-    <value>Чтобы обновить значок панели задач, нужно перезапустить Проводник. Сделать это сейчас?</value>
+    <value>Для обновления значка на панели задач требуется перезапуск Проводника. Перезапустить его сейчас?</value>
   </data>
   <data name="SetupAssistantRestartExplorerDialogTitle" xml:space="preserve">
     <value>Перезапустить Проводник</value>
@@ -139,7 +139,7 @@
     <value>Вы действительно хотите закрыть помощник настройки? Настроить EverythingToolbar и интеграцию с панелью задач можно позже через значок в области уведомлений. Также можно открыть поиск в любой момент с помощью сочетания клавиш.</value>
   </data>
   <data name="SetupAssistantExitWarningTitle" xml:space="preserve">
-    <value>Закрыть помощника по настройке</value>
+    <value>Выход из помощника настройки</value>
   </data>
   <data name="SetupAssistantPinToTaskbar" xml:space="preserve">
     <value>Закрепить на панели задач</value>
@@ -151,13 +151,13 @@
     <value>Скрыть значок поиска Windows</value>
   </data>
   <data name="SetupAssistantHideWindowsSearchHelp" xml:space="preserve">
-    <value>Скрывать исходный значок поиска Windows в панели задач</value>
+    <value>Скрывать исходный значок поиска Windows с панели задач</value>
   </data>
   <data name="SetupAssistantEnableSystemTray" xml:space="preserve">
     <value>Показывать значок в области уведомлений</value>
   </data>
   <data name="SetupAssistantEnableSystemTrayHelp" xml:space="preserve">
-    <value>Показывать значок в области уведомлений для быстрого доступа к настройкам</value>
+    <value>Включать значок в области уведомлений для быстрого доступа к настройкам</value>
   </data>
   <data name="SetupAssistantTaskbarWindowAlternativeHelp" xml:space="preserve">
     <value>Встраивать поле поиска в панель задач</value>
@@ -178,7 +178,7 @@
     <value>или</value>
   </data>
   <data name="SetupAssistantTaskbarWindowOption" xml:space="preserve">
-    <value>Поле поиска в панели задач</value>
+    <value>Поле поиска на панели задач</value>
   </data>
   <data name="TrayIconDisableErrorMessage" xml:space="preserve">
     <value>Значок в области уведомлений нельзя отключить, пока EverythingToolbar не закреплён на панели задач или там же не включено поле поиска. Сначала настройте один из этих способов либо оставьте значок в области уведомлений включённым для доступа к настройкам.</value>
