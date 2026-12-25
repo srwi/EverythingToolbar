@@ -619,13 +619,13 @@
     <value>Начинать поиск по мере ввода, без нажатия Enter</value>
   </data>
   <data name="SettingsSelectFirstResultHelp" xml:space="preserve">
-    <value>Автоматически выбирать первый результат, сохраняя фокус в строке поиска</value>
+    <value>Автоматически выбирать первый результат, сохраняя активной строку поиска</value>
   </data>
   <data name="SettingsHomeEndNavigateResultsHelp" xml:space="preserve">
     <value>Клавиши Home/End будут перемещать выделение по результатам поиска, а не курсор</value>
   </data>
   <data name="SettingsDoubleClickHelp" xml:space="preserve">
-    <value>Требовать двойной щелчок для открытия результатов</value>
+    <value>Открывать результаты по двойному щелчку</value>
   </data>
   <data name="SettingsHistoryHelp" xml:space="preserve">
     <value>Запоминать предыдущие поисковые запросы для быстрого доступа</value>
@@ -634,16 +634,16 @@
     <value>Синхронизировать пользовательские фильтры Everything</value>
   </data>
   <data name="SettingsRememberFilterHelp" xml:space="preserve">
-    <value>Запоминать последний использованный фильтр для последующих запросов</value>
+    <value>Запоминать последний фильтр для будущих поисков</value>
   </data>
   <data name="SettingsUpdatesHelp" xml:space="preserve">
     <value>Уведомлять о наличии новой версии</value>
   </data>
   <data name="SettingsReplaceStartMenuHelp" xml:space="preserve">
-    <value>Заменить стандартный поиск в меню «Пуск» Windows на EverythingToolbar</value>
+    <value>Заменить стандартный поиск в меню «Пуск» на EverythingToolbar</value>
   </data>
   <data name="MessageBoxOk" xml:space="preserve">
-    <value>ОК</value>
+    <value>OK</value>
   </data>
   <data name="MessageBoxYes" xml:space="preserve">
     <value>Да</value>
@@ -667,13 +667,13 @@
     <value>Скрыть значок поиска Windows</value>
   </data>
   <data name="SettingsHideWindowsSearchIconHelp" xml:space="preserve">
-    <value>Скрывать исходный значок поиска Windows с панели задач</value>
+    <value>Скрывать исходный значок поиска Windows в панели задач</value>
   </data>
   <data name="SettingsEnableSystemTrayIcon" xml:space="preserve">
     <value>Показывать значок в области уведомлений</value>
   </data>
   <data name="SettingsEnableSystemTrayIconHelp" xml:space="preserve">
-    <value>Включать значок в области уведомлений для быстрого выхода из EverythingToolbar</value>
+    <value>Разрешить выход из EverythingToolbar через значок в области уведомлений</value>
   </data>
   <data name="SettingsSearchIcon" xml:space="preserve">
     <value>Значок поиска</value>
@@ -691,7 +691,7 @@
     <value>Выравнивание поля поиска</value>
   </data>
   <data name="SettingsTaskbarWindowAlignmentHelp" xml:space="preserve">
-    <value>Определяет выравнивание поля поиска на панели задач</value>
+    <value>Определяет расположение поля поиска в панели задач</value>
   </data>
   <data name="SettingsTaskbarWindowAlignmentLeft" xml:space="preserve">
     <value>Слева</value>
@@ -706,7 +706,7 @@
     <value>Справа</value>
   </data>
   <data name="SettingsTaskbarWindowUnsupported" xml:space="preserve">
-    <value>Для поля поиска требуется оригинальная панель задач Windows 11. Если вы используете ExplorerPatcher или StartAllBack, выберите панель инструментов (deskband).</value>
+    <value>Для поля поиска требуется исходная панель задач Windows 11. Если вы используете ExplorerPatcher или StartAllBack, выберите панель инструментов (deskband).</value>
   </data>
   <data name="SettingsTaskbarIcon" xml:space="preserve">
     <value>Значок на панели задач</value>
@@ -739,7 +739,7 @@
     <value>EverythingToolbar успешно обновлён до версии {version}!</value>
   </data>
   <data name="UpdateSuccessfulBannerText" xml:space="preserve">
-    <value>Если программа упрощает вам жизнь, вы можете поддержать выход будущих обновлений пожертвованием.</value>
+    <value>Если этот продукт упрощает вам жизнь, финансово поддержите разработчиков!</value>
   </data>
   <data name="UpdateSuccessfulBannerDonate" xml:space="preserve">
     <value>Поддержать</value>
@@ -766,13 +766,13 @@
     <value>Зацикливать (включая строку поиска)</value>
   </data>
   <data name="SettingsUseSystemLanguage" xml:space="preserve">
-    <value>Использовать язык системы</value>
+    <value>Как в системе</value>
   </data>
   <data name="MessageBoxRestartTitle" xml:space="preserve">
     <value>Требуется перезапуск</value>
   </data>
   <data name="MessageBoxRestartMessage" xml:space="preserve">
-    <value>Для применения изменений языка требуется перезапуск. Перезапустить сейчас?</value>
+    <value>Чтобы изменить язык, нужно перезапустить программу. Сделать это?</value>
   </data>
   <data name="SettingsForceLegacySdk" xml:space="preserve">
     <value>Принудительно использовать устаревший SDK</value>
@@ -787,19 +787,19 @@
     <value>Выберите оттенок фона для окна поиска</value>
   </data>
   <data name="SearchWindowBackgroundAutomatic" xml:space="preserve">
-    <value>Автоматический</value>
+    <value>Авто</value>
   </data>
   <data name="SearchWindowBackgroundCustom" xml:space="preserve">
-    <value>Пользовательский</value>
+    <value>Другой</value>
   </data>
   <data name="ColorPickerAlpha" xml:space="preserve">
-    <value>Непрозрачность</value>
+    <value>Прозрачность</value>
   </data>
   <data name="ColorPickerBrightness" xml:space="preserve">
     <value>Яркость</value>
   </data>
   <data name="SettingsEnableResultOmissions" xml:space="preserve">
-    <value>Включить исключения результатов</value>
+    <value>Разрешить исключать результаты</value>
   </data>
   <data name="SettingsEnableResultOmissionsHelp" xml:space="preserve">
     <value>Скрывать исключённые файлы и папки из результатов поиска</value>
