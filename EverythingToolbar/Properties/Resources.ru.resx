@@ -121,16 +121,16 @@
     <value>Версия</value>
   </data>
   <data name="ContextMenuCopy" xml:space="preserve">
-    <value>Скопировать</value>
+    <value>Копировать</value>
   </data>
   <data name="ContextMenuCopyFile" xml:space="preserve">
-    <value>Скопировать</value>
+    <value>Копировать</value>
   </data>
   <data name="ContextMenuCopyFileName" xml:space="preserve">
-    <value>Скопировать имя файла в буфер обмена</value>
+    <value>Копировать имя файла в буфер обмена</value>
   </data>
   <data name="ContextMenuCopyFullName" xml:space="preserve">
-    <value>Скопировать полное имя в буфер обмена</value>
+    <value>Копировать полный путь в буфер обмена</value>
   </data>
   <data name="ContextMenuCut" xml:space="preserve">
     <value>Вырезать</value>
@@ -163,7 +163,7 @@
     <value>Показать в Everything</value>
   </data>
   <data name="DefaultFilterAll" xml:space="preserve">
-    <value>Всё</value>
+    <value>Все</value>
   </data>
   <data name="DefaultFilterFile" xml:space="preserve">
     <value>Файлы</value>
@@ -265,7 +265,7 @@
     <value>Тип</value>
   </data>
   <data name="CustomActionsHelpText" xml:space="preserve">
-    <value>Используйте шаблоны %file%, %filename% и %path% в командах.</value>
+    <value>Используйте подстановки %file%, %filename% и %path% в командах.</value>
   </data>
   <data name="TextBoxWatermark" xml:space="preserve">
     <value>Поиск с помощью Everything</value>
@@ -493,7 +493,7 @@
     <value>Свойства файла</value>
   </data>
   <data name="ShortcutCopyFullPath" xml:space="preserve">
-    <value>Скопировать полный путь в буфер обмена</value>
+    <value>Копировать полный путь в буфер обмена</value>
   </data>
   <data name="ShortcutCycleFilters" xml:space="preserve">
     <value>Переключение между фильтрами</value>
@@ -541,7 +541,7 @@
     <value>Скачать последнюю версию</value>
   </data>
   <data name="SettingsLatestVersionMessage" xml:space="preserve">
-    <value>У вас новейшая версия.</value>
+    <value>Вы уже используете последнюю версию.</value>
   </data>
   <data name="SettingsNamedInstance" xml:space="preserve">
     <value>Именованный экземпляр</value>
@@ -619,13 +619,13 @@
     <value>Начинать поиск по мере ввода, без нажатия Enter</value>
   </data>
   <data name="SettingsSelectFirstResultHelp" xml:space="preserve">
-    <value>Автоматически выбирать первый результат, сохраняя активной строку поиска</value>
+    <value>Автоматически выбирать первый результат, сохраняя фокус в строке поиска</value>
   </data>
   <data name="SettingsHomeEndNavigateResultsHelp" xml:space="preserve">
     <value>Клавиши Home/End будут перемещать выделение по результатам поиска, а не курсор</value>
   </data>
   <data name="SettingsDoubleClickHelp" xml:space="preserve">
-    <value>Открывать результаты по двойному щелчку</value>
+    <value>Требовать двойной щелчок для открытия результатов</value>
   </data>
   <data name="SettingsHistoryHelp" xml:space="preserve">
     <value>Запоминать предыдущие поисковые запросы для быстрого доступа</value>
@@ -634,7 +634,7 @@
     <value>Синхронизировать пользовательские фильтры Everything</value>
   </data>
   <data name="SettingsRememberFilterHelp" xml:space="preserve">
-    <value>Запоминать последний фильтр для будущих поисков</value>
+    <value>Запоминать последний использованный фильтр для последующих запросов</value>
   </data>
   <data name="SettingsUpdatesHelp" xml:space="preserve">
     <value>Уведомлять о наличии новой версии</value>
@@ -667,13 +667,13 @@
     <value>Скрыть значок поиска Windows</value>
   </data>
   <data name="SettingsHideWindowsSearchIconHelp" xml:space="preserve">
-    <value>Скрывать исходный значок поиска Windows в панели задач</value>
+    <value>Скрывать исходный значок поиска Windows с панели задач</value>
   </data>
   <data name="SettingsEnableSystemTrayIcon" xml:space="preserve">
     <value>Показывать значок в области уведомлений</value>
   </data>
   <data name="SettingsEnableSystemTrayIconHelp" xml:space="preserve">
-    <value>Разрешить выход из EverythingToolbar через значок в области уведомлений</value>
+    <value>Включать значок в области уведомлений для быстрого выхода из EverythingToolbar</value>
   </data>
   <data name="SettingsSearchIcon" xml:space="preserve">
     <value>Значок поиска</value>
@@ -739,7 +739,7 @@
     <value>EverythingToolbar успешно обновлён до версии {version}!</value>
   </data>
   <data name="UpdateSuccessfulBannerText" xml:space="preserve">
-    <value>Если этот продукт упрощает вам жизнь, финансово поддержите разработчиков!</value>
+    <value>Если программа упрощает вам жизнь, вы можете поддержать выход будущих обновлений пожертвованием.</value>
   </data>
   <data name="UpdateSuccessfulBannerDonate" xml:space="preserve">
     <value>Поддержать</value>
