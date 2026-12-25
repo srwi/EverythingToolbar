@@ -19,9 +19,7 @@ EverythingToolbar就在您的任务栏上，既可以是Windows 11上可直接�
 
 <img src="https://raw.githubusercontent.com/srwi/EverythingToolbar/develop/.github/images/taskbar_modes.png" alt="任务栏搜索框与搜索图标" width="80%">
 
-您可以在设置过程中选择，也可以随时在**设置** → **任务栏集成**中切换。
-
-此外，在Windows 10上，EverythingToolbar还可以作为原生桌面栏集成到任务栏内部。
+您可以在设置过程中选择，也可以随时在**设置** → **任务栏集成**中切换。此外，在Windows 10上，EverythingToolbar还可以作为原生桌面栏集成到任务栏内部。
 
 ### 明亮和暗黑主题
 EverythingToolbar无缝融入Windows 10和11，自动适应您的系统主题。
@@ -77,6 +75,7 @@ EverythingToolbar在Windows 10和Windows 11上无缝运行。在Windows 11上，
 
 ### 前提条件
 - Windows 10或Windows 11
+- [.NET Desktop Runtime 8.0](https://dotnet.microsoft.com/en-us/download/dotnet/8.0)或更高版本
 - [Everything](https://www.voidtools.com) ≥ 1.4.1已安装并运行
   > **注意：** 不支持Everything的Lite版本
 
