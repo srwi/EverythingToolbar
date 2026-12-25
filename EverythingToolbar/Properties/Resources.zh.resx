@@ -696,11 +696,14 @@
   <data name="SettingsTaskbarWindowAlignmentLeft" xml:space="preserve">
     <value>靠左</value>
   </data>
+  <data name="SettingsTaskbarWindowAlignmentLeftOfIcons" xml:space="preserve">
+    <value>Left of taskbar icons</value>
+  </data>
+  <data name="SettingsTaskbarWindowAlignmentRightOfIcons" xml:space="preserve">
+    <value>Right of taskbar icons</value>
+  </data>
   <data name="SettingsTaskbarWindowAlignmentRight" xml:space="preserve">
     <value>靠右</value>
-  </data>
-  <data name="SettingsTaskbarWindowAlignmentAutoRight" xml:space="preserve">
-    <value>The search box is automatically right-aligned while the Windows taskbar icons are left-aligned. Set the taskbar icons to centered to choose the alignment.</value>
   </data>
   <data name="SettingsTaskbarWindowUnsupported" xml:space="preserve">
     <value>The search box requires the original Windows 11 taskbar. When using ExplorerPatcher or StartAllBack, use the deskband instead.</value>
@@ -803,5 +806,38 @@
   </data>
   <data name="SettingsResults" xml:space="preserve">
     <value>Results</value>
+  </data>
+  <data name="SettingsSearchIconLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="SettingsSearchIconDark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="SettingsSearchIconBlue" xml:space="preserve">
+    <value>Blue</value>
+  </data>
+  <data name="CustomActionsTypeAny" xml:space="preserve">
+    <value>Any</value>
+  </data>
+  <data name="CustomActionsTypeFile" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="CustomActionsTypeFolder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="KeyClick" xml:space="preserve">
+    <value>Click</value>
+  </data>
+  <data name="KeyRightClick" xml:space="preserve">
+    <value>Right Click</value>
+  </data>
+  <data name="KeyEnter" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="KeySpace" xml:space="preserve">
+    <value>Space</value>
+  </data>
+  <data name="KeyTab" xml:space="preserve">
+    <value>Tab</value>
   </data>
 </root>
