@@ -226,7 +226,7 @@
     <value>Не удалось открыть путь.</value>
   </data>
   <data name="MessageBoxFailedToRegisterHotkey" xml:space="preserve">
-    <value>Не удалось зарегистрировать горячую клавишу. Возможно, она используется другим приложением.</value>
+    <value>Не удалось зарегистрировать сочетание клавиш. Возможно, оно используется другим приложением.</value>
   </data>
   <data name="MessageBoxFailedToRunCommand" xml:space="preserve">
     <value>Не удалось выполнить команду</value>
@@ -304,10 +304,10 @@
     <value>Учитывать диакритические знаки</value>
   </data>
   <data name="SettingsMatchPrefix" xml:space="preserve">
-    <value>Учитывать префикс</value>
+    <value>Совпадение префикса</value>
   </data>
   <data name="SettingsMatchSuffix" xml:space="preserve">
-    <value>Учитывать суффикс</value>
+    <value>Совпадение суффикса</value>
   </data>
   <data name="SettingsIgnorePunctuation" xml:space="preserve">
     <value>Игнорировать пунктуацию</value>
@@ -379,7 +379,7 @@
     <value>Расширение</value>
   </data>
   <data name="SortByFileListFilename" xml:space="preserve">
-    <value>Имя файла-списка</value>
+    <value>Имя файла списка</value>
   </data>
   <data name="SortByName" xml:space="preserve">
     <value>Имя</value>
@@ -433,7 +433,7 @@
     <value>Выбирать первый результат</value>
   </data>
   <data name="SettingsHomeEndNavigateResults" xml:space="preserve">
-    <value>Навигация клавишами Home/End</value>
+    <value>Навигация по результатам клавишами Home/End</value>
   </data>
   <data name="SettingsDoubleClickToOpen" xml:space="preserve">
     <value>Открывать двойным щелчком</value>
@@ -457,13 +457,13 @@
     <value>Другое</value>
   </data>
   <data name="SettingsShortcuts" xml:space="preserve">
-    <value>Горячие клавиши</value>
+    <value>Сочетания клавиш</value>
   </data>
   <data name="SettingsCustomShortcuts" xml:space="preserve">
-    <value>Свои горячие клавиши</value>
+    <value>Свои сочетания клавиш</value>
   </data>
   <data name="SettingsOtherShortcuts" xml:space="preserve">
-    <value>Другие горячие клавиши</value>
+    <value>Другие сочетания клавиш</value>
   </data>
   <data name="SettingsOpenSearchWindow" xml:space="preserve">
     <value>Открыть окно поиска</value>
@@ -583,7 +583,7 @@
     <value>Сделать пожертвование</value>
   </data>
   <data name="SettingsViewLayoutHelp" xml:space="preserve">
-    <value>Выберите макет для результатов поиска</value>
+    <value>Выберите макет результатов поиска</value>
   </data>
   <data name="SettingsThumbnailsHelp" xml:space="preserve">
     <value>Показывать миниатюры изображений</value>
@@ -595,7 +595,7 @@
     <value>Показывать общее количество результатов поиска</value>
   </data>
   <data name="SettingsQuickTogglesHelp" xml:space="preserve">
-    <value>Показывать кнопки быстрого переключения параметров в строке поиска</value>
+    <value>Показывать кнопки быстрого переключения параметров поиска в строке поиска</value>
   </data>
   <data name="SettingsPreviewPaneHelp" xml:space="preserve">
     <value>Показывать боковую панель в стиле меню «Пуск» для выбранного результата</value>
@@ -616,7 +616,7 @@
     <value>Скрывать результаты при пустой строке поиска</value>
   </data>
   <data name="SettingsSearchAsYouTypeHelp" xml:space="preserve">
-    <value>Начинать поиск по мере ввода, без нажатия Enter</value>
+    <value>Начинать поиск по мере ввода без нажатия Enter</value>
   </data>
   <data name="SettingsSelectFirstResultHelp" xml:space="preserve">
     <value>Автоматически выбирать первый результат, сохраняя фокус в строке поиска</value>
@@ -667,13 +667,13 @@
     <value>Скрыть значок поиска Windows</value>
   </data>
   <data name="SettingsHideWindowsSearchIconHelp" xml:space="preserve">
-    <value>Скрывать исходный значок поиска Windows с панели задач</value>
+    <value>Скрывать оригинальный значок поиска Windows на панели задач</value>
   </data>
   <data name="SettingsEnableSystemTrayIcon" xml:space="preserve">
     <value>Показывать значок в области уведомлений</value>
   </data>
   <data name="SettingsEnableSystemTrayIconHelp" xml:space="preserve">
-    <value>Включать значок в области уведомлений для быстрого выхода из EverythingToolbar</value>
+    <value>Отображать значок в области уведомлений для быстрого выхода из EverythingToolbar</value>
   </data>
   <data name="SettingsSearchIcon" xml:space="preserve">
     <value>Значок поиска</value>
@@ -691,7 +691,7 @@
     <value>Выравнивание поля поиска</value>
   </data>
   <data name="SettingsTaskbarWindowAlignmentHelp" xml:space="preserve">
-    <value>Определяет расположение поля поиска в панели задач</value>
+    <value>Определяет выравнивание поля поиска на панели задач</value>
   </data>
   <data name="SettingsTaskbarWindowAlignmentLeft" xml:space="preserve">
     <value>Слева</value>
@@ -706,7 +706,7 @@
     <value>Справа</value>
   </data>
   <data name="SettingsTaskbarWindowUnsupported" xml:space="preserve">
-    <value>Для поля поиска требуется исходная панель задач Windows 11. Если вы используете ExplorerPatcher или StartAllBack, выберите панель инструментов (deskband).</value>
+    <value>Для поля поиска требуется оригинальная панель задач Windows 11. Если вы используете ExplorerPatcher или StartAllBack, выберите панель инструментов (deskband).</value>
   </data>
   <data name="SettingsTaskbarIcon" xml:space="preserve">
     <value>Значок на панели задач</value>
@@ -766,13 +766,13 @@
     <value>Зацикливать (включая строку поиска)</value>
   </data>
   <data name="SettingsUseSystemLanguage" xml:space="preserve">
-    <value>Как в системе</value>
+    <value>Использовать язык системы</value>
   </data>
   <data name="MessageBoxRestartTitle" xml:space="preserve">
     <value>Требуется перезапуск</value>
   </data>
   <data name="MessageBoxRestartMessage" xml:space="preserve">
-    <value>Чтобы изменить язык, нужно перезапустить программу. Сделать это?</value>
+    <value>Чтобы изменения языка вступили в силу, требуется перезапуск. Перезапустить сейчас?</value>
   </data>
   <data name="SettingsForceLegacySdk" xml:space="preserve">
     <value>Принудительно использовать устаревший SDK</value>
@@ -784,22 +784,22 @@
     <value>Фон окна поиска</value>
   </data>
   <data name="SettingsSearchWindowBackgroundHelp" xml:space="preserve">
-    <value>Выберите оттенок фона для окна поиска</value>
+    <value>Выберите тон фона окна поиска</value>
   </data>
   <data name="SearchWindowBackgroundAutomatic" xml:space="preserve">
-    <value>Авто</value>
+    <value>Автоматический</value>
   </data>
   <data name="SearchWindowBackgroundCustom" xml:space="preserve">
-    <value>Другой</value>
+    <value>Пользовательский</value>
   </data>
   <data name="ColorPickerAlpha" xml:space="preserve">
-    <value>Прозрачность</value>
+    <value>Непрозрачность</value>
   </data>
   <data name="ColorPickerBrightness" xml:space="preserve">
     <value>Яркость</value>
   </data>
   <data name="SettingsEnableResultOmissions" xml:space="preserve">
-    <value>Разрешить исключать результаты</value>
+    <value>Включить исключения результатов</value>
   </data>
   <data name="SettingsEnableResultOmissionsHelp" xml:space="preserve">
     <value>Скрывать исключённые файлы и папки из результатов поиска</value>
