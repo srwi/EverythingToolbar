@@ -1949,11 +1949,38 @@ namespace EverythingToolbar.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        public static string UpdateBannerCancel {
+            get {
+                return ResourceManager.GetString("UpdateBannerCancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Download.
         /// </summary>
         public static string UpdateBannerDownload {
             get {
                 return ResourceManager.GetString("UpdateBannerDownload", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Update.
+        /// </summary>
+        public static string UpdateBannerInstall {
+            get {
+                return ResourceManager.GetString("UpdateBannerInstall", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Try again.
+        /// </summary>
+        public static string UpdateBannerRetry {
+            get {
+                return ResourceManager.GetString("UpdateBannerRetry", resourceCulture);
             }
         }
         
@@ -1972,6 +1999,42 @@ namespace EverythingToolbar.Properties {
         public static string UpdateBannerText {
             get {
                 return ResourceManager.GetString("UpdateBannerText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Downloading update... {progress}%.
+        /// </summary>
+        public static string UpdateDownloading {
+            get {
+                return ResourceManager.GetString("UpdateDownloading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The update could not be installed..
+        /// </summary>
+        public static string UpdateFailed {
+            get {
+                return ResourceManager.GetString("UpdateFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Installing update. EverythingToolbar will restart shortly..
+        /// </summary>
+        public static string UpdateInstalling {
+            get {
+                return ResourceManager.GetString("UpdateInstalling", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Windows Explorer will be restarted to install it..
+        /// </summary>
+        public static string UpdateRestartsExplorer {
+            get {
+                return ResourceManager.GetString("UpdateRestartsExplorer", resourceCulture);
             }
         }
         
