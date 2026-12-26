@@ -67,6 +67,7 @@ var
   IsUpgrade: Boolean;
   SkipInstallTypePage: Boolean;
   ExplorerWasKilled: Boolean;
+  RelaunchLauncher: Boolean;
   OrigAutoRestartShell: Cardinal;
 
 function IsLauncherSelected: Boolean;
@@ -77,6 +78,12 @@ end;
 function IsDeskbandSelected: Boolean;
 begin
   Result := SelectedInstallMode = 1;
+end;
+
+// The app passes /inappupdate=1 when it runs the installer to update itself
+function IsInAppUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:inappupdate|0}') = '1';
 end;
 
 function IsWindows11OrLater: Boolean;
@@ -105,15 +112,33 @@ begin
   Sleep(1000);
 end;
 
+// Starts a program without the elevation of Setup. Not supported by the uninstaller.
+function StartAsOriginalUser(const Filename: String): Boolean;
+var
+  ResultCode: Integer;
+begin
+  Result := False;
+  try
+    Result := ExecAsOriginalUser(Filename, '', '', SW_SHOWNORMAL, ewNoWait, ResultCode);
+  except
+    Log(GetExceptionMessage);
+  end;
+end;
+
 procedure RestartExplorer;
 var
   ResultCode: Integer;
+  Started: Boolean;
 begin
   if not ExplorerWasKilled then
     Exit;
 
   RegWriteDWordValue(HKLM, 'SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon', 'AutoRestartShell', OrigAutoRestartShell);
-  Exec(ExpandConstant('{win}\explorer.exe'), '', '', SW_SHOWNORMAL, ewNoWait, ResultCode);
+  Started := False;
+  if IsInAppUpdate then
+    Started := StartAsOriginalUser(ExpandConstant('{win}\explorer.exe'));
+  if not Started then
+    Exec(ExpandConstant('{win}\explorer.exe'), '', '', SW_SHOWNORMAL, ewNoWait, ResultCode);
   ExplorerWasKilled := False;
 end;
 
@@ -190,8 +215,9 @@ begin
   IsUpgrade := False;
   SkipInstallTypePage := False;
 
-  // If exactly the same version is installed, cancel
-  if IsSameVersionInstalled then
+  // If exactly the same version is installed, cancel. An in-app update is always for an older installation, but
+  // the check could find another one, because all-users and per-user installations can exist side by side.
+  if (not IsInAppUpdate) and IsSameVersionInstalled then
   begin
     SuppressibleMsgBox('EverythingToolbar version {#MyAppVersion} is already installed on this computer.' + #13#10 + #13#10 +
            'Installation will be cancelled.',
@@ -241,7 +267,12 @@ begin
   end;
 
   AddDotNet80DesktopDependency;
-  Result := UninstallWixVersion();
+
+  // Removing a WiX version restarts the computer, which an in-app update must not do
+  if IsInAppUpdate then
+    Result := True
+  else
+    Result := UninstallWixVersion();
 end;
 
 procedure InitializeWizard;
@@ -305,7 +336,10 @@ end;
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
-  KillAppIfRunning;
+  RelaunchLauncher := IsInAppUpdate and IsLauncherSelected;
+  // Updating the deskband from within the app must not close a launcher that is installed separately
+  if IsLauncherSelected or not IsInAppUpdate then
+    KillAppIfRunning;
   if IsDeskbandSelected then
     KillExplorerForDeskband;
 end;
@@ -313,6 +347,10 @@ end;
 procedure DeinitializeSetup;
 begin
   RestartExplorer;
+
+  // The app was closed to update it, so bring it back even if the installation failed
+  if RelaunchLauncher then
+    StartAsOriginalUser(ExpandConstant('{app}\{#MyAppExeName}'));
 end;
 
 procedure DeinitializeUninstall;

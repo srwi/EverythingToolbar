@@ -41,14 +41,27 @@
                   Height="24"
                   Margin="0 0 15 0"
                   IsIndeterminate="True"
-                  Visibility="{Binding CheckingForUpdatesVisible, RelativeSource={RelativeSource AncestorType={x:Type Page}}, Converter={c:BoolToVisibilityConverter}}" />
+                  Visibility="{Binding UpdateActivityVisible, RelativeSource={RelativeSource AncestorType={x:Type Page}}, Converter={c:BoolToVisibilityConverter}}" />
                 <ui:Button
                   Click="OnCheckForUpdatesClicked"
                   Content="{x:Static properties:Resources.SettingsCheckNow}"
-                  Visibility="{Binding DownloadUpdateButtonVisible, RelativeSource={RelativeSource AncestorType={x:Type Page}}, Converter={c:InvertedBoolToVisibilityConverter}}" />
+                  PreviewMouseLeftButtonDown="OnUpdateButtonMouseDown"
+                  Visibility="{Binding CheckForUpdatesButtonVisible, RelativeSource={RelativeSource AncestorType={x:Type Page}}, Converter={c:BoolToVisibilityConverter}}" />
                 <ui:Button
+                  Click="OnInstallUpdateClicked"
+                  Content="{x:Static properties:Resources.UpdateBannerInstall}"
+                  PreviewMouseLeftButtonDown="OnUpdateButtonMouseDown"
+                  Visibility="{Binding InstallUpdateButtonVisible, RelativeSource={RelativeSource AncestorType={x:Type Page}}, Converter={c:BoolToVisibilityConverter}}" />
+                <ui:Button
+                  Click="OnCancelUpdateClicked"
+                  Content="{x:Static properties:Resources.UpdateBannerCancel}"
+                  PreviewMouseLeftButtonDown="OnUpdateButtonMouseDown"
+                  Visibility="{Binding CancelUpdateButtonVisible, RelativeSource={RelativeSource AncestorType={x:Type Page}}, Converter={c:BoolToVisibilityConverter}}" />
+                <ui:Button
+                  Margin="8 0 0 0"
                   Click="OnDownloadUpdateClicked"
                   Content="{x:Static properties:Resources.SettingsDownloadLatestVersion}"
+                  PreviewMouseLeftButtonDown="OnUpdateButtonMouseDown"
                   Visibility="{Binding DownloadUpdateButtonVisible, RelativeSource={RelativeSource AncestorType={x:Type Page}}, Converter={c:BoolToVisibilityConverter}}" />
                 <ui:ToggleSwitch Margin="15 0 0 0" IsChecked="{Binding Settings.IsUpdateNotificationsEnabled, Mode=TwoWay}" />
               </StackPanel>
@@ -58,6 +71,13 @@
             Name="NoUpdatesInfoBar"
             IsOpen="{Binding NoUpdatesBannerOpen, RelativeSource={RelativeSource AncestorType={x:Type Page}}, Mode=TwoWay}"
             Message="{x:Static properties:Resources.SettingsLatestVersionMessage}" />
+          <ui:InfoBar
+            Margin="0 15 0 0"
+            IsClosable="False"
+            IsOpen="True"
+            Message="{Binding Updates.StatusText, RelativeSource={RelativeSource AncestorType={x:Type Page}}}"
+            Severity="{Binding UpdateStatusSeverity, RelativeSource={RelativeSource AncestorType={x:Type Page}}}"
+            Visibility="{Binding UpdateStatusVisible, RelativeSource={RelativeSource AncestorType={x:Type Page}}, Converter={c:BoolToVisibilityConverter}}" />
         </StackPanel>
       </Border>
       <ui:TextBlock
