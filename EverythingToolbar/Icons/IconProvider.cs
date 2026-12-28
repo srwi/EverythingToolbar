@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Buffers;
 using System.Collections.Concurrent;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -114,6 +115,7 @@ namespace EverythingToolbar.Icons
         private static readonly ConcurrentDictionary<string, int> ExtensionToIndexMap = new();
 
         private static readonly int FallbackDirectoryIconIndex;
+        private static readonly Lazy<int> ExtraLargeIconSize = new(GetExtraLargeIconSize);
 
         static IconProvider()
         {
@@ -183,6 +185,9 @@ namespace EverythingToolbar.Icons
         public static ImageSource? GetExactImage(string path, int iconSize)
         {
             int exactIconIndex = GetIconIndex(path, IconIndexType.ByFilePath);
+            if (exactIconIndex < 0)
+                return null;
+
             var exactIconCacheKey = exactIconIndex + "_" + iconSize;
             if (IconByIndexAndScaleCache.TryGetValue(exactIconCacheKey, out var cachedExactIcon))
                 return cachedExactIcon;
@@ -209,7 +214,8 @@ namespace EverythingToolbar.Icons
                 fileAttributes = FileAttributeDirectory;
                 flags |= ShgfiUsefileattributes;
             }
-            SHGetFileInfo(path, fileAttributes, ref shfi, (uint)Marshal.SizeOf(shfi), flags);
+            if (SHGetFileInfo(path, fileAttributes, ref shfi, (uint)Marshal.SizeOf(shfi), flags) == IntPtr.Zero)
+                return -1;
             return shfi.iIcon;
         }
 
@@ -226,16 +232,34 @@ namespace EverythingToolbar.Icons
         private const int ShilExtralarge = 2;
         private const int ShilJumbo = 4;
 
-        private static unsafe ImageSource? GetIconFromSystemImageList(int iconIndex, int iconSize)
+        private static ImageSource? GetIconFromSystemImageList(int iconIndex, int iconSize)
         {
-            int scaledSize = ImageScalingHelper.GetScaledSize(iconSize);
+            if (iconIndex < 0)
+                return null;
 
+            // SHIL_SMALL, SHIL_LARGE, and SHIL_EXTRALARGE are already scaled to system DPI by Windows.
+            int imageListType = GetImageListType(iconSize);
+            BitmapSource? bitmap = GetBitmapFromImageList(imageListType, iconIndex);
+            if (bitmap == null)
+                return null;
+
+            // Windows draws icons without a 256x256 frame unscaled into the top-left corner of SHIL_JUMBO.
+            // Crop to the SHIL_EXTRALARGE bounds when all pixels outside them are transparent.
+            if (imageListType == ShilJumbo)
+            {
+                bitmap = CropIfTopLeftSubIcon(bitmap, ExtraLargeIconSize.Value);
+            }
+
+            return ImageScalingHelper.SetLogicalSize(bitmap, iconSize);
+        }
+
+        private static unsafe BitmapSource? GetBitmapFromImageList(int imageListType, int iconIndex)
+        {
             Windows.Win32.UI.Controls.IImageList? imageList = null;
             try
             {
-                int imageListType = GetImageListType(scaledSize);
                 Guid iid = typeof(Windows.Win32.UI.Controls.IImageList).GUID;
-                if (PInvoke.SHGetImageList(imageListType, &iid, out var ppv).Failed)
+                if (PInvoke.SHGetImageList(imageListType, &iid, out object ppv).Failed)
                     return null;
                 imageList = (Windows.Win32.UI.Controls.IImageList)ppv;
 
@@ -245,13 +269,13 @@ namespace EverythingToolbar.Icons
 
                 try
                 {
-                    var imageSource = Imaging.CreateBitmapSourceFromHIcon(
+                    BitmapSource imageSource = Imaging.CreateBitmapSourceFromHIcon(
                         hIcon.DangerousGetHandle(),
                         Int32Rect.Empty,
                         BitmapSizeOptions.FromEmptyOptions()
                     );
                     imageSource.Freeze();
-                    return ImageScalingHelper.SetLogicalSize(imageSource, iconSize);
+                    return imageSource;
                 }
                 finally
                 {
@@ -266,6 +290,102 @@ namespace EverythingToolbar.Icons
             {
                 if (imageList != null && Marshal.IsComObject(imageList))
                     Marshal.ReleaseComObject(imageList);
+            }
+        }
+
+        private static unsafe int GetExtraLargeIconSize()
+        {
+            Windows.Win32.UI.Controls.IImageList? imageList = null;
+            try
+            {
+                Guid iid = typeof(Windows.Win32.UI.Controls.IImageList).GUID;
+                if (PInvoke.SHGetImageList(ShilExtralarge, &iid, out object ppv).Failed)
+                    return ImageScalingHelper.GetScaledSize(48);
+                imageList = (Windows.Win32.UI.Controls.IImageList)ppv;
+                imageList.GetIconSize(out int cx, out int cy);
+                return Math.Max(cx, cy);
+            }
+            catch
+            {
+                return ImageScalingHelper.GetScaledSize(48);
+            }
+            finally
+            {
+                if (imageList != null && Marshal.IsComObject(imageList))
+                    Marshal.ReleaseComObject(imageList);
+            }
+        }
+
+        private static BitmapSource CropIfTopLeftSubIcon(BitmapSource bitmap, int subSize)
+        {
+            int width = bitmap.PixelWidth;
+            int height = bitmap.PixelHeight;
+            if (subSize <= 0 || subSize >= width || subSize >= height)
+                return bitmap;
+
+            if (bitmap.Format != PixelFormats.Bgra32 && bitmap.Format != PixelFormats.Pbgra32)
+                return bitmap;
+
+            int stride = width * 4;
+            int byteCount = stride * height;
+            byte[] pixels = ArrayPool<byte>.Shared.Rent(byteCount);
+            try
+            {
+                bitmap.CopyPixels(pixels, stride, 0);
+
+                for (int y = subSize; y < height; y++)
+                {
+                    int rowOffset = y * stride;
+                    for (int x = 0; x < width; x++)
+                    {
+                        if (pixels[rowOffset + x * 4 + 3] != 0)
+                            return bitmap;
+                    }
+                }
+
+                for (int y = 0; y < subSize; y++)
+                {
+                    int rowOffset = y * stride;
+                    for (int x = subSize; x < width; x++)
+                    {
+                        if (pixels[rowOffset + x * 4 + 3] != 0)
+                            return bitmap;
+                    }
+                }
+
+                bool hasContent = false;
+                for (int y = 0; y < subSize && !hasContent; y++)
+                {
+                    int rowOffset = y * stride;
+                    for (int x = 0; x < subSize; x++)
+                    {
+                        if (pixels[rowOffset + x * 4 + 3] != 0)
+                        {
+                            hasContent = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (!hasContent)
+                    return bitmap;
+
+                BitmapSource cropped = BitmapSource.Create(
+                    subSize,
+                    subSize,
+                    bitmap.DpiX,
+                    bitmap.DpiY,
+                    bitmap.Format,
+                    bitmap.Palette,
+                    pixels,
+                    stride
+                );
+                cropped.Freeze();
+                return cropped;
+            }
+            finally
+            {
+                ArrayPool<byte>.Shared.Return(pixels);
             }
         }
 

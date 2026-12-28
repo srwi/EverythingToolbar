@@ -5,7 +5,7 @@ using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Runtime.CompilerServices;
-using System.Threading.Tasks;
+using System.Threading;
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.DependencyInjection;
@@ -39,9 +39,10 @@ namespace EverythingToolbar.Icons
         private readonly SearchResult _result;
         private ImageSource? _icon;
         private ImageSource? _previewImage;
-        private bool _iconLoadStarted;
-        private bool _previewLoadStarted;
+        private bool _iconInitialized;
         private bool _useThumbnail;
+        private int _iconClaimed;
+        private int _previewClaimed;
 
         internal ResultImages(SearchResult result)
         {
@@ -70,66 +71,53 @@ namespace EverythingToolbar.Icons
 
         public void EnsureIconLoading()
         {
-            if (_iconLoadStarted)
+            if (Volatile.Read(ref _iconClaimed) != 0)
                 return;
-            _iconLoadStarted = true;
 
-            _useThumbnail = Settings.IsThumbnailsEnabled && IsImageFile;
-
-            if (ResultImageCache.TryGetRefinedIcon(_result.FullPathAndFileName, _useThumbnail, out var refinedIcon))
+            if (!_iconInitialized)
             {
+                _iconInitialized = true;
+                _useThumbnail = Settings.IsThumbnailsEnabled && IsImageFile;
+            }
+
+            if (
+                ResultImageCache.TryGetRefinedIcon(
+                    _result.FullPathAndFileName,
+                    _useThumbnail,
+                    out ImageSource? refinedIcon
+                )
+            )
+            {
+                Volatile.Write(ref _iconClaimed, 1);
                 Icon = refinedIcon;
                 return;
             }
 
-            Icon = IconProvider.GetImage(_result.FullPathAndFileName, _result.IsFile, _useThumbnail ? IconSize : 32);
+            Icon ??= IconProvider.GetImage(_result.FullPathAndFileName, _result.IsFile, _useThumbnail ? IconSize : 32);
             IconLoader.Enqueue(this, _useThumbnail);
         }
 
         public void EnsurePreviewLoading()
         {
-            if (_previewLoadStarted)
+            if (Volatile.Read(ref _previewClaimed) != 0)
                 return;
-            _previewLoadStarted = true;
 
-            // Load the regular icon first, then upgrade to a thumbnail if one is needed.
-            Task.Run(() =>
-            {
-                var path = _result.FullPathAndFileName;
-                var requiresThumbnail = IsImageFile && File.Exists(path);
-
-                ImageSource? image = IconProvider.GetImage(path, _result.IsFile, PreviewIconSize);
-                if (image != null && _previewImage == null)
-                    PreviewImage = image;
-
-                if (requiresThumbnail)
-                {
-                    ImageSource? thumbnail = ThumbnailProvider.GetImage(
-                        path,
-                        PreviewThumbnailSize,
-                        allowUpscaling: false
-                    );
-                    if (thumbnail != null)
-                        PreviewImage = thumbnail;
-                }
-                else
-                {
-                    ImageSource? exactIcon = IconProvider.GetExactImage(path, PreviewIconSize);
-                    if (exactIcon != null)
-                        PreviewImage = exactIcon;
-                }
-            });
+            PreviewImage ??= IconProvider.GetImage(_result.FullPathAndFileName, _result.IsFile, PreviewIconSize);
+            IconLoader.EnqueuePreview(this);
         }
 
         public void SetFixedIcon(ImageSource icon)
         {
-            _iconLoadStarted = true;
+            Volatile.Write(ref _iconClaimed, 1);
             Icon = icon;
         }
 
-        // Runs on an IconLoader worker thread; may block on the file system.
+        // Runs on an IconLoader STA worker thread; may block on the file system.
         internal ImageSource? LoadRefinedIcon(bool useThumbnail)
         {
+            if (Interlocked.Exchange(ref _iconClaimed, 1) != 0)
+                return null;
+
             if (useThumbnail)
             {
                 return File.Exists(_result.FullPathAndFileName)
@@ -145,6 +133,27 @@ namespace EverythingToolbar.Icons
         {
             ResultImageCache.SetRefinedIcon(_result.FullPathAndFileName, _useThumbnail, icon);
             Icon = icon;
+        }
+
+        // Runs on an IconLoader STA worker thread; may block on the file system.
+        internal ImageSource? LoadRefinedPreviewImage()
+        {
+            if (Interlocked.Exchange(ref _previewClaimed, 1) != 0)
+                return null;
+
+            string path = _result.FullPathAndFileName;
+            if (IsImageFile && File.Exists(path))
+            {
+                return ThumbnailProvider.GetImage(path, PreviewThumbnailSize, allowUpscaling: false);
+            }
+
+            return IconProvider.GetExactImage(path, PreviewIconSize);
+        }
+
+        // Applied by IconLoader on the dispatcher once the refined preview image is ready.
+        internal void ApplyRefinedPreviewImage(ImageSource image)
+        {
+            PreviewImage = image;
         }
 
         private bool IsImageFile => ImageExtensions.Contains(Path.GetExtension(_result.FullPathAndFileName));

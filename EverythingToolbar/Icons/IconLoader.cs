@@ -8,20 +8,37 @@ namespace EverythingToolbar.Icons
 {
     public static class IconLoader
     {
-        private readonly record struct Request(WeakReference<ResultImages> Item, bool UseThumbnail);
+        private enum RequestKind
+        {
+            Icon,
+            Preview,
+        }
+
+        private readonly record struct Request(WeakReference<ResultImages> Item, RequestKind Kind, bool UseThumbnail);
 
         private const int WorkerCount = 2;
         private const int MaxBacklog = 128;
 
         private static readonly object Gate = new();
         private static readonly LinkedList<Request> Backlog = new();
-        private static readonly List<(ResultImages Item, ImageSource Icon)> CompletedBatch = new();
+        private static readonly List<(ResultImages Item, RequestKind Kind, ImageSource Image)> CompletedBatch = new();
         private static Dispatcher? CurrentDispatcher;
         private static bool FlushScheduled;
         private static bool WorkersStarted;
 
         // Must be called from the UI thread (the dispatcher is captured on first use)
         public static void Enqueue(ResultImages item, bool useThumbnail)
+        {
+            EnqueueRequest(new Request(new WeakReference<ResultImages>(item), RequestKind.Icon, useThumbnail));
+        }
+
+        // Must be called from the UI thread (the dispatcher is captured on first use)
+        public static void EnqueuePreview(ResultImages item)
+        {
+            EnqueueRequest(new Request(new WeakReference<ResultImages>(item), RequestKind.Preview, false));
+        }
+
+        private static void EnqueueRequest(Request request)
         {
             lock (Gate)
             {
@@ -30,18 +47,21 @@ namespace EverythingToolbar.Icons
                 if (!WorkersStarted)
                 {
                     WorkersStarted = true;
-                    for (var i = 0; i < WorkerCount; i++)
+                    for (int i = 0; i < WorkerCount; i++)
                     {
-                        new Thread(WorkerLoop)
+                        Thread thread = new(WorkerLoop)
                         {
                             IsBackground = true,
                             Name = "IconLoader",
                             Priority = ThreadPriority.BelowNormal,
-                        }.Start();
+                        };
+                        // SHGetFileInfo and shell icon/thumbnail handlers (e.g. InternetShortcut for .url files) require STA COM.
+                        thread.SetApartmentState(ApartmentState.STA);
+                        thread.Start();
                     }
                 }
 
-                Backlog.AddFirst(new Request(new WeakReference<ResultImages>(item), useThumbnail));
+                Backlog.AddFirst(request);
 
                 while (Backlog.Count > MaxBacklog)
                     Backlog.RemoveLast();
@@ -64,25 +84,30 @@ namespace EverythingToolbar.Icons
                     Backlog.RemoveFirst();
                 }
 
-                if (!request.Item.TryGetTarget(out var item))
+                if (!request.Item.TryGetTarget(out ResultImages? item))
                     continue;
 
-                ImageSource? icon = null;
+                ImageSource? image = null;
                 try
                 {
-                    icon = item.LoadRefinedIcon(request.UseThumbnail);
+                    image = request.Kind switch
+                    {
+                        RequestKind.Icon => item.LoadRefinedIcon(request.UseThumbnail),
+                        RequestKind.Preview => item.LoadRefinedPreviewImage(),
+                        _ => null,
+                    };
                 }
                 catch
                 {
                     // The row keeps its extension-based icon; never kill the worker
                 }
 
-                if (icon == null)
+                if (image == null)
                     continue;
 
                 lock (Gate)
                 {
-                    CompletedBatch.Add((item, icon));
+                    CompletedBatch.Add((item, request.Kind, image));
 
                     if (!FlushScheduled)
                     {
@@ -95,16 +120,21 @@ namespace EverythingToolbar.Icons
 
         private static void FlushCompleted()
         {
-            List<(ResultImages Item, ImageSource Icon)> batch;
+            List<(ResultImages Item, RequestKind Kind, ImageSource Image)> batch;
             lock (Gate)
             {
-                batch = new List<(ResultImages, ImageSource)>(CompletedBatch);
+                batch = new List<(ResultImages, RequestKind, ImageSource)>(CompletedBatch);
                 CompletedBatch.Clear();
                 FlushScheduled = false;
             }
 
-            foreach (var (item, icon) in batch)
-                item.ApplyRefinedIcon(icon);
+            foreach ((ResultImages item, RequestKind kind, ImageSource image) in batch)
+            {
+                if (kind == RequestKind.Preview)
+                    item.ApplyRefinedPreviewImage(image);
+                else
+                    item.ApplyRefinedIcon(image);
+            }
         }
     }
 }
