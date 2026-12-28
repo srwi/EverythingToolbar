@@ -1,4 +1,4 @@
-_Read in other languages: [English](README.md), [中文](README.zh-CN.md)_
+_Read in other languages: [English](README.md), [中文](README.zh-CN.md), [Русский](README.ru.md)_
 
 # <img src="EverythingToolbar/Images/AppIcon.ico" width="24"> EverythingToolbar
 
