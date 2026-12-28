@@ -1,5 +1,6 @@
 using System;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Media;
 
 namespace EverythingToolbar.Controls
@@ -90,6 +91,12 @@ namespace EverythingToolbar.Controls
         public GenericBanner()
         {
             InitializeComponent();
+        }
+
+        // The buttons change after a click, so the second click of a double click would hit another button
+        private void OnPreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            e.Handled = e.ClickCount > 1;
         }
 
         private void OnPrimaryButtonClicked(object sender, RoutedEventArgs e)
