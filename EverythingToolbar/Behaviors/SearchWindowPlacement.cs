@@ -275,11 +275,11 @@ namespace EverythingToolbar.Behaviors
                         Math.Max(workingArea.Top + margin, taskbar.Position.Y - margin - height)
                     );
                 case Edge.Left:
-                    return new Point(taskbar.Position.Right + margin, workingArea.Top + margin);
+                    return new Point(taskbar.Position.Right + margin, GetVerticalPosition(workingArea, height, margin));
                 default:
                     return new Point(
                         Math.Max(taskbar.Position.Left - margin - width, workingArea.Left + margin),
-                        workingArea.Top + margin
+                        GetVerticalPosition(workingArea, height, margin)
                     );
             }
         }
@@ -307,6 +307,14 @@ namespace EverythingToolbar.Behaviors
                 return Math.Max(workingArea.Right - margin - width, workingArea.Left + margin);
 
             return workingArea.Left + margin;
+        }
+
+        private int GetVerticalPosition(Rectangle workingArea, int height, int margin)
+        {
+            if (_windowsPolicy.IsTaskbarCenterAligned())
+                return Math.Max(workingArea.Top + margin, workingArea.Top + (workingArea.Height - height) / 2);
+
+            return workingArea.Top + margin;
         }
 
         private TaskbarLocation FindDockedTaskBar(Screen screen)
