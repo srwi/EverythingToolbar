@@ -26,7 +26,7 @@
         Margin="0 7 0 4"
         VerticalAlignment="Bottom"
         h:HighlightedText.Source="{Binding HighlightedFileName, Mode=OneTime}"
-        FontSize="12pt"
+        FontSize="{DynamicResource ResultNameFontSize}"
         Foreground="{DynamicResource SearchResultFileName}"
         TextTrimming="CharacterEllipsis"
         ToolTip="{Binding FileName, Mode=OneTime}" />
@@ -36,26 +36,32 @@
         Margin="0 0 0 4"
         VerticalAlignment="Top"
         h:HighlightedText.Source="{Binding HighlightedPath, Mode=OneTime}"
-        FontSize="10pt"
+        FontSize="{DynamicResource ResultSecondaryFontSize}"
         Foreground="{DynamicResource SearchResultPath}"
         TextTrimming="CharacterEllipsis"
         ToolTip="{Binding Path, Mode=OneTime}" />
       <TextBlock
         Grid.Column="2"
+        MaxWidth="{DynamicResource ResultMetadataMaxWidth}"
         Margin="10 5 10 6"
         VerticalAlignment="Bottom"
-        FontSize="10pt"
+        FontSize="{DynamicResource ResultSecondaryFontSize}"
         Foreground="{DynamicResource SearchResultDateModified}"
-        Text="{Binding HumanReadableDateModified, Mode=OneTime}" />
+        Text="{Binding HumanReadableDateModified, Mode=OneTime}"
+        TextTrimming="{DynamicResource ResultMetadataTrimming}"
+        ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
       <TextBlock
         Grid.Row="1"
         Grid.Column="2"
+        MaxWidth="{DynamicResource ResultMetadataMaxWidth}"
         Margin="10 0 10 4"
         HorizontalAlignment="Right"
         VerticalAlignment="Top"
-        FontSize="10pt"
+        FontSize="{DynamicResource ResultSecondaryFontSize}"
         Foreground="{DynamicResource SearchResultFileSize}"
-        Text="{Binding HumanReadableFileSize, Mode=OneTime}" />
+        Text="{Binding HumanReadableFileSize, Mode=OneTime}"
+        TextTrimming="{DynamicResource ResultMetadataTrimming}"
+        ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
     </Grid>
   </DataTemplate>
 </ResourceDictionary>

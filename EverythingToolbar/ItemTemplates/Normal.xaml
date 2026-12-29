@@ -20,17 +20,20 @@
         Margin="0 7 0 4"
         VerticalAlignment="Bottom"
         h:HighlightedText.Source="{Binding HighlightedFileName, Mode=OneTime}"
-        FontSize="12pt"
+        FontSize="{DynamicResource ResultNameFontSize}"
         Foreground="{DynamicResource SearchResultFileName}"
         TextTrimming="CharacterEllipsis"
         ToolTip="{Binding FileName, Mode=OneTime}" />
       <TextBlock
         Grid.Column="2"
+        MaxWidth="{DynamicResource ResultMetadataMaxWidth}"
         Margin="10 5 10 6"
         VerticalAlignment="Bottom"
-        FontSize="10pt"
+        FontSize="{DynamicResource ResultSecondaryFontSize}"
         Foreground="{DynamicResource SearchResultDateModified}"
-        Text="{Binding HumanReadableDateModified, Mode=OneTime}" />
+        Text="{Binding HumanReadableDateModified, Mode=OneTime}"
+        TextTrimming="{DynamicResource ResultMetadataTrimming}"
+        ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
     </Grid>
   </DataTemplate>
 </ResourceDictionary>

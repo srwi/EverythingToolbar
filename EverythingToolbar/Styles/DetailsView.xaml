@@ -4,8 +4,8 @@
   xmlns:b="clr-namespace:EverythingToolbar.Behaviors"
   xmlns:h="clr-namespace:EverythingToolbar.Helpers"
   xmlns:sys="clr-namespace:System;assembly=mscorlib">
-  <sys:Double x:Key="DetailsNameFontSize">12</sys:Double>
-  <sys:Double x:Key="DetailsSecondaryFontSize">12</sys:Double>
+  <sys:Double x:Key="ResultNameFontSize">12</sys:Double>
+  <sys:Double x:Key="ResultSecondaryFontSize">12</sys:Double>
   <Thickness x:Key="DetailsRowMargin">0,3</Thickness>
 
   <ControlTemplate x:Key="DetailsItemTemplate" TargetType="{x:Type ListViewItem}">
@@ -45,7 +45,7 @@
 
   <Style x:Key="DetailsHeaderStyle" TargetType="{x:Type GridViewColumnHeader}">
     <Setter Property="Foreground" Value="{DynamicResource SearchResultPath}" />
-    <Setter Property="FontSize" Value="{DynamicResource DetailsSecondaryFontSize}" />
+    <Setter Property="FontSize" Value="{DynamicResource ResultSecondaryFontSize}" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="ContentTemplate">
       <Setter.Value>
@@ -126,7 +126,7 @@
       <TextBlock
         VerticalAlignment="Center"
         h:HighlightedText.Source="{Binding HighlightedFileName, Mode=OneTime}"
-        FontSize="{DynamicResource DetailsNameFontSize}"
+        FontSize="{DynamicResource ResultNameFontSize}"
         Foreground="{DynamicResource SearchResultFileName}"
         TextTrimming="CharacterEllipsis"
         ToolTip="{Binding FileName, Mode=OneTime}" />
@@ -137,7 +137,7 @@
     <TextBlock
       VerticalAlignment="Center"
       h:HighlightedText.Source="{Binding HighlightedPath, Mode=OneTime}"
-      FontSize="{DynamicResource DetailsSecondaryFontSize}"
+      FontSize="{DynamicResource ResultSecondaryFontSize}"
       Foreground="{DynamicResource SearchResultPath}"
       TextTrimming="CharacterEllipsis"
       ToolTip="{Binding Path, Mode=OneTime}" />
@@ -146,16 +146,18 @@
   <DataTemplate x:Key="DetailsSizeCell">
     <TextBlock
       VerticalAlignment="Center"
-      FontSize="{DynamicResource DetailsSecondaryFontSize}"
+      FontSize="{DynamicResource ResultSecondaryFontSize}"
       Foreground="{DynamicResource SearchResultFileSize}"
       Text="{Binding HumanReadableFileSize, Mode=OneTime}"
-      TextAlignment="Right" />
+      TextAlignment="Right"
+      TextTrimming="{DynamicResource ResultMetadataTrimming}"
+      ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
   </DataTemplate>
 
   <DataTemplate x:Key="DetailsExtensionCell">
     <TextBlock
       VerticalAlignment="Center"
-      FontSize="{DynamicResource DetailsSecondaryFontSize}"
+      FontSize="{DynamicResource ResultSecondaryFontSize}"
       Foreground="{DynamicResource SearchResultPath}"
       Text="{Binding Extension, Mode=OneTime}"
       TextTrimming="CharacterEllipsis" />
@@ -164,9 +166,10 @@
   <DataTemplate x:Key="DetailsDateModifiedCell">
     <TextBlock
       VerticalAlignment="Center"
-      FontSize="{DynamicResource DetailsSecondaryFontSize}"
+      FontSize="{DynamicResource ResultSecondaryFontSize}"
       Foreground="{DynamicResource SearchResultDateModified}"
       Text="{Binding HumanReadableDateModified, Mode=OneTime}"
-      TextTrimming="CharacterEllipsis" />
+      TextTrimming="CharacterEllipsis"
+      ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
   </DataTemplate>
 </ResourceDictionary>

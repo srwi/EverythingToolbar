@@ -9,6 +9,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using EverythingToolbar.Converters;
 using EverythingToolbar.Core.Data;
 using Resources = EverythingToolbar.Properties.Resources;
 
@@ -87,6 +88,7 @@ namespace EverythingToolbar.Controls
         private bool _isActive;
         private bool _isCompact;
         private bool _isFitting;
+        private double _textScale;
 
         public DetailsView(ListView listView, ISettings settings, SearchState searchState)
         {
@@ -94,6 +96,9 @@ namespace EverythingToolbar.Controls
             _settings = settings;
             _searchState = searchState;
             _defaultItemStyle = listView.ItemContainerStyle;
+
+            // Both the preview and the search list use the result fonts, independently of page typography.
+            TextScaleConverter.SetSettingsPercent(listView, TextScaleConverter.DefaultPercent);
 
             listView.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(OnHeaderClicked));
             listView.AddHandler(
@@ -115,8 +120,12 @@ namespace EverythingToolbar.Controls
                 new ScrollChangedEventHandler(
                     (_, e) =>
                     {
-                        if (e.ViewportWidthChange != 0)
+                        if (e.ViewportWidthChange == 0)
+                            return;
+                        if (_isActive)
                             FitColumns();
+                        else if (_textScale > 1)
+                            FitTemplateColumns(e.ViewportWidth);
                     }
                 )
             );
@@ -150,17 +159,12 @@ namespace EverythingToolbar.Controls
         {
             UnwatchColumns();
 
-            bool isNormal = string.Equals(
-                _settings.ItemTemplate,
-                NormalTemplateKey,
-                StringComparison.OrdinalIgnoreCase
-            );
-            bool isCompact = string.Equals(
-                _settings.ItemTemplate,
-                CompactTemplateKey,
-                StringComparison.OrdinalIgnoreCase
-            );
-            if (!isNormal && !isCompact)
+            var template = _settings.ItemTemplate;
+            bool isNormalTable = string.Equals(template, NormalTemplateKey, StringComparison.OrdinalIgnoreCase);
+            bool isCompactTable = string.Equals(template, CompactTemplateKey, StringComparison.OrdinalIgnoreCase);
+            _isCompact = isCompactTable || template is "Compact" or "CompactDetailed";
+            ApplyTextScale();
+            if (!isNormalTable && !isCompactTable)
             {
                 if (_isActive)
                 {
@@ -174,8 +178,9 @@ namespace EverythingToolbar.Controls
             }
 
             _isActive = true;
-            _isCompact = isCompact;
-            ApplyDensityResources();
+            _listView.Resources["DetailsRowMargin"] = _isCompact
+                ? new Thickness(0, 3, 0, 3)
+                : new Thickness(0, 6, 0, 6);
             _listView.ItemContainerStyle = (Style)_listView.FindResource("DetailsItemStyle");
             _listView.View = BuildGridView();
             UpdateSortGlyphs();
@@ -184,13 +189,31 @@ namespace EverythingToolbar.Controls
             _listView.Dispatcher.BeginInvoke(AlignHeaderRow, DispatcherPriority.Loaded);
         }
 
-        private void ApplyDensityResources()
+        private void ApplyTextScale()
         {
-            _listView.Resources["DetailsNameFontSize"] = Pt(_isCompact ? 9 : 12);
-            _listView.Resources["DetailsSecondaryFontSize"] = Pt(_isCompact ? 9 : 10);
-            _listView.Resources["DetailsRowMargin"] = _isCompact
-                ? new Thickness(0, 3, 0, 3)
-                : new Thickness(0, 6, 0, 6);
+            _textScale = TextScaleConverter.Factor(_settings.TextScalePercent);
+            _listView.Resources["ResultNameFontSize"] = Pt(_isCompact ? 9 : 12) * _textScale;
+            _listView.Resources["ResultSecondaryFontSize"] = Pt(_isCompact ? 9 : 10) * _textScale;
+            _listView.Resources["ResultMetadataTrimming"] =
+                _textScale > 1 ? TextTrimming.CharacterEllipsis : TextTrimming.None;
+            var viewport = _textScale > 1
+                ? SearchResultsView.FindVisualChild<ScrollViewer>(_listView)?.ViewportWidth
+                : null;
+            FitTemplateColumns(viewport ?? 0);
+        }
+
+        private void FitTemplateColumns(double viewport)
+        {
+            // At larger sizes an auto-sized date can push the name out of a narrow results pane.
+            // Keep the original auto widths at 100%, including the fixed 62 DIP size column.
+            var margin = ItemMargin();
+            var available = viewport > 0 ? Math.Max(0, viewport - margin.Left - margin.Right) : double.PositiveInfinity;
+            var size = Math.Min(62 * Math.Max(1, _textScale), available / 4);
+            _listView.Resources["CompactSizeColumnWidth"] = new GridLength(size);
+            // Auto columns measure their contents with infinite width. Constrain the text itself
+            // (excluding its horizontal margins) so WPF lays out an ellipsis before clipping.
+            _listView.Resources["CompactDateMaxWidth"] = Math.Max(0, available / 2 - size - 4);
+            _listView.Resources["ResultMetadataMaxWidth"] = Math.Max(0, available * 0.4 - (_isCompact ? 4 : 20));
         }
 
         private static double Pt(double points) => points * 96.0 / 72.0;
@@ -327,10 +350,11 @@ namespace EverythingToolbar.Controls
 
         private double WidthScale => _isCompact ? 1.0 : NormalWidthScale;
 
-        private double MinWidth(GridViewColumn gridColumn) =>
-            Math.Ceiling(
-                (gridColumn.Header is DetailsColumnHeader header ? header.Column.MinWidth : MinColumnWidth) * WidthScale
-            );
+        private double MinWidth(GridViewColumn gridColumn)
+        {
+            double min = gridColumn.Header is DetailsColumnHeader header ? header.Column.MinWidth : MinColumnWidth;
+            return Math.Ceiling(min * WidthScale * (gridColumn == _sizeColumn ? Math.Max(1, _textScale) : 1));
+        }
 
         private void FitColumns()
         {
@@ -344,6 +368,9 @@ namespace EverythingToolbar.Controls
             var margin = ItemMargin();
             var available = viewport - margin.Left - margin.Right - 1;
             var widths = view.Columns.ToDictionary(c => c, c => _chosenWidths.GetValueOrDefault(c, c.ActualWidth));
+            // Reserve room for larger numbers without changing the widths the user chose.
+            if (_sizeColumn != null && _textScale > 1)
+                widths[_sizeColumn] = Math.Max(widths[_sizeColumn], MinWidth(_sizeColumn));
             var name = _nameColumn != null && _nameColumn != _fillColumn ? _nameColumn : null;
             var room = available - view.Columns.Where(c => c != _fillColumn && c != name).Sum(c => widths[c]);
 
@@ -384,6 +411,16 @@ namespace EverythingToolbar.Controls
                 {
                     double minimum = gridColumn == _sizeColumn ? sizeMinimum : 0;
                     widths[gridColumn] = minimum + (widths[gridColumn] - minimum) * factor;
+                }
+
+                // At high text scales the reserved Size width can leave less than the icon and
+                // cell padding for Name. Share the remaining space with the metadata instead.
+                var nameFloor = Math.Min(MinFillWidth, available / 2);
+                if (_textScale > 1 && widest == _nameColumn && available > 0 && widths[widest] < nameFloor)
+                {
+                    var shrink = (available - nameFloor) / (available - widths[widest]);
+                    foreach (var column in view.Columns)
+                        widths[column] = column == widest ? nameFloor : widths[column] * shrink;
                 }
             }
 
@@ -471,6 +508,12 @@ namespace EverythingToolbar.Controls
         {
             if (e.PropertyName is nameof(ISettings.ItemTemplate) or nameof(ISettings.DetailsColumns))
                 _listView.Dispatcher.BeginInvoke(Apply);
+            else if (e.PropertyName == nameof(ISettings.TextScalePercent))
+                _listView.Dispatcher.BeginInvoke(() =>
+                {
+                    ApplyTextScale();
+                    FitColumns();
+                });
         }
 
         private void OnSearchStateChanged(object? sender, PropertyChangedEventArgs e)

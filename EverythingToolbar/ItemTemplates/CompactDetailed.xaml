@@ -9,7 +9,7 @@
         <ColumnDefinition Width="20" />
         <ColumnDefinition Width="1.5*" />
         <ColumnDefinition Width="2*" />
-        <ColumnDefinition Width="62" />
+        <ColumnDefinition Width="{DynamicResource CompactSizeColumnWidth}" />
         <ColumnDefinition Width="Auto" />
       </Grid.ColumnDefinitions>
       <Image
@@ -20,7 +20,7 @@
         Grid.Column="1"
         Margin="2 0"
         h:HighlightedText.Source="{Binding HighlightedFileName, Mode=OneTime}"
-        FontSize="9pt"
+        FontSize="{DynamicResource ResultNameFontSize}"
         Foreground="{DynamicResource SearchResultFileName}"
         TextTrimming="CharacterEllipsis"
         ToolTip="{Binding FileName, Mode=OneTime}" />
@@ -28,23 +28,28 @@
         Grid.Column="2"
         Margin="2 0"
         h:HighlightedText.Source="{Binding HighlightedPath, Mode=OneTime}"
-        FontSize="9pt"
+        FontSize="{DynamicResource ResultSecondaryFontSize}"
         Foreground="{DynamicResource SearchResultPath}"
         TextTrimming="CharacterEllipsis"
         ToolTip="{Binding Path, Mode=OneTime}" />
       <TextBlock
         Grid.Column="3"
         Margin="2 0"
-        FontSize="9pt"
+        FontSize="{DynamicResource ResultSecondaryFontSize}"
         Foreground="{DynamicResource SearchResultFileSize}"
         Text="{Binding HumanReadableFileSize, Mode=OneTime}"
-        TextAlignment="Right" />
+        TextAlignment="Right"
+        TextTrimming="{DynamicResource ResultMetadataTrimming}"
+        ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
       <TextBlock
         Grid.Column="4"
+        MaxWidth="{DynamicResource CompactDateMaxWidth}"
         Margin="2 0"
-        FontSize="9pt"
+        FontSize="{DynamicResource ResultSecondaryFontSize}"
         Foreground="{DynamicResource SearchResultDateModified}"
-        Text="{Binding HumanReadableDateModified, Mode=OneTime}" />
+        Text="{Binding HumanReadableDateModified, Mode=OneTime}"
+        TextTrimming="{DynamicResource ResultMetadataTrimming}"
+        ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
     </Grid>
   </DataTemplate>
 </ResourceDictionary>

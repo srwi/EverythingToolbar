@@ -348,6 +348,12 @@
   <data name="SettingsUseEverythingFilters" xml:space="preserve">
     <value>Использовать фильтры Everything</value>
   </data>
+  <data name="SettingsTextScale" xml:space="preserve">
+    <value>Размер текста</value>
+  </data>
+  <data name="SettingsTextScaleHelp" xml:space="preserve">
+    <value>Изменяет размер текста в настройках и результатах поиска. По умолчанию — 100%.</value>
+  </data>
   <data name="SettingsView" xml:space="preserve">
     <value>Вид</value>
   </data>

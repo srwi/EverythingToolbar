@@ -1679,6 +1679,24 @@ namespace EverythingToolbar.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Text size.
+        /// </summary>
+        public static string SettingsTextScale {
+            get {
+                return ResourceManager.GetString("SettingsTextScale", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Adjust the text size in settings and search results. The default is 100%.
+        /// </summary>
+        public static string SettingsTextScaleHelp {
+            get {
+                return ResourceManager.GetString("SettingsTextScaleHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to View.
         /// </summary>
         public static string SettingsView {

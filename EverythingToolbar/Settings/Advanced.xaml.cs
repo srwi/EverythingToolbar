@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.DependencyInjection;
+using EverythingToolbar.Converters;
 using Wpf.Ui.Controls;
 
 namespace EverythingToolbar.Settings
@@ -100,6 +101,11 @@ namespace EverythingToolbar.Settings
             Settings.PropertyChanged -= OnSettingsChanged;
             Updates.PropertyChanged -= OnUpdatesChanged;
             _everythingClient.SetInstanceName(Settings.InstanceName);
+        }
+
+        private void OnResetTextScale(object sender, RoutedEventArgs e)
+        {
+            Settings.TextScalePercent = TextScaleConverter.DefaultPercent;
         }
 
         private async void OnCheckForUpdatesClicked(object sender, RoutedEventArgs e)

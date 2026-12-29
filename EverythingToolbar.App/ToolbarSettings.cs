@@ -50,6 +50,9 @@ namespace EverythingToolbar.App
         [Option(DefaultValue = "C:\\Program Files\\Everything\\Everything.exe")]
         string EverythingPath { get; set; }
 
+        [Option(DefaultValue = 100)]
+        int TextScalePercent { get; set; }
+
         [Option(DefaultValue = "Normal")]
         string ItemTemplate { get; set; }
 

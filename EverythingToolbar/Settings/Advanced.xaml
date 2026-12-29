@@ -154,6 +154,62 @@
           </controls:SettingItem.SettingContent>
         </controls:SettingItem>
       </Border>
+
+      <ui:TextBlock
+        Margin="0 25 0 7"
+        FontTypography="BodyStrong"
+        Text="{x:Static properties:Resources.SettingsTextScale}" />
+      <Border
+        Padding="16"
+        Background="{ui:ThemeResource CardBackgroundFillColorDefaultBrush}"
+        BorderBrush="{ui:ThemeResource CardStrokeColorDefaultBrush}"
+        BorderThickness="1"
+        CornerRadius="8">
+        <StackPanel>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition
+                Width="*"
+                MinWidth="100"
+                MaxWidth="184" />
+            </Grid.ColumnDefinitions>
+            <Slider
+              x:Name="TextScaleSlider"
+              MinWidth="0"
+              VerticalAlignment="Center"
+              AutomationProperties.HelpText="{x:Static properties:Resources.SettingsTextScaleHelp}"
+              AutomationProperties.Name="{x:Static properties:Resources.SettingsTextScale}"
+              IsSnapToTickEnabled="True"
+              LargeChange="10"
+              Maximum="{x:Static c:TextScaleConverter.MaximumPercent}"
+              Minimum="{x:Static c:TextScaleConverter.MinimumPercent}"
+              SmallChange="5"
+              TickFrequency="5"
+              Value="{Binding Settings.TextScalePercent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <WrapPanel Grid.Column="1" HorizontalAlignment="Right">
+              <ui:TextBlock
+                MinWidth="60"
+                Margin="8 0 16 0"
+                VerticalAlignment="Center"
+                Text="{Binding Value, ElementName=TextScaleSlider, StringFormat={}{0:0}%}"
+                TextAlignment="Right" />
+              <ui:Button
+                AutomationProperties.HelpText="{x:Static properties:Resources.SettingsTextScaleHelp}"
+                Click="OnResetTextScale"
+                Content="100%"
+                Icon="{ui:SymbolIcon ArrowReset20}"
+                ToolTip="{x:Static properties:Resources.SettingsTextScaleHelp}" />
+            </WrapPanel>
+          </Grid>
+          <ui:TextBlock
+            Margin="0 8 0 0"
+            FontSize="12"
+            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+            Text="{x:Static properties:Resources.SettingsTextScaleHelp}"
+            TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
     </StackPanel>
   </ScrollViewer>
 </Page>
