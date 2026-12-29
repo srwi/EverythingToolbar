@@ -1319,6 +1319,24 @@ namespace EverythingToolbar.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Open on the primary monitor.
+        /// </summary>
+        public static string SettingsPrimaryMonitorOnHotkey {
+            get {
+                return ResourceManager.GetString("SettingsPrimaryMonitorOnHotkey", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show search on the primary monitor when using the keyboard shortcut.
+        /// </summary>
+        public static string SettingsPrimaryMonitorOnHotkeyHelp {
+            get {
+                return ResourceManager.GetString("SettingsPrimaryMonitorOnHotkeyHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Replace start menu search (experimental).
         /// </summary>
         public static string SettingsReplaceStartMenuSearch {

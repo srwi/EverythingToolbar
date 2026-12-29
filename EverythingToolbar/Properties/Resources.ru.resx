@@ -324,6 +324,12 @@
   <data name="SettingsRememberFilter" xml:space="preserve">
     <value>Запомнить фильтр</value>
   </data>
+  <data name="SettingsPrimaryMonitorOnHotkey" xml:space="preserve">
+    <value>Открывать на основном мониторе</value>
+  </data>
+  <data name="SettingsPrimaryMonitorOnHotkeyHelp" xml:space="preserve">
+    <value>При вызове сочетанием клавиш показывать поиск на основном мониторе.</value>
+  </data>
   <data name="SettingsReplaceStartMenuSearch" xml:space="preserve">
     <value>Замена поиска меню "Пуск" (экспериментально)</value>
   </data>

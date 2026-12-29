@@ -1,5 +1,8 @@
 using System;
 using System.Drawing;
+
+// The non-Windows test target links the same PopupLayout without loading the desktop framework.
+#if WINDOWS
 using System.Windows;
 using System.Windows.Forms;
 using System.Windows.Interop;
@@ -14,10 +17,12 @@ using Windows.Win32.UI.WindowsAndMessaging;
 using DpiChangedEventArgs = System.Windows.DpiChangedEventArgs;
 using FlowDirection = System.Windows.FlowDirection;
 using Point = System.Drawing.Point;
-using Size = System.Windows.Size;
+using Size = System.Drawing.Size;
+#endif
 
 namespace EverythingToolbar.Behaviors
 {
+#if WINDOWS
     public class SearchWindowPlacement : Behavior<SearchWindow>
     {
         private static readonly ILogger Logger = ToolbarLogger.GetLogger<SearchWindowPlacement>();
@@ -25,7 +30,8 @@ namespace EverythingToolbar.Behaviors
         public FrameworkElement? PlacementTarget { get; set; }
 
         private double _pixelsPerDip = 1.0;
-        private Edge _taskbarEdge = Edge.Bottom;
+        private PopupLayout _layout;
+        private System.Windows.Size _minimumSize;
         private readonly ISettings _settings;
         private readonly WindowsPolicy _windowsPolicy;
 
@@ -37,6 +43,7 @@ namespace EverythingToolbar.Behaviors
 
         protected override void OnAttached()
         {
+            _minimumSize = new System.Windows.Size(AssociatedObject.MinWidth, AssociatedObject.MinHeight);
             AssociatedObject.Showing += OnShowing;
             AssociatedObject.Hiding += OnHiding;
             AssociatedObject.DpiChanged += OnDpiChanged;
@@ -47,53 +54,63 @@ namespace EverythingToolbar.Behaviors
             AssociatedObject.Showing -= OnShowing;
             AssociatedObject.Hiding -= OnHiding;
             AssociatedObject.DpiChanged -= OnDpiChanged;
+            AssociatedObject.MinWidth = _minimumSize.Width;
+            AssociatedObject.MinHeight = _minimumSize.Height;
         }
 
         private void OnHiding(object? sender, EventArgs e)
         {
-            AssociatedObject.AnimateHide(_taskbarEdge);
+            AssociatedObject.AnimateHide(_layout.Edge);
         }
 
         private void OnShowing(object? sender, ShowingEventArgs e)
         {
-            var useCursor = e.AtCursor || PlacementTarget == null;
-
-            RECT placementTargetRect = default;
-            if (!useCursor && !TryGetPlacementTargetRect(out placementTargetRect))
+            var atCursor = e.AtCursor;
+            Rectangle? target = null;
+            if (!atCursor && PlacementTarget != null)
             {
-                Logger.Error("Failed to get PlacementTarget bounds. Falling back to cursor placement.");
-                useCursor = true;
+                if (TryGetPlacementTargetRect(out var rect))
+                    target = Rectangle.FromLTRB(rect.left, rect.top, rect.right, rect.bottom);
+                else
+                {
+                    Logger.Error("Failed to get PlacementTarget bounds. Falling back to cursor placement.");
+                    atCursor = true;
+                }
             }
 
-            // Everything below works in physical pixels, so the scale has to come from the monitor the
-            // window is about to appear on, not from the placement target pinned to the primary taskbar.
-            var screen = useCursor
-                ? Screen.FromPoint(Cursor.Position)
-                : Screen.FromPoint(new Point(placementTargetRect.left, placementTargetRect.top));
+            var screen = PopupLayout.SelectScreen(
+                atCursor,
+                e.FromHotkey,
+                _settings.IsPrimaryMonitorOnHotkey,
+                target.HasValue ? Screen.FromPoint(target.Value.Location) : null,
+                () => Screen.PrimaryScreen,
+                () => Screen.FromPoint(Cursor.Position)
+            );
             _pixelsPerDip = GetPixelsPerDip(screen);
 
             var taskbar = FindDockedTaskBar(screen);
-            _taskbarEdge = taskbar.Edge;
+            _layout = new PopupLayout(screen.WorkingArea, taskbar.Position, taskbar.Edge, GetMargin());
+            var size = PrepareWindowSize();
+            var position = _layout.GetPosition(
+                size,
+                target,
+                !target.HasValue && _windowsPolicy.IsTaskbarCenterAligned(),
+                AssociatedObject.FlowDirection == FlowDirection.RightToLeft
+            );
 
             EnsureWindowDpiTransition(screen, taskbar);
-
-            var position = useCursor
-                ? CalculatePositionFromTaskbar(screen, taskbar)
-                : CalculatePositionFromTarget(placementTargetRect, screen, taskbar);
-
-            var size = GetTargetWindowSizeDip();
 
             AssociatedObject.AnimateShow(
                 position.X / _pixelsPerDip,
                 position.Y / _pixelsPerDip,
-                size.Width,
-                size.Height,
-                _taskbarEdge
+                size.Width / _pixelsPerDip,
+                size.Height / _pixelsPerDip,
+                _layout.Edge
             );
 
             // WPF only pushes Width/Height to the handle when they change, converted with the scale the window
             // last rendered at - both wrong after a scaling change. Enforce the physical size directly.
-            ApplyWindowSize();
+            ApplyWindowSize(size);
         }
 
         /// <summary>
@@ -151,8 +168,26 @@ namespace EverythingToolbar.Behaviors
                 return;
 
             // The transition has completed, so the window's own DPI is trustworthy again.
-            _pixelsPerDip = PInvoke.GetDpiForWindow((HWND)hwnd) / 96.0;
-            ApplyWindowSize();
+            var dpi = PInvoke.GetDpiForWindow((HWND)hwnd);
+            if (dpi == 0)
+                return;
+
+            _pixelsPerDip = dpi / 96.0;
+            ApplyWindowSize(PrepareWindowSize());
+        }
+
+        private Size PrepareWindowSize()
+        {
+            var size = _layout.FitSize(
+                Math.Max(_settings.PopupWidth, _minimumSize.Width),
+                Math.Max(_settings.PopupHeight, _minimumSize.Height),
+                _pixelsPerDip
+            );
+
+            // WPF's minimum wins over Width/Height. Relax it only while this monitor is too small.
+            AssociatedObject.MinWidth = Math.Min(_minimumSize.Width, size.Width / _pixelsPerDip);
+            AssociatedObject.MinHeight = Math.Min(_minimumSize.Height, size.Height / _pixelsPerDip);
+            return size;
         }
 
         /// <summary>
@@ -160,20 +195,19 @@ namespace EverythingToolbar.Behaviors
         /// the Width/Height properties (which WPF may have rewritten from a stale handle size) and the
         /// handle itself (which WPF never resizes once Width/Height stop changing).
         /// </summary>
-        private void ApplyWindowSize()
+        private void ApplyWindowSize(Size size)
         {
-            var size = GetTargetWindowSizeDip();
-            AssociatedObject.Width = size.Width;
-            AssociatedObject.Height = size.Height;
+            AssociatedObject.Width = size.Width / _pixelsPerDip;
+            AssociatedObject.Height = size.Height / _pixelsPerDip;
 
             var hwnd = new WindowInteropHelper(AssociatedObject).Handle;
             if (hwnd == IntPtr.Zero || !PInvoke.GetWindowRect((HWND)hwnd, out var rect))
                 return;
 
-            var width = (int)Math.Round(size.Width * _pixelsPerDip);
-            var height = (int)Math.Round(size.Height * _pixelsPerDip);
-
-            if (Math.Abs(rect.right - rect.left - width) <= 1 && Math.Abs(rect.bottom - rect.top - height) <= 1)
+            if (
+                Math.Abs(rect.right - rect.left - size.Width) <= 1
+                && Math.Abs(rect.bottom - rect.top - size.Height) <= 1
+            )
                 return;
 
             PInvoke.SetWindowPos(
@@ -181,132 +215,13 @@ namespace EverythingToolbar.Behaviors
                 HWND.Null,
                 0,
                 0,
-                width,
-                height,
+                size.Width,
+                size.Height,
                 SET_WINDOW_POS_FLAGS.SWP_NOMOVE
                     | SET_WINDOW_POS_FLAGS.SWP_NOZORDER
                     | SET_WINDOW_POS_FLAGS.SWP_NOOWNERZORDER
                     | SET_WINDOW_POS_FLAGS.SWP_NOACTIVATE
             );
-        }
-
-        private Point CalculatePositionFromTarget(RECT nativeRect, Screen screen, TaskbarLocation taskbar)
-        {
-            var workingArea = screen.WorkingArea;
-            var (width, height) = GetTargetWindowSize();
-            var margin = GetMargin();
-
-            switch (taskbar.Edge)
-            {
-                case Edge.Top:
-                {
-                    var topDockPos = Math.Max(workingArea.Top, taskbar.Position.Bottom);
-                    var top = Math.Max(nativeRect.bottom + margin, topDockPos + margin);
-
-                    return new Point(
-                        GetTargetHorizontalPosition(nativeRect, workingArea, width, margin),
-                        Math.Max(topDockPos + margin, Math.Min(workingArea.Bottom - margin - height, top))
-                    );
-                }
-                case Edge.Bottom:
-                {
-                    var bottomDockPos = Math.Min(workingArea.Bottom, taskbar.Position.Top);
-                    var bottom = Math.Min(nativeRect.top - margin, bottomDockPos - margin);
-
-                    return new Point(
-                        GetTargetHorizontalPosition(nativeRect, workingArea, width, margin),
-                        Math.Max(workingArea.Top + margin, bottom - height)
-                    );
-                }
-                case Edge.Left:
-                case Edge.Right:
-                {
-                    var bottom = Math.Min(nativeRect.top + height, workingArea.Bottom - margin);
-                    var y = Math.Max(workingArea.Top + margin, bottom - height);
-
-                    if (taskbar.Edge == Edge.Left)
-                    {
-                        var leftDockPos = Math.Max(workingArea.Left, taskbar.Position.Right);
-                        var left = Math.Max(nativeRect.right + margin, leftDockPos + margin);
-                        return new Point(
-                            Math.Max(leftDockPos + margin, Math.Min(workingArea.Right - margin - width, left)),
-                            y
-                        );
-                    }
-
-                    var rightDockPos = Math.Min(workingArea.Right, taskbar.Position.Left);
-                    var right = Math.Min(nativeRect.left - margin, rightDockPos - margin);
-                    return new Point(Math.Max(workingArea.Left + margin, right - width), y);
-                }
-                default:
-                    return new Point();
-            }
-        }
-
-        private int GetTargetHorizontalPosition(RECT nativeRect, Rectangle workingArea, int width, int margin)
-        {
-            if (AssociatedObject.FlowDirection == FlowDirection.RightToLeft)
-            {
-                var left = Math.Max(nativeRect.right - width, workingArea.Left + margin);
-                var right = Math.Min(workingArea.Right - margin, left + width);
-                return Math.Max(workingArea.Left + margin, right - width);
-            }
-
-            var clampRight = Math.Min(nativeRect.left + width, workingArea.Right - margin);
-            return Math.Max(workingArea.Left + margin, clampRight - width);
-        }
-
-        private Point CalculatePositionFromTaskbar(Screen screen, TaskbarLocation taskbar)
-        {
-            var (width, height) = GetTargetWindowSize();
-            var margin = GetMargin();
-            var workingArea = screen.WorkingArea;
-
-            switch (taskbar.Edge)
-            {
-                case Edge.Top:
-                    return new Point(
-                        GetHorizontalPosition(workingArea, width, margin),
-                        taskbar.Position.Bottom + margin
-                    );
-                case Edge.Bottom:
-                    return new Point(
-                        GetHorizontalPosition(workingArea, width, margin),
-                        Math.Max(workingArea.Top + margin, taskbar.Position.Y - margin - height)
-                    );
-                case Edge.Left:
-                    return new Point(taskbar.Position.Right + margin, workingArea.Top + margin);
-                default:
-                    return new Point(
-                        Math.Max(taskbar.Position.Left - margin - width, workingArea.Left + margin),
-                        workingArea.Top + margin
-                    );
-            }
-        }
-
-        private Size GetTargetWindowSizeDip()
-        {
-            return new Size(
-                Math.Max(_settings.PopupWidth, AssociatedObject.MinWidth),
-                Math.Max(_settings.PopupHeight, AssociatedObject.MinHeight)
-            );
-        }
-
-        private (int Width, int Height) GetTargetWindowSize()
-        {
-            var size = GetTargetWindowSizeDip();
-            return ((int)(size.Width * _pixelsPerDip), (int)(size.Height * _pixelsPerDip));
-        }
-
-        private int GetHorizontalPosition(Rectangle workingArea, int width, int margin)
-        {
-            if (_windowsPolicy.IsTaskbarCenterAligned())
-                return Math.Max(workingArea.Left + margin, workingArea.Left + (workingArea.Width - width) / 2);
-
-            if (AssociatedObject.FlowDirection == FlowDirection.RightToLeft)
-                return Math.Max(workingArea.Right - margin - width, workingArea.Left + margin);
-
-            return workingArea.Left + margin;
         }
 
         private TaskbarLocation FindDockedTaskBar(Screen screen)
@@ -400,7 +315,10 @@ namespace EverythingToolbar.Behaviors
                 MONITOR_FROM_FLAGS.MONITOR_DEFAULTTONEAREST
             );
 
-            if (PInvoke.GetDpiForMonitor(monitor, MONITOR_DPI_TYPE.MDT_EFFECTIVE_DPI, out var dpiX, out _).Succeeded)
+            if (
+                PInvoke.GetDpiForMonitor(monitor, MONITOR_DPI_TYPE.MDT_EFFECTIVE_DPI, out var dpiX, out _).Succeeded
+                && dpiX > 0
+            )
                 return dpiX / 96.0;
 
             Logger.Error("Failed to get display scaling factor. This may result in incorrect window placement.");
@@ -417,6 +335,93 @@ namespace EverythingToolbar.Behaviors
         {
             public Rectangle Position;
             public Edge Edge;
+        }
+    }
+#endif
+
+    // Keep the monitor decision and physical-pixel geometry independent of WPF and live displays.
+    internal readonly struct PopupLayout
+    {
+        private readonly Rectangle _area;
+        private readonly int _margin;
+        public Edge Edge { get; }
+
+        public static T SelectScreen<T>(
+            bool atCursor,
+            bool fromHotkey,
+            bool preferPrimary,
+            T? toolbar,
+            Func<T?> primary,
+            Func<T> cursor
+        )
+            where T : class
+        {
+            if (atCursor)
+                return cursor();
+            if (toolbar != null)
+                return toolbar;
+
+            return (fromHotkey && preferPrimary ? primary() : null) ?? cursor();
+        }
+
+        public PopupLayout(Rectangle workingArea, Rectangle taskbar, Edge edge, int margin)
+        {
+            Edge = edge;
+            _margin = margin;
+
+            // WorkingArea can already exclude the bar, or reserve even more space for another app.
+            var left = edge == Edge.Left ? Math.Max(workingArea.Left, taskbar.Right) : workingArea.Left;
+            var top = edge == Edge.Top ? Math.Max(workingArea.Top, taskbar.Bottom) : workingArea.Top;
+            var right = edge == Edge.Right ? Math.Min(workingArea.Right, taskbar.Left) : workingArea.Right;
+            var bottom = edge == Edge.Bottom ? Math.Min(workingArea.Bottom, taskbar.Top) : workingArea.Bottom;
+            var area = right > left && bottom > top ? Rectangle.FromLTRB(left, top, right, bottom) : workingArea;
+            var insetX = Math.Min(margin, (area.Width - 1) / 2);
+            var insetY = Math.Min(margin, (area.Height - 1) / 2);
+            _area = Rectangle.Inflate(area, -insetX, -insetY);
+        }
+
+        public Size FitSize(double widthDip, double heightDip, double pixelsPerDip) =>
+            new(
+                (int)Math.Min(_area.Width, Math.Round(widthDip * pixelsPerDip)),
+                (int)Math.Min(_area.Height, Math.Round(heightDip * pixelsPerDip))
+            );
+
+        public Point GetPosition(Size size, Rectangle? target, bool centerAligned, bool rightToLeft)
+        {
+            var right = _area.Right - size.Width;
+            var bottom = _area.Bottom - size.Height;
+            int x;
+            int y;
+            if (Edge is Edge.Top or Edge.Bottom)
+            {
+                if (target is { } box)
+                {
+                    x = rightToLeft ? box.Right - size.Width : box.Left;
+                    y = Edge == Edge.Top ? box.Bottom + _margin : box.Top - _margin - size.Height;
+                }
+                else
+                {
+                    x = rightToLeft ? right : _area.Left;
+                    if (centerAligned)
+                        x = _area.Left + (_area.Width - size.Width) / 2;
+                    y = Edge == Edge.Top ? _area.Top : bottom;
+                }
+            }
+            else
+            {
+                if (target is { } box)
+                {
+                    x = Edge == Edge.Left ? box.Right + _margin : box.Left - _margin - size.Width;
+                    y = box.Top;
+                }
+                else
+                {
+                    x = Edge == Edge.Left ? _area.Left : right;
+                    y = _area.Top;
+                }
+            }
+
+            return new Point(Math.Clamp(x, _area.Left, right), Math.Clamp(y, _area.Top, bottom));
         }
     }
 }

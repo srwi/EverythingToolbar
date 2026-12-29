@@ -324,6 +324,12 @@
   <data name="SettingsRememberFilter" xml:space="preserve">
     <value>Remember filter</value>
   </data>
+  <data name="SettingsPrimaryMonitorOnHotkey" xml:space="preserve">
+    <value>Open on the primary monitor</value>
+  </data>
+  <data name="SettingsPrimaryMonitorOnHotkeyHelp" xml:space="preserve">
+    <value>Show search on the primary monitor when using the keyboard shortcut.</value>
+  </data>
   <data name="SettingsReplaceStartMenuSearch" xml:space="preserve">
     <value>Replace start menu search (experimental)</value>
   </data>

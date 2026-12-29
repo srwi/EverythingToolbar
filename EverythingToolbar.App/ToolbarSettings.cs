@@ -77,6 +77,9 @@ namespace EverythingToolbar.App
         [Option(DefaultValue = 9)]
         int ShortcutModifiers { get; set; }
 
+        [Option(DefaultValue = false)]
+        bool IsPrimaryMonitorOnHotkey { get; set; }
+
         [Option(DefaultValue = 62)]
         int ShortcutKey { get; set; }
 

@@ -214,8 +214,23 @@
           Padding="16"
           Background="{ui:ThemeResource CardBackgroundFillColorDefaultBrush}"
           BorderBrush="{ui:ThemeResource CardStrokeColorDefaultBrush}"
+          BorderThickness="1 1 1 0"
+          CornerRadius="8,8,0,0">
+          <controls:SettingItem Title="{x:Static properties:Resources.SettingsPrimaryMonitorOnHotkey}" HelpText="{x:Static properties:Resources.SettingsPrimaryMonitorOnHotkeyHelp}">
+            <controls:SettingItem.SettingContent>
+              <ui:ToggleSwitch
+                AutomationProperties.HelpText="{x:Static properties:Resources.SettingsPrimaryMonitorOnHotkeyHelp}"
+                AutomationProperties.Name="{x:Static properties:Resources.SettingsPrimaryMonitorOnHotkey}"
+                IsChecked="{Binding Settings.IsPrimaryMonitorOnHotkey, Mode=TwoWay}" />
+            </controls:SettingItem.SettingContent>
+          </controls:SettingItem>
+        </Border>
+        <Border
+          Padding="16"
+          Background="{ui:ThemeResource CardBackgroundFillColorDefaultBrush}"
+          BorderBrush="{ui:ThemeResource CardStrokeColorDefaultBrush}"
           BorderThickness="1 1 1 1"
-          CornerRadius="8,8,8,8">
+          CornerRadius="0,0,8,8">
           <controls:SettingItem Title="{x:Static properties:Resources.SettingsDisableAnimations}" HelpText="{x:Static properties:Resources.SettingsAnimationsHelp}">
             <controls:SettingItem.SettingContent>
               <ui:ToggleSwitch IsChecked="{Binding Settings.IsAnimationsDisabled, Mode=TwoWay}" />

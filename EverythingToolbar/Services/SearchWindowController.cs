@@ -67,7 +67,7 @@ namespace EverythingToolbar.Services
 
         public void Hide() => RunOnUi(HideInternal);
 
-        public void Toggle() => RunOnUi(ToggleInternal);
+        public void Toggle() => RunOnUi(() => ToggleInternal(fromHotkey: false));
 
         public void Dismiss() =>
             RunOnUi(() =>
@@ -80,7 +80,7 @@ namespace EverythingToolbar.Services
             RunOnUi(() =>
             {
                 if (IsIconMode)
-                    ToggleInternal();
+                    ToggleInternal(fromHotkey: true);
                 else if (_toolbarBoxIsFocused?.Invoke() == true)
                     HideInternal();
                 else
@@ -174,9 +174,9 @@ namespace EverythingToolbar.Services
                 _focusSelectedResult = null;
         }
 
-        private void ShowInternal(bool atCursor)
+        private void ShowInternal(bool atCursor, bool fromHotkey = false)
         {
-            Window.Show(new ShowOptions(IsIconMode, atCursor));
+            Window.Show(new ShowOptions(IsIconMode, atCursor) { FromHotkey = fromHotkey });
             _state = WindowState.Visible;
         }
 
@@ -199,10 +199,10 @@ namespace EverythingToolbar.Services
             Hiding?.Invoke(this, EventArgs.Empty);
         }
 
-        private void ToggleInternal()
+        private void ToggleInternal(bool fromHotkey)
         {
             if (_state == WindowState.Hidden)
-                ShowInternal(atCursor: false);
+                ShowInternal(atCursor: false, fromHotkey: fromHotkey);
             else
                 HideInternal();
         }

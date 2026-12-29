@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <SupportedOSPlatformVersion />
+    <SupportedOSPlatform />
+    <SignAssembly>false</SignAssembly>
+    <PublishReadyToRun>false</PublishReadyToRun>
+  </PropertyGroup>
+  <!-- Run the production placement logic without WPF, the native SDK or a running toolbar. -->
+  <ItemGroup>
+    <Using Include="EverythingToolbar.Services" />
+    <Compile Include="..\EverythingToolbar\Services\Edge.cs" Link="Edge.cs" />
+    <Compile Include="..\EverythingToolbar\Behaviors\SearchWindowPlacement.cs" Link="SearchWindowPlacement.cs" />
+  </ItemGroup>
+</Project>
