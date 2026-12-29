@@ -288,6 +288,12 @@
   <data name="SettingsEnableHistory" xml:space="preserve">
     <value>Enable search history</value>
   </data>
+  <data name="SettingsHideHiddenResults" xml:space="preserve">
+    <value>Hide hidden files and folders</value>
+  </data>
+  <data name="SettingsHideHiddenResultsHelp" xml:space="preserve">
+    <value>Exclude items with the Hidden attribute from search results.</value>
+  </data>
   <data name="SettingsHideEmptyResults" xml:space="preserve">
     <value>Hide empty search</value>
   </data>

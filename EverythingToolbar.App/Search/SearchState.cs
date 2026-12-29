@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Text.RegularExpressions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EverythingToolbar.Core.Data;
 using EverythingToolbar.Core.Search;
@@ -20,14 +21,18 @@ namespace EverythingToolbar.App.Search
             : IsSortDescending;
         public bool IsMatchCase => _settings.IsMatchCase;
         public bool IsMatchPath => _settings.IsMatchPath;
-        public bool IsMatchWholeWord => _settings.IsMatchWholeWord;
+        public bool IsMatchWholeWord => _settings.IsMatchWholeWord && !UseInlineRegex;
         public bool IsMatchDiacritics => _settings.IsMatchDiacritics;
         public bool IsMatchPrefix => _settings.IsMatchPrefix;
         public bool IsMatchSuffix => _settings.IsMatchSuffix;
         public bool IsIgnorePunctuation => _settings.IsIgnorePunctuation;
         public bool IsIgnoreWhitespace => _settings.IsIgnoreWhitespace;
-        public bool IsRegExEnabled => _settings.IsRegExEnabled;
+        public bool IsRegExEnabled => _settings.IsRegExEnabled && !IsHideHiddenResults;
+        public bool IsHideHiddenResults => _settings.IsHideHiddenResults;
         public bool IsHideResultOmissions => _settings.IsHideResultOmissions;
+
+        // The SDK and launcher must both parse the attribute clause with global regex and whole-word mode off.
+        private bool UseInlineRegex => IsHideHiddenResults && _settings.IsRegExEnabled;
 
         private bool _useSettingsSortKey;
         private bool _useSettingsSortDirection;
@@ -168,27 +173,116 @@ namespace EverythingToolbar.App.Search
             // The filter prefix comes first so the filter's own match settings aren't overridden by
             // the global modifiers below. Its search text starts from Everything's defaults, hence
             // the false values.
-            var rawSearchTerm =
-                Filter.GetSearchPrefix(
-                    IsMatchCase,
-                    IsMatchWholeWord,
-                    IsMatchPath,
-                    IsRegExEnabled,
-                    false,
-                    false,
-                    false,
-                    false,
-                    false,
-                    supportsEverything15
-                ) + GetGlobalModifierPrefix(supportsEverything15);
-            var searchTermWithAppliedMacros = ApplyMacros(rawSearchTerm);
-            return searchTermWithAppliedMacros;
+            var filterPrefix = Filter.GetSearchPrefix(
+                IsMatchCase,
+                IsMatchWholeWord,
+                IsMatchPath,
+                IsRegExEnabled,
+                false,
+                false,
+                false,
+                false,
+                false,
+                supportsEverything15
+            );
+            if (!IsHideHiddenResults)
+                return ApplyMacros(filterPrefix + ApplyGlobalModifiers(SearchTerm, supportsEverything15));
+
+            // Group each expanded operand independently so an OR cannot bypass either constraint.
+            var query = "";
+            if (filterPrefix.Length > 0)
+            {
+                // Complete the filter before the closing bracket added by GetSearchPrefix.
+                var filter = ApplyMacros(Filter.Search);
+                if (Filter.IsRegExEnabled)
+                    filter = filterPrefix.Replace($"<{Filter.Search}>", QuoteRegex(filter));
+                else
+                {
+                    filter = CompleteOperand(filter);
+                    if (filterPrefix != $"{Filter.Search} ")
+                        filter = filterPrefix.Replace($"<{Filter.Search}>", $"<{filter}>");
+                }
+
+                if (!string.IsNullOrWhiteSpace(filter))
+                    query = $"<{filter.Trim()}> ";
+            }
+
+            var term = ApplyMacros(SearchTerm);
+            if (UseInlineRegex)
+            {
+                if (term.Length > 0)
+                    query += $"regex:{QuoteRegex(term)} ";
+            }
+            else
+            {
+                term = ApplyGlobalModifiers(CompleteOperand(term), supportsEverything15);
+                if (!string.IsNullOrWhiteSpace(term))
+                    query += $"<{term}> ";
+            }
+
+            return query + "!attrib:H";
         }
 
-        private string GetGlobalModifierPrefix(bool supportsEverything15)
+        // While typing, keep quotes and groups inside the operand so they cannot consume !attrib:H.
+        private static string CompleteOperand(string term)
         {
-            if (IsRegExEnabled)
-                return SearchTerm;
+            var quoted = false;
+            var missingOpen = 0;
+            var missingClose = 0;
+            for (var i = 0; i < term.Length; i++)
+            {
+                var c = term[i];
+                if (c == '"')
+                    quoted = !quoted;
+                else if (!quoted && (c is '<' or '>') && !IsComparison(term, i))
+                {
+                    if (c == '<')
+                        missingClose++;
+                    else if (missingClose > 0)
+                        missingClose--;
+                    else
+                        missingOpen++;
+                }
+            }
+
+            if (!quoted && missingOpen == 0 && missingClose == 0)
+                return term;
+
+            return new string('<', missingOpen) + term + (quoted ? "\"" : "") + new string('>', missingClose);
+        }
+
+        private static bool IsComparison(string term, int index)
+        {
+            // In expressions such as size:<4 and dm:<today the bracket is an operator.
+            if (index == 0 || term[index - 1] != ':')
+                return false;
+
+            var start = index - 1;
+            while (start > 0 && char.IsAsciiLetter(term[start - 1]))
+                start--;
+
+            return term[start..(index - 1)].ToLowerInvariant() switch
+            {
+                "size" or "len" or "depth" or "childcount" or "childfilecount" or "childfoldercount" => true,
+                "dm" or "dc" or "da" or "dr" or "datemodified" or "datecreated" or "dateaccessed" or "daterun" => true,
+                "rc" or "runcount" => true,
+                _ => false,
+            };
+        }
+
+        private static string QuoteRegex(string pattern)
+        {
+            // Everything strips quotes. Encode both " and \" as hex, leaving other escape pairs intact.
+            if (pattern.Contains('"'))
+                pattern = Regex.Replace(pattern, @"\\.|""", m => m.Value.EndsWith('"') ? @"\x22" : m.Value);
+
+            return $"\"{pattern}\"";
+        }
+
+        private string ApplyGlobalModifiers(string term, bool supportsEverything15)
+        {
+            if (_settings.IsRegExEnabled)
+                return term;
 
             var modifiers = "";
 
@@ -207,10 +301,10 @@ namespace EverythingToolbar.App.Search
                     modifiers += "ignore-whitespace:";
             }
 
-            if (string.IsNullOrEmpty(modifiers) || string.IsNullOrEmpty(SearchTerm))
-                return SearchTerm;
+            if (string.IsNullOrEmpty(modifiers) || string.IsNullOrEmpty(term))
+                return term;
 
-            return $"{modifiers}<{SearchTerm}>";
+            return $"{modifiers}<{term}>";
         }
 
         public SearchQuery BuildSearchQuery()
@@ -260,6 +354,9 @@ namespace EverythingToolbar.App.Search
                     break;
                 case nameof(ISettings.IsHideResultOmissions):
                     OnPropertyChanged(nameof(IsHideResultOmissions));
+                    break;
+                case nameof(ISettings.IsHideHiddenResults):
+                    OnPropertyChanged(nameof(IsHideHiddenResults));
                     break;
                 case nameof(ISettings.SortBy) when !_isSettingSort:
                     OnPropertyChanged(nameof(SortBy));

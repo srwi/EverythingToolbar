@@ -84,6 +84,9 @@ namespace EverythingToolbar.App
         bool IsAnimationsDisabled { get; set; }
 
         [Option(DefaultValue = false)]
+        bool IsHideHiddenResults { get; set; }
+
+        [Option(DefaultValue = false)]
         bool IsHideEmptySearchResults { get; set; }
 
         [Option(DefaultValue = false)]

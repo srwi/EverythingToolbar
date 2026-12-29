@@ -288,6 +288,12 @@
   <data name="SettingsEnableHistory" xml:space="preserve">
     <value>Включить историю поиска</value>
   </data>
+  <data name="SettingsHideHiddenResults" xml:space="preserve">
+    <value>Исключить скрытые файлы и папки</value>
+  </data>
+  <data name="SettingsHideHiddenResultsHelp" xml:space="preserve">
+    <value>Не показывать в результатах объекты с атрибутом «Скрытый».</value>
+  </data>
   <data name="SettingsHideEmptyResults" xml:space="preserve">
     <value>Скрывать при пустом запросе</value>
   </data>

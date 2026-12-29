@@ -986,6 +986,24 @@ namespace EverythingToolbar.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Hide hidden files and folders.
+        /// </summary>
+        public static string SettingsHideHiddenResults {
+            get {
+                return ResourceManager.GetString("SettingsHideHiddenResults", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Exclude items with the Hidden attribute from search results.
+        /// </summary>
+        public static string SettingsHideHiddenResultsHelp {
+            get {
+                return ResourceManager.GetString("SettingsHideHiddenResultsHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Hide empty search.
         /// </summary>
         public static string SettingsHideEmptyResults {
