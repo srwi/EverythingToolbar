@@ -444,6 +444,9 @@
   <data name="UpdateRestartsExplorer" xml:space="preserve">
     <value>Windows Explorer will be restarted to install it.</value>
   </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>Could not check for updates.</value>
+  </data>
   <data name="UpdateFailed" xml:space="preserve">
     <value>The update could not be installed.</value>
   </data>
@@ -498,23 +501,11 @@
   <data name="ShortcutNavigateHistory" xml:space="preserve">
     <value>Arama geçmişini gez (etkinleştirilmişse)</value>
   </data>
-  <data name="ShortcutOpen" xml:space="preserve">
-    <value>Aç</value>
+  <data name="ShortcutFocusSearchBox" xml:space="preserve">
+    <value>Focus and select search box</value>
   </data>
-  <data name="ShortcutOpenPath" xml:space="preserve">
-    <value>Dizini aç</value>
-  </data>
-  <data name="ShortcutOpenInEverything" xml:space="preserve">
-    <value>Everything içinde Aç</value>
-  </data>
-  <data name="ShortcutRunAsAdmin" xml:space="preserve">
-    <value>Yönetici olarak çalıştır</value>
-  </data>
-  <data name="ShortcutFileProperties" xml:space="preserve">
-    <value>Dosya özellikleri</value>
-  </data>
-  <data name="ShortcutCopyFullPath" xml:space="preserve">
-    <value>Dosya yolunu kopyala</value>
+  <data name="ShortcutTogglePreviewPane" xml:space="preserve">
+    <value>Toggle preview pane</value>
   </data>
   <data name="ShortcutCycleFilters" xml:space="preserve">
     <value>Filtreler arasında geçiş yapın</value>
@@ -846,14 +837,8 @@
   <data name="CustomActionsTypeFolder" xml:space="preserve">
     <value>Folder</value>
   </data>
-  <data name="KeyClick" xml:space="preserve">
-    <value>Click</value>
-  </data>
   <data name="KeyRightClick" xml:space="preserve">
     <value>Right Click</value>
-  </data>
-  <data name="KeyEnter" xml:space="preserve">
-    <value>Enter</value>
   </data>
   <data name="KeySpace" xml:space="preserve">
     <value>Space</value>
