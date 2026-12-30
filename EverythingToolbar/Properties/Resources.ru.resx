@@ -444,6 +444,9 @@
   <data name="UpdateRestartsExplorer" xml:space="preserve">
     <value>Для установки будет перезапущен Проводник Windows.</value>
   </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>Could not check for updates.</value>
+  </data>
   <data name="UpdateFailed" xml:space="preserve">
     <value>Не удалось установить обновление.</value>
   </data>
@@ -498,23 +501,11 @@
   <data name="ShortcutNavigateHistory" xml:space="preserve">
     <value>Навигация по истории поиска (если включена)</value>
   </data>
-  <data name="ShortcutOpen" xml:space="preserve">
-    <value>Открыть</value>
+  <data name="ShortcutFocusSearchBox" xml:space="preserve">
+    <value>Focus and select search box</value>
   </data>
-  <data name="ShortcutOpenPath" xml:space="preserve">
-    <value>Открыть путь</value>
-  </data>
-  <data name="ShortcutOpenInEverything" xml:space="preserve">
-    <value>Открыть в Everything</value>
-  </data>
-  <data name="ShortcutRunAsAdmin" xml:space="preserve">
-    <value>Запуск от имени администратора</value>
-  </data>
-  <data name="ShortcutFileProperties" xml:space="preserve">
-    <value>Свойства файла</value>
-  </data>
-  <data name="ShortcutCopyFullPath" xml:space="preserve">
-    <value>Копировать полный путь в буфер обмена</value>
+  <data name="ShortcutTogglePreviewPane" xml:space="preserve">
+    <value>Toggle preview pane</value>
   </data>
   <data name="ShortcutCycleFilters" xml:space="preserve">
     <value>Переключение между фильтрами</value>
@@ -846,14 +837,8 @@
   <data name="CustomActionsTypeFolder" xml:space="preserve">
     <value>Папка</value>
   </data>
-  <data name="KeyClick" xml:space="preserve">
-    <value>Щелчок</value>
-  </data>
   <data name="KeyRightClick" xml:space="preserve">
     <value>Правый щелчок</value>
-  </data>
-  <data name="KeyEnter" xml:space="preserve">
-    <value>Enter</value>
   </data>
   <data name="KeySpace" xml:space="preserve">
     <value>Пробел</value>
