@@ -444,6 +444,9 @@
   <data name="UpdateRestartsExplorer" xml:space="preserve">
     <value>Windows Explorer will be restarted to install it.</value>
   </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>Could not check for updates.</value>
+  </data>
   <data name="UpdateFailed" xml:space="preserve">
     <value>The update could not be installed.</value>
   </data>
@@ -498,23 +501,11 @@
   <data name="ShortcutNavigateHistory" xml:space="preserve">
     <value>Przeglądaj historię wyszukiwania (jeśli jest włączona)</value>
   </data>
-  <data name="ShortcutOpen" xml:space="preserve">
-    <value>Otwórz</value>
+  <data name="ShortcutFocusSearchBox" xml:space="preserve">
+    <value>Focus and select search box</value>
   </data>
-  <data name="ShortcutOpenPath" xml:space="preserve">
-    <value>Otwórz ścieżkę</value>
-  </data>
-  <data name="ShortcutOpenInEverything" xml:space="preserve">
-    <value>Otwórz w Everything</value>
-  </data>
-  <data name="ShortcutRunAsAdmin" xml:space="preserve">
-    <value>Uruchom jako administrator</value>
-  </data>
-  <data name="ShortcutFileProperties" xml:space="preserve">
-    <value>Właściwości pliku</value>
-  </data>
-  <data name="ShortcutCopyFullPath" xml:space="preserve">
-    <value>Skopiuj pełną ścieżkę do schowka</value>
+  <data name="ShortcutTogglePreviewPane" xml:space="preserve">
+    <value>Toggle preview pane</value>
   </data>
   <data name="ShortcutCycleFilters" xml:space="preserve">
     <value>Przełączanie między filtrami</value>
@@ -846,14 +837,8 @@
   <data name="CustomActionsTypeFolder" xml:space="preserve">
     <value>Folder</value>
   </data>
-  <data name="KeyClick" xml:space="preserve">
-    <value>Click</value>
-  </data>
   <data name="KeyRightClick" xml:space="preserve">
     <value>Right Click</value>
-  </data>
-  <data name="KeyEnter" xml:space="preserve">
-    <value>Enter</value>
   </data>
   <data name="KeySpace" xml:space="preserve">
     <value>Space</value>
