@@ -4,6 +4,7 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:app="clr-namespace:EverythingToolbar.App;assembly=EverythingToolbar.App"
   xmlns:appsearch="clr-namespace:EverythingToolbar.App.Search;assembly=EverythingToolbar.App"
+  xmlns:b="clr-namespace:EverythingToolbar.Behaviors"
   xmlns:c="clr-namespace:EverythingToolbar.Converters"
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
   xmlns:markup="clr-namespace:EverythingToolbar.Markup"
@@ -18,47 +19,65 @@
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/EverythingToolbar;component/Styles/DetailsView.xaml" />
       </ResourceDictionary.MergedDictionaries>
-      <ContextMenu x:Key="ListViewItemContextMenu" Opened="OnContextMenuOpened">
+      <ContextMenu
+        x:Key="ListViewItemContextMenu"
+        b:MenuAccessKeys.Enabled="True"
+        Opened="OnContextMenuOpened">
         <MenuItem
+          b:MenuAccessKeys.PreferredKey="O"
           Click="Open"
           FontWeight="Bold"
           Header="{x:Static properties:Resources.ContextMenuOpen}" />
         <MenuItem
+          b:MenuAccessKeys.PreferredKey="P"
           Click="OpenFilePath"
           Header="{x:Static properties:Resources.ContextMenuOpenPath}"
           Icon="&#xE838;" />
         <MenuItem
           x:Name="OpenAsAdminMenuItem"
+          b:MenuAccessKeys.PreferredKey="A"
           Click="RunAsAdmin"
           Header="{x:Static properties:Resources.ContextMenuRunAsAdmin}"
           Icon="&#xE7EF;" />
         <MenuItem
+          b:MenuAccessKeys.PreferredKey="W"
           Header="{x:Static properties:Resources.ContextMenuOpenWith}"
           Icon="&#xE7AC;"
           SubmenuOpened="OnOpenWithSubmenuOpened">
           <Separator />
           <MenuItem
+            b:MenuAccessKeys.PreferredKey="C"
             Click="OpenWith"
             Header="{x:Static properties:Resources.ContextMenuOpenWithChooseApp}"
             Icon="&#xE7AC;" />
         </MenuItem>
         <MenuItem
+          b:MenuAccessKeys.PreferredKey="E"
           Click="ShowInEverything"
           Header="{x:Static properties:Resources.ContextMenuShowInEverything}"
           Icon="&#xF78B;" />
         <Separator />
-        <MenuItem Click="CopyPathToClipBoard" Header="{x:Static properties:Resources.ContextMenuCopyFullName}" />
-        <MenuItem Click="CopyFileNameToClipboard" Header="{x:Static properties:Resources.ContextMenuCopyFileName}" />
         <MenuItem
+          b:MenuAccessKeys.PreferredKey="F"
+          Click="CopyPathToClipBoard"
+          Header="{x:Static properties:Resources.ContextMenuCopyFullName}" />
+        <MenuItem
+          b:MenuAccessKeys.PreferredKey="N"
+          Click="CopyFileNameToClipboard"
+          Header="{x:Static properties:Resources.ContextMenuCopyFileName}" />
+        <MenuItem
+          b:MenuAccessKeys.PreferredKey="C"
           Click="CopyFile"
           Header="{x:Static properties:Resources.ContextMenuCopyFile}"
           Icon="&#xE8C8;" />
         <MenuItem
+          b:MenuAccessKeys.PreferredKey="R"
           Click="ShowFileProperties"
           Header="{x:Static properties:Resources.ContextMenuProperties}"
           Icon="&#xE946;" />
         <Separator />
         <MenuItem
+          b:MenuAccessKeys.PreferredKey="M"
           Click="ShowFileWindowsContextMenu"
           Header="{x:Static properties:Resources.ContextMenuOpenWinContext}"
           Icon="&#xE712;" />

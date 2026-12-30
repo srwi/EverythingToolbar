@@ -9,6 +9,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.DependencyInjection;
+using EverythingToolbar.Behaviors;
 using EverythingToolbar.Core.Data;
 using EverythingToolbar.Icons;
 using EverythingToolbar.ViewModels;
@@ -395,31 +396,34 @@ namespace EverythingToolbar.Controls
                     0,
                     new MenuItem { Header = Properties.Resources.ContextMenuOpenWithNoCustomActions, IsEnabled = false }
                 );
-                return;
+            }
+            else
+            {
+                for (int i = 0; i < actions.Count; i++)
+                {
+                    Rule action = actions[i];
+                    MenuItem actionMenuItem = new()
+                    {
+                        Header = action.Name,
+                        Tag = action.Command,
+                        DataContext = action,
+                    };
+                    var actionIcon = CustomActionIcons.Load(action.Command);
+                    if (actionIcon != null)
+                    {
+                        actionMenuItem.Icon = new Image
+                        {
+                            Width = 16,
+                            Height = 16,
+                            Source = actionIcon,
+                        };
+                    }
+                    actionMenuItem.Click += OpenWithCustomAction;
+                    menuItem.Items.Insert(i, actionMenuItem);
+                }
             }
 
-            for (int i = 0; i < actions.Count; i++)
-            {
-                Rule action = actions[i];
-                MenuItem actionMenuItem = new()
-                {
-                    Header = action.Name,
-                    Tag = action.Command,
-                    DataContext = action,
-                };
-                var actionIcon = CustomActionIcons.Load(action.Command);
-                if (actionIcon != null)
-                {
-                    actionMenuItem.Icon = new Image
-                    {
-                        Width = 16,
-                        Height = 16,
-                        Source = actionIcon,
-                    };
-                }
-                actionMenuItem.Click += OpenWithCustomAction;
-                menuItem.Items.Insert(i, actionMenuItem);
-            }
+            MenuAccessKeys.Apply(menuItem);
         }
 
         private void OpenWithCustomAction(object sender, RoutedEventArgs e)
