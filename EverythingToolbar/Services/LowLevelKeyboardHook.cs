@@ -17,15 +17,17 @@ namespace EverythingToolbar.Services
         private IntPtr _hookId = IntPtr.Zero;
         private Thread? _hookThread;
         private uint _hookThreadId;
+        private readonly IntPtr _ignoredExtraInfo;
 
         private const int WhKeyboardLl = 13;
         private const int WmKeydown = 0x0100;
         private const int WmSyskeydown = 0x0104;
         private const int LlkhfInjected = 0x10;
 
-        public LowLevelKeyboardHook(Func<int, bool, bool, bool> onKeyEvent)
+        public LowLevelKeyboardHook(Func<int, bool, bool, bool> onKeyEvent, IntPtr ignoredExtraInfo = default)
         {
             OnKeyEvent = onKeyEvent ?? throw new ArgumentNullException(nameof(onKeyEvent));
+            _ignoredExtraInfo = ignoredExtraInfo;
         }
 
         public Func<int, bool, bool, bool> OnKeyEvent { get; }
@@ -132,6 +134,9 @@ namespace EverythingToolbar.Services
             var isDown = message is WmKeydown or WmSyskeydown;
             var flags = Marshal.ReadInt32(lParam, 8);
             var isInjected = (flags & LlkhfInjected) != 0;
+            // KBDLLHOOKSTRUCT.dwExtraInfo follows four DWORDs.
+            if (isInjected && _ignoredExtraInfo != IntPtr.Zero && Marshal.ReadIntPtr(lParam, 16) == _ignoredExtraInfo)
+                return NativeMethods.CallNextHookEx(_hookId, nCode, wParam, lParam);
 
             var swallow = OnKeyEvent(vk, isDown, isInjected);
 

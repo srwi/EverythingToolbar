@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Windows;
+using System.Windows.Input;
 using System.Windows.Threading;
 using NLog;
 using Windows.Win32;
@@ -27,19 +29,22 @@ namespace EverythingToolbar.Services
         private bool _isInterceptingKeys;
         private bool? _animationsToRestore;
         private readonly DispatcherTimer _cleanupTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+        private DispatcherOperation? _showOperation;
+        private ImeFocusSink? _pendingReplay;
         private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
         private readonly ISettings _settings;
         private readonly SearchWindowController _controller;
         private Action? _showSearchUi;
 
         private const uint KeyeventFKeyup = 0x0002;
+        private const int ReplayMarker = 0x455442; // ETB
         private const uint WmClose = 0x0010;
 
         public StartMenuSearchInterceptor(ISettings settings, SearchWindowController controller)
         {
             _settings = settings;
             _controller = controller;
-            _keyboardHook = new LowLevelKeyboardHook(OnKeyEvent);
+            _keyboardHook = new LowLevelKeyboardHook(OnKeyEvent, ReplayMarker);
             _cleanupTimer.Tick += OnCleanupTimerElapsed;
             _settings.PropertyChanged += OnSettingsChanged;
         }
@@ -91,7 +96,7 @@ namespace EverythingToolbar.Services
                 0,
                 0
             );
-            CancelCleanupTimer();
+            _cleanupTimer.Stop();
         }
 
         private void DisableHook()
@@ -115,16 +120,16 @@ namespace EverythingToolbar.Services
             GetForegroundWindowAndProcess(out var foregroundHwnd, out var foregroundProcessName);
             Logger.Debug($"Foreground process: {foregroundProcessName}");
 
+            bool wasIntercepting;
+            lock (_stateLock)
+                wasIntercepting = _isInterceptingKeys;
+
             if (
                 foregroundProcessName.EndsWith("SearchApp.exe")
                 || foregroundProcessName.EndsWith("SearchUI.exe")
                 || foregroundProcessName.EndsWith("SearchHost.exe")
             )
             {
-                bool wasIntercepting;
-                lock (_stateLock)
-                    wasIntercepting = _isInterceptingKeys;
-
                 if (wasIntercepting)
                 {
                     Logger.Debug("Native search regained the foreground during handover. Resetting intercepted state.");
@@ -138,24 +143,15 @@ namespace EverythingToolbar.Services
                 lock (_stateLock)
                     _searchAppHwnd = foregroundHwnd;
 
-                HookStartMenuInput();
-                CancelCleanupTimer();
+                _keyboardHook.Install();
+                _cleanupTimer.Stop();
             }
             else
             {
-                bool wasIntercepting;
-                lock (_stateLock)
-                    wasIntercepting = _isInterceptingKeys;
-
                 if (wasIntercepting)
-                {
                     TriggerSearchWindow();
-                    StartCleanupTimer();
-                }
                 else
-                {
-                    UnhookStartMenuInput();
-                }
+                    _keyboardHook.Uninstall();
 
                 lock (_stateLock)
                     _isNativeSearchActive = false;
@@ -167,7 +163,7 @@ namespace EverythingToolbar.Services
             // Called on the keyboard hook thread
             lock (_stateLock)
             {
-                if (_isNativeSearchActive)
+                if (_isNativeSearchActive || (!_isInterceptingKeys && _searchAppHwnd == IntPtr.Zero))
                     return false;
 
                 // Check for exception key (LALT)
@@ -177,7 +173,9 @@ namespace EverythingToolbar.Services
                     return false;
                 }
 
-                if (!IsPrintableKey(vk))
+                // Enter can commit an IME composition. Keep it behind the buffered text,
+                // but never let Enter alone trigger a handover.
+                if (!IsPrintableKey(vk) && !(_isInterceptingKeys && vk == 0x0D))
                     return false;
 
                 // Queue keypress for replay in EverythingToolbar
@@ -216,7 +214,7 @@ namespace EverythingToolbar.Services
             return false;
         }
 
-        private void OnAnySearchBoxGotKeyboardFocus(object? sender, EventArgs e)
+        private async void OnAnySearchBoxGotKeyboardFocus(object? sender, EventArgs e)
         {
             lock (_stateLock)
             {
@@ -226,27 +224,47 @@ namespace EverythingToolbar.Services
 
             _controller.SearchBoxFocused -= OnAnySearchBoxGotKeyboardFocus;
 
-            Logger.Debug("Search box got keyboard focus. Replaying recorded inputs...");
-
-            UnhookStartMenuInput(); // Stops the hook thread; no more keys can be recorded
-
-            lock (_stateLock)
+            if (Keyboard.FocusedElement is not IInputElement target)
             {
-                ReplayRecordedInputs();
-                _isInterceptingKeys = false;
-                _searchAppHwnd = IntPtr.Zero;
+                ResetHandoverState();
+                return;
             }
-        }
 
-        private void StartCleanupTimer()
-        {
-            _cleanupTimer.Stop();
-            _cleanupTimer.Start();
-        }
+            ImeFocusSink sink = new();
+            _pendingReplay = sink;
+            target.LostKeyboardFocus += OnFocusLost;
+            try
+            {
+                // Let window activation finish applying the input profile before querying it.
+                await Dispatcher.Yield(DispatcherPriority.Input);
+                if (_pendingReplay == sink)
+                    await sink.WaitForFocusAsync();
+            }
+            finally
+            {
+                target.LostKeyboardFocus -= OnFocusLost;
+            }
 
-        private void CancelCleanupTimer()
-        {
-            _cleanupTimer.Stop();
+            if (_pendingReplay != sink)
+                return;
+
+            if (!target.IsKeyboardFocused)
+            {
+                ResetHandoverState();
+                return;
+            }
+
+            _pendingReplay = null;
+            Logger.Debug("Search box got keyboard focus. Replaying recorded inputs...");
+            ReplayRecordedInputs();
+            _keyboardHook.Uninstall();
+            _showOperation = null;
+
+            void OnFocusLost(object sender, KeyboardFocusChangedEventArgs args)
+            {
+                if (_pendingReplay == sink)
+                    ResetHandoverState();
+            }
         }
 
         private void OnCleanupTimerElapsed(object? sender, EventArgs e)
@@ -257,21 +275,39 @@ namespace EverythingToolbar.Services
 
         private void TriggerSearchWindow()
         {
-            if (_showSearchUi is not { } showSearchUi)
+            // Closing Start can raise several foreground events. Focusing the box again
+            // selects the replayed text and interrupts IME composition.
+            if (_showOperation != null || _showSearchUi is not { } showSearchUi)
                 return;
 
-            _controller.SearchBoxFocused -= OnAnySearchBoxGotKeyboardFocus;
-            _controller.SearchBoxFocused += OnAnySearchBoxGotKeyboardFocus;
-            _dispatcher.BeginInvoke(showSearchUi, DispatcherPriority.Input);
+            _cleanupTimer.Start();
+            _showOperation = _dispatcher.BeginInvoke(
+                () =>
+                {
+                    _controller.SearchBoxFocused += OnAnySearchBoxGotKeyboardFocus;
+                    showSearchUi();
+                },
+                DispatcherPriority.Input
+            );
         }
 
-        // Must be called while holding _stateLock
         private void ReplayRecordedInputs()
         {
-            while (_recordedInputs.Count > 0)
+            // Keep capturing until the queue is drained so new keys cannot overtake the replay.
+            // Our hook passes marked events through. Never hold its lock while injecting input.
+            while (true)
             {
-                var input = _recordedInputs.Dequeue();
-                NativeMethods.SendKeybdEvent((byte)input.Vk, 0, input.IsDown ? 0 : KeyeventFKeyup, IntPtr.Zero);
+                RecordedKey input;
+                lock (_stateLock)
+                {
+                    if (!_recordedInputs.TryDequeue(out input))
+                    {
+                        _isInterceptingKeys = false;
+                        return;
+                    }
+                }
+
+                NativeMethods.SendKeybdEvent((byte)input.Vk, 0, input.IsDown ? 0 : KeyeventFKeyup, ReplayMarker);
             }
         }
 
@@ -304,9 +340,12 @@ namespace EverythingToolbar.Services
 
         private void ResetHandoverState()
         {
-            CancelCleanupTimer();
-            UnhookStartMenuInput(); // Stops the hook thread first so the state reset cannot race it
+            _cleanupTimer.Stop();
+            _showOperation?.Abort();
+            _pendingReplay?.Cancel();
+            _pendingReplay = null;
             _controller.SearchBoxFocused -= OnAnySearchBoxGotKeyboardFocus;
+            _keyboardHook.Uninstall();
 
             lock (_stateLock)
             {
@@ -316,6 +355,8 @@ namespace EverythingToolbar.Services
                 _isNativeSearchActive = false;
             }
 
+            // Joining the hook thread can pump another foreground event, so clear the guard last.
+            _showOperation = null;
             RestoreAnimations();
         }
 
@@ -332,16 +373,6 @@ namespace EverythingToolbar.Services
 
             if (enabled is { } value)
                 SystemSettings.SetSystemAnimationsEnabled(value);
-        }
-
-        private void HookStartMenuInput()
-        {
-            _keyboardHook.Install();
-        }
-
-        private void UnhookStartMenuInput()
-        {
-            _keyboardHook.Uninstall();
         }
 
         private static void GetForegroundWindowAndProcess(out IntPtr foregroundHwnd, out string foregroundProcessName)
