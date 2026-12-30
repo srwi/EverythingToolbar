@@ -427,25 +427,25 @@
     <value>Скачать</value>
   </data>
   <data name="UpdateBannerInstall" xml:space="preserve">
-    <value>Update</value>
+    <value>Обновить</value>
   </data>
   <data name="UpdateBannerCancel" xml:space="preserve">
-    <value>Cancel</value>
+    <value>Отмена</value>
   </data>
   <data name="UpdateBannerRetry" xml:space="preserve">
-    <value>Try again</value>
+    <value>Повторить</value>
   </data>
   <data name="UpdateDownloading" xml:space="preserve">
-    <value>Downloading update... {progress}%</value>
+    <value>Скачивание обновления... {progress}%</value>
   </data>
   <data name="UpdateInstalling" xml:space="preserve">
-    <value>Installing update. EverythingToolbar will restart shortly.</value>
+    <value>Установка обновления. EverythingToolbar скоро перезапустится.</value>
   </data>
   <data name="UpdateRestartsExplorer" xml:space="preserve">
-    <value>Windows Explorer will be restarted to install it.</value>
+    <value>Для установки будет перезапущен Проводник Windows.</value>
   </data>
   <data name="UpdateFailed" xml:space="preserve">
-    <value>The update could not be installed.</value>
+    <value>Не удалось установить обновление.</value>
   </data>
   <data name="SettingsCheckForUpdates" xml:space="preserve">
     <value>Проверять обновления автоматически</value>
