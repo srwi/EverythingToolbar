@@ -1,4 +1,5 @@
 using System.IO;
+using System.Net.Http;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using Config.Net;
 using EverythingToolbar.Core.Platform;
@@ -12,13 +13,14 @@ namespace EverythingToolbar
     {
         private static bool IsInitialized;
 
-        public static void Initialize()
+        public static void Initialize(bool isDeskband)
         {
             if (IsInitialized)
                 return;
             IsInitialized = true;
 
             var services = new ServiceCollection();
+            services.AddSingleton(_ => new UpdateService(new HttpClient(), isDeskband));
             services.AddSettings().AddPlatformAdapters().AddSearchEngine().AddShellServices().AddViewModels();
 
             var provider = services.BuildServiceProvider();
@@ -83,7 +85,6 @@ namespace EverythingToolbar
             return services
                 .AddSingleton<WindowsPolicy>()
                 .AddSingleton<ThemeService>()
-                .AddSingleton<UpdateService>()
                 .AddSingleton<StartMenuSearchInterceptor>()
                 .AddSingleton<GlobalShortcutListener>()
                 .AddSingleton<SearchWindow>()
@@ -95,6 +96,7 @@ namespace EverythingToolbar
         public static IServiceCollection AddViewModels(this IServiceCollection services)
         {
             return services
+                .AddSingleton<UpdateViewModel>()
                 .AddTransient<SearchResultsViewModel>()
                 .AddTransient<SearchResultPreviewPaneViewModel>()
                 .AddTransient<SearchBoxViewModel>()

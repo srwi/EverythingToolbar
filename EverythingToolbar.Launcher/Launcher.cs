@@ -276,7 +276,7 @@ namespace EverythingToolbar.Launcher
             {
                 if (createdNew)
                 {
-                    AppServices.Initialize();
+                    AppServices.Initialize(isDeskband: false);
 
                     // Apply saved UI language
                     CultureHelper.ApplyUILanguage(Ioc.Default.GetRequiredService<ISettings>().UILanguage);

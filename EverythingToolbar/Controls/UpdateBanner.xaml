@@ -1,14 +1,16 @@
-﻿<UserControl
+<UserControl
   x:Class="EverythingToolbar.Controls.UpdateBanner"
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:c="clr-namespace:EverythingToolbar.Converters"
   xmlns:controls="clr-namespace:EverythingToolbar.Controls"
   Background="Transparent"
-  Loaded="OnLoaded"
-  Unloaded="OnUnloaded"
-  Visibility="Collapsed">
+  Visibility="{Binding IsBannerVisible, Converter={c:BoolToVisibilityConverter}, FallbackValue=Collapsed}">
   <controls:GenericBanner
-    x:Name="Banner"
+    DismissCommand="{Binding DismissCommand}"
     PrimaryButtonClicked="OnPrimaryButtonClicked"
-    SecondaryButtonClicked="OnSecondaryButtonClicked" />
+    PrimaryButtonText="{Binding PrimaryText}"
+    SecondaryButtonClicked="OnSecondaryButtonClicked"
+    SecondaryButtonText="{Binding SecondaryText}"
+    Text="{Binding StatusText}" />
 </UserControl>

@@ -444,6 +444,9 @@
   <data name="UpdateRestartsExplorer" xml:space="preserve">
     <value>Windows Explorer will be restarted to install it.</value>
   </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>Could not check for updates.</value>
+  </data>
   <data name="UpdateFailed" xml:space="preserve">
     <value>The update could not be installed.</value>
   </data>

@@ -64,7 +64,7 @@ namespace EverythingToolbar.Deskband
             {
                 EnsureDispatcherSynchronizationContext();
 
-                AppServices.Initialize();
+                AppServices.Initialize(isDeskband: true);
 
                 // Apply saved UI language
                 CultureHelper.ApplyUILanguage(Ioc.Default.GetRequiredService<ISettings>().UILanguage);

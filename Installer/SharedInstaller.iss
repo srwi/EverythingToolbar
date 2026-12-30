@@ -68,6 +68,7 @@ var
   SkipInstallTypePage: Boolean;
   ExplorerWasKilled: Boolean;
   RelaunchLauncher: Boolean;
+  UpdatePid: Integer;
   OrigAutoRestartShell: Cardinal;
 
 function IsLauncherSelected: Boolean;
@@ -91,23 +92,31 @@ begin
   Result := GetWindowsVersion >= $0A0055F0;
 end;
 
-procedure KillAppIfRunning;
+function StopHost(const ImageName: String): Boolean;
 var
   ResultCode: Integer;
+  Args: String;
 begin
-  Exec('taskkill.exe', '/F /IM "{#MyAppExeName}"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Args := '/F /IM "' + ImageName + '"';
+  // For in-app updates, only close the initiating host.
+  if UpdatePid > 0 then
+    Args := Args + ' /FI "PID eq ' + IntToStr(UpdatePid) + '"';
+  Result := Exec(ExpandConstant('{sys}\taskkill.exe'), Args, '', SW_HIDE, ewWaitUntilTerminated, ResultCode)
+    and (ResultCode = 0);
 end;
 
 procedure KillExplorerForDeskband;
-var
-  ResultCode: Integer;
 begin
   // Save and disable AutoRestartShell to prevent Windows from auto-restarting Explorer
   if not RegQueryDWordValue(HKLM, 'SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon', 'AutoRestartShell', OrigAutoRestartShell) then
     OrigAutoRestartShell := 1;
   RegWriteDWordValue(HKLM, 'SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon', 'AutoRestartShell', 0);
 
-  Exec('taskkill.exe', '/F /IM explorer.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  if not StopHost('explorer.exe') and (UpdatePid > 0) then
+  begin
+    RegWriteDWordValue(HKLM, 'SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon', 'AutoRestartShell', OrigAutoRestartShell);
+    Exit;
+  end;
   ExplorerWasKilled := True;
   Sleep(1000);
 end;
@@ -200,7 +209,7 @@ end;
 
 function InitializeUninstall: Boolean;
 begin
-  KillAppIfRunning;
+  StopHost('{#MyAppExeName}');
   if IsDeskbandInstalled then
     KillExplorerForDeskband;
   Result := True;
@@ -336,12 +345,27 @@ end;
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
-  RelaunchLauncher := IsInAppUpdate and IsLauncherSelected;
-  // Updating the deskband from within the app must not close a launcher that is installed separately
-  if IsLauncherSelected or not IsInAppUpdate then
-    KillAppIfRunning;
-  if IsDeskbandSelected then
-    KillExplorerForDeskband;
+  if IsInAppUpdate then
+  begin
+    UpdatePid := StrToIntDef(ExpandConstant('{param:updatepid|0}'), 0);
+    if UpdatePid <= 0 then
+    begin
+      Result := 'Missing or invalid update process ID.';
+      Exit;
+    end;
+    if IsLauncherSelected then
+      RelaunchLauncher := StopHost('{#MyAppExeName}')
+    else
+      KillExplorerForDeskband;
+    if not (RelaunchLauncher or ExplorerWasKilled) then
+      Result := 'Could not close the running instance of EverythingToolbar.';
+  end
+  else
+  begin
+    StopHost('{#MyAppExeName}');
+    if IsDeskbandSelected then
+      KillExplorerForDeskband;
+  end;
 end;
 
 procedure DeinitializeSetup;

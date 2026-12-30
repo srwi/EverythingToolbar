@@ -32,7 +32,7 @@
         BorderBrush="{ui:ThemeResource CardStrokeColorDefaultBrush}"
         BorderThickness="1 1 1 1"
         CornerRadius="8,8,8,8">
-        <StackPanel>
+        <StackPanel x:Name="UpdatePanel">
           <controls:SettingItem Title="{x:Static properties:Resources.SettingsCheckForUpdates}" HelpText="{x:Static properties:Resources.SettingsUpdatesHelp}">
             <controls:SettingItem.SettingContent>
               <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
@@ -41,43 +41,27 @@
                   Height="24"
                   Margin="0 0 15 0"
                   IsIndeterminate="True"
-                  Visibility="{Binding UpdateActivityVisible, RelativeSource={RelativeSource AncestorType={x:Type Page}}, Converter={c:BoolToVisibilityConverter}}" />
+                  Visibility="{Binding IsBusy, Converter={c:BoolToVisibilityConverter}}" />
                 <ui:Button
-                  Click="OnCheckForUpdatesClicked"
-                  Content="{x:Static properties:Resources.SettingsCheckNow}"
-                  PreviewMouseLeftButtonDown="OnUpdateButtonMouseDown"
-                  Visibility="{Binding CheckForUpdatesButtonVisible, RelativeSource={RelativeSource AncestorType={x:Type Page}}, Converter={c:BoolToVisibilityConverter}}" />
-                <ui:Button
-                  Click="OnInstallUpdateClicked"
-                  Content="{x:Static properties:Resources.UpdateBannerInstall}"
-                  PreviewMouseLeftButtonDown="OnUpdateButtonMouseDown"
-                  Visibility="{Binding InstallUpdateButtonVisible, RelativeSource={RelativeSource AncestorType={x:Type Page}}, Converter={c:BoolToVisibilityConverter}}" />
-                <ui:Button
-                  Click="OnCancelUpdateClicked"
-                  Content="{x:Static properties:Resources.UpdateBannerCancel}"
-                  PreviewMouseLeftButtonDown="OnUpdateButtonMouseDown"
-                  Visibility="{Binding CancelUpdateButtonVisible, RelativeSource={RelativeSource AncestorType={x:Type Page}}, Converter={c:BoolToVisibilityConverter}}" />
+                  Command="{Binding PrimaryCommand}"
+                  Content="{Binding PrimaryText}"
+                  Visibility="{Binding IsBusy, Converter={c:InvertedBoolToVisibilityConverter}}" />
                 <ui:Button
                   Margin="8 0 0 0"
-                  Click="OnDownloadUpdateClicked"
-                  Content="{x:Static properties:Resources.SettingsDownloadLatestVersion}"
-                  PreviewMouseLeftButtonDown="OnUpdateButtonMouseDown"
-                  Visibility="{Binding DownloadUpdateButtonVisible, RelativeSource={RelativeSource AncestorType={x:Type Page}}, Converter={c:BoolToVisibilityConverter}}" />
-                <ui:ToggleSwitch Margin="15 0 0 0" IsChecked="{Binding Settings.IsUpdateNotificationsEnabled, Mode=TwoWay}" />
+                  Command="{Binding SecondaryCommand}"
+                  Content="{Binding SecondaryText}"
+                  Visibility="{Binding ShowSecondaryInSettings, Converter={c:BoolToVisibilityConverter}}" />
+                <ui:ToggleSwitch Margin="15 0 0 0" IsChecked="{Binding Settings.IsUpdateNotificationsEnabled, RelativeSource={RelativeSource AncestorType={x:Type Page}}, Mode=TwoWay}" />
               </StackPanel>
             </controls:SettingItem.SettingContent>
           </controls:SettingItem>
           <ui:InfoBar
-            Name="NoUpdatesInfoBar"
-            IsOpen="{Binding NoUpdatesBannerOpen, RelativeSource={RelativeSource AncestorType={x:Type Page}}, Mode=TwoWay}"
-            Message="{x:Static properties:Resources.SettingsLatestVersionMessage}" />
-          <ui:InfoBar
             Margin="0 15 0 0"
-            IsClosable="False"
-            IsOpen="True"
-            Message="{Binding Updates.StatusText, RelativeSource={RelativeSource AncestorType={x:Type Page}}}"
-            Severity="{Binding UpdateStatusSeverity, RelativeSource={RelativeSource AncestorType={x:Type Page}}}"
-            Visibility="{Binding UpdateStatusVisible, RelativeSource={RelativeSource AncestorType={x:Type Page}}, Converter={c:BoolToVisibilityConverter}}" />
+            IsClosable="{Binding CanDismissStatus}"
+            IsOpen="{Binding HasStatus, Mode=TwoWay}"
+            Message="{Binding StatusText}"
+            Severity="{Binding Severity}"
+            Visibility="{Binding HasStatus, Converter={c:BoolToVisibilityConverter}}" />
         </StackPanel>
       </Border>
       <ui:TextBlock

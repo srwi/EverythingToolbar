@@ -35,6 +35,12 @@ namespace EverythingToolbar.Controls
             new PropertyMetadata(string.Empty)
         );
 
+        public static readonly DependencyProperty DismissCommandProperty = DependencyProperty.Register(
+            nameof(DismissCommand),
+            typeof(ICommand),
+            typeof(GenericBanner)
+        );
+
         public static readonly DependencyProperty BannerColorProperty = DependencyProperty.Register(
             nameof(BannerColor),
             typeof(Brush),
@@ -73,6 +79,12 @@ namespace EverythingToolbar.Controls
             set => SetValue(SecondaryButtonTextProperty, value);
         }
 
+        public ICommand? DismissCommand
+        {
+            get => (ICommand?)GetValue(DismissCommandProperty);
+            set => SetValue(DismissCommandProperty, value);
+        }
+
         public Brush BannerColor
         {
             get => (Brush)GetValue(BannerColorProperty);
@@ -91,12 +103,6 @@ namespace EverythingToolbar.Controls
         public GenericBanner()
         {
             InitializeComponent();
-        }
-
-        // The buttons change after a click, so the second click of a double click would hit another button
-        private void OnPreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-        {
-            e.Handled = e.ClickCount > 1;
         }
 
         private void OnPrimaryButtonClicked(object sender, RoutedEventArgs e)
