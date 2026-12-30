@@ -108,6 +108,9 @@ namespace EverythingToolbar.App
         bool IsThumbnailsEnabled { get; set; }
 
         [Option(DefaultValue = false)]
+        bool IsExtensionIconsOnly { get; set; }
+
+        [Option(DefaultValue = false)]
         bool IsSystemContextMenuDefault { get; set; }
 
         [Option(DefaultValue = false)]

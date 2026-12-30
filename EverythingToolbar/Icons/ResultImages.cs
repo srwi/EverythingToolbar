@@ -74,6 +74,13 @@ namespace EverythingToolbar.Icons
             if (Volatile.Read(ref _iconClaimed) != 0)
                 return;
 
+            if (Settings.IsExtensionIconsOnly)
+            {
+                Volatile.Write(ref _iconClaimed, 1);
+                Icon ??= IconProvider.GetImage(_result.FullPathAndFileName, _result.IsFile, 32);
+                return;
+            }
+
             if (!_iconInitialized)
             {
                 _iconInitialized = true;
@@ -103,6 +110,13 @@ namespace EverythingToolbar.Icons
                 return;
 
             PreviewImage ??= IconProvider.GetImage(_result.FullPathAndFileName, _result.IsFile, PreviewIconSize);
+
+            if (Settings.IsExtensionIconsOnly)
+            {
+                Volatile.Write(ref _previewClaimed, 1);
+                return;
+            }
+
             IconLoader.EnqueuePreview(this);
         }
 
