@@ -66,33 +66,8 @@ namespace EverythingToolbar.Search
                 return true;
             }
 
-            if (modifiers == ModifierKeys.Control && key == Key.I)
-            {
-                _settings.IsMatchCase = !_settings.IsMatchCase;
+            if (TranslateWindowGesture(key, systemKey, modifiers))
                 return true;
-            }
-            if (modifiers == ModifierKeys.Control && key == Key.B)
-            {
-                _settings.IsMatchWholeWord = !_settings.IsMatchWholeWord;
-                return true;
-            }
-            if (modifiers == ModifierKeys.Control && key == Key.U)
-            {
-                _settings.IsMatchPath = !_settings.IsMatchPath;
-                return true;
-            }
-            if (modifiers == ModifierKeys.Control && key == Key.R)
-            {
-                _settings.IsRegExEnabled = !_settings.IsRegExEnabled;
-                return true;
-            }
-
-            if (modifiers == ModifierKeys.Control && key is >= Key.D0 and <= Key.D9)
-            {
-                var index = key == Key.D0 ? 9 : key - Key.D1;
-                _searchState.SelectFilterFromIndex(index);
-                return true;
-            }
 
             if (key == Key.Tab && modifiers is ModifierKeys.None or ModifierKeys.Shift)
             {
@@ -126,6 +101,61 @@ namespace EverythingToolbar.Search
 
             SyncFocusToSelection();
             return true;
+        }
+
+        public bool TranslateWindowGesture(Key key, Key systemKey, ModifierKeys modifiers)
+        {
+            if (modifiers == ModifierKeys.Control && key == Key.I)
+            {
+                _settings.IsMatchCase = !_settings.IsMatchCase;
+                return true;
+            }
+            if (modifiers == ModifierKeys.Control && key == Key.M)
+            {
+                if (!_settings.IsRegExEnabled)
+                    _settings.IsMatchDiacritics = !_settings.IsMatchDiacritics;
+                return true;
+            }
+            if (modifiers == ModifierKeys.Control && key == Key.B)
+            {
+                if (!_settings.IsRegExEnabled)
+                    _settings.IsMatchWholeWord = !_settings.IsMatchWholeWord;
+                return true;
+            }
+            if (modifiers == ModifierKeys.Control && key == Key.U)
+            {
+                _settings.IsMatchPath = !_settings.IsMatchPath;
+                return true;
+            }
+            if (modifiers == ModifierKeys.Control && key == Key.R)
+            {
+                _settings.IsRegExEnabled = !_settings.IsRegExEnabled;
+                return true;
+            }
+            if (modifiers == ModifierKeys.Control && key == Key.P)
+            {
+                _controller.OpenSettingsWindow();
+                return true;
+            }
+            if ((key == Key.P || systemKey == Key.P) && modifiers == ModifierKeys.Alt)
+            {
+                _settings.IsPreviewPaneEnabled = !_settings.IsPreviewPaneEnabled;
+                return true;
+            }
+            if ((key == Key.D || systemKey == Key.D) && modifiers == ModifierKeys.Alt)
+            {
+                _controller.FocusSearchBox();
+                return true;
+            }
+
+            if (modifiers == ModifierKeys.Control && key is >= Key.D0 and <= Key.D9)
+            {
+                var index = key == Key.D0 ? 9 : key - Key.D1;
+                _searchState.SelectFilterFromIndex(index);
+                return true;
+            }
+
+            return false;
         }
 
         private static bool CanArrowNavigate(ModifierKeys modifiers, bool fromSearchBox) =>

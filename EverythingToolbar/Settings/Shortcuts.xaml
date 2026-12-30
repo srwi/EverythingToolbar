@@ -107,58 +107,21 @@
               </StackPanel>
             </controls:SettingItem.SettingContent>
           </controls:SettingItem>
-          <controls:SettingItem Title="{x:Static properties:Resources.ShortcutOpen}">
-            <controls:SettingItem.SettingContent>
-              <StackPanel Orientation="Horizontal">
-                <ui:Button Content="{x:Static properties:Resources.KeyEnter}" Style="{StaticResource StaticShortcutButtonStyle}" />
-                <ui:TextBlock VerticalAlignment="Center" Text="/" />
-                <ui:Button Content="{x:Static properties:Resources.KeyClick}" Style="{StaticResource StaticShortcutButtonStyle}" />
-              </StackPanel>
-            </controls:SettingItem.SettingContent>
-          </controls:SettingItem>
-          <controls:SettingItem Title="{x:Static properties:Resources.ShortcutOpenPath}">
-            <controls:SettingItem.SettingContent>
-              <StackPanel Orientation="Horizontal">
-                <ui:Button Content="{x:Static properties:Resources.KeyCtrl}" Style="{StaticResource StaticShortcutButtonStyle}" />
-                <ui:TextBlock VerticalAlignment="Center" Text="+" />
-                <ui:Button Content="{x:Static properties:Resources.KeyEnter}" Style="{StaticResource StaticShortcutButtonStyle}" />
-                <ui:TextBlock VerticalAlignment="Center" Text="/" />
-                <ui:Button Content="{x:Static properties:Resources.KeyClick}" Style="{StaticResource StaticShortcutButtonStyle}" />
-              </StackPanel>
-            </controls:SettingItem.SettingContent>
-          </controls:SettingItem>
-          <controls:SettingItem Title="{x:Static properties:Resources.ShortcutOpenInEverything}">
-            <controls:SettingItem.SettingContent>
-              <StackPanel Orientation="Horizontal">
-                <ui:Button Content="{x:Static properties:Resources.KeyShift}" Style="{StaticResource StaticShortcutButtonStyle}" />
-                <ui:TextBlock VerticalAlignment="Center" Text="+" />
-                <ui:Button Content="{x:Static properties:Resources.KeyEnter}" Style="{StaticResource StaticShortcutButtonStyle}" />
-                <ui:TextBlock VerticalAlignment="Center" Text="/" />
-                <ui:Button Content="{x:Static properties:Resources.KeyClick}" Style="{StaticResource StaticShortcutButtonStyle}" />
-              </StackPanel>
-            </controls:SettingItem.SettingContent>
-          </controls:SettingItem>
-          <controls:SettingItem Title="{x:Static properties:Resources.ShortcutRunAsAdmin}">
-            <controls:SettingItem.SettingContent>
-              <StackPanel Orientation="Horizontal">
-                <ui:Button Content="{x:Static properties:Resources.KeyCtrl}" Style="{StaticResource StaticShortcutButtonStyle}" />
-                <ui:TextBlock VerticalAlignment="Center" Text="+" />
-                <ui:Button Content="{x:Static properties:Resources.KeyShift}" Style="{StaticResource StaticShortcutButtonStyle}" />
-                <ui:TextBlock VerticalAlignment="Center" Text="+" />
-                <ui:Button Content="{x:Static properties:Resources.KeyEnter}" Style="{StaticResource StaticShortcutButtonStyle}" />
-                <ui:TextBlock VerticalAlignment="Center" Text="/" />
-                <ui:Button Content="{x:Static properties:Resources.KeyClick}" Style="{StaticResource StaticShortcutButtonStyle}" />
-              </StackPanel>
-            </controls:SettingItem.SettingContent>
-          </controls:SettingItem>
-          <controls:SettingItem Title="{x:Static properties:Resources.ShortcutFileProperties}">
+          <controls:SettingItem Title="{x:Static properties:Resources.ShortcutFocusSearchBox}">
             <controls:SettingItem.SettingContent>
               <StackPanel Orientation="Horizontal">
                 <ui:Button Content="{x:Static properties:Resources.KeyAlt}" Style="{StaticResource StaticShortcutButtonStyle}" />
                 <ui:TextBlock VerticalAlignment="Center" Text="+" />
-                <ui:Button Content="{x:Static properties:Resources.KeyEnter}" Style="{StaticResource StaticShortcutButtonStyle}" />
-                <ui:TextBlock VerticalAlignment="Center" Text="/" />
-                <ui:Button Content="{x:Static properties:Resources.KeyClick}" Style="{StaticResource StaticShortcutButtonStyle}" />
+                <ui:Button Content="D" Style="{StaticResource StaticShortcutButtonStyle}" />
+              </StackPanel>
+            </controls:SettingItem.SettingContent>
+          </controls:SettingItem>
+          <controls:SettingItem Title="{x:Static properties:Resources.ShortcutTogglePreviewPane}">
+            <controls:SettingItem.SettingContent>
+              <StackPanel Orientation="Horizontal">
+                <ui:Button Content="{x:Static properties:Resources.KeyAlt}" Style="{StaticResource StaticShortcutButtonStyle}" />
+                <ui:TextBlock VerticalAlignment="Center" Text="+" />
+                <ui:Button Content="P" Style="{StaticResource StaticShortcutButtonStyle}" />
               </StackPanel>
             </controls:SettingItem.SettingContent>
           </controls:SettingItem>
@@ -168,17 +131,6 @@
                 <ui:Button Content="{x:Static properties:Resources.KeyShift}" Style="{StaticResource StaticShortcutButtonStyle}" />
                 <ui:TextBlock VerticalAlignment="Center" Text="+" />
                 <ui:Button Content="{x:Static properties:Resources.KeyRightClick}" Style="{StaticResource StaticShortcutButtonStyle}" />
-              </StackPanel>
-            </controls:SettingItem.SettingContent>
-          </controls:SettingItem>
-          <controls:SettingItem Title="{x:Static properties:Resources.ShortcutCopyFullPath}">
-            <controls:SettingItem.SettingContent>
-              <StackPanel Orientation="Horizontal">
-                <ui:Button Content="{x:Static properties:Resources.KeyCtrl}" Style="{StaticResource StaticShortcutButtonStyle}" />
-                <ui:TextBlock VerticalAlignment="Center" Text="+" />
-                <ui:Button Content="{x:Static properties:Resources.KeyShift}" Style="{StaticResource StaticShortcutButtonStyle}" />
-                <ui:TextBlock VerticalAlignment="Center" Text="+" />
-                <ui:Button Content="C" Style="{StaticResource StaticShortcutButtonStyle}" />
               </StackPanel>
             </controls:SettingItem.SettingContent>
           </controls:SettingItem>

@@ -499,16 +499,22 @@ namespace EverythingToolbar.Controls
             {
                 _viewModel.ShowSelectedWindowsContextMenu();
                 e.Handled = true;
+                return;
+            }
+
+            if (Resources["ListViewItemContextMenu"] is ContextMenu contextMenu)
+            {
+                UpdateRunAsAdminVisibility(contextMenu);
             }
         }
 
-        private void OnContextMenuOpened(object sender, RoutedEventArgs e)
+        private void UpdateRunAsAdminVisibility(ContextMenu contextMenu)
         {
             if (SelectedSearchResult == null)
                 return;
 
-            MenuItem? runAsAdminItem = (sender as ContextMenu)
-                ?.Items.OfType<MenuItem>()
+            MenuItem? runAsAdminItem = contextMenu
+                .Items.OfType<MenuItem>()
                 .FirstOrDefault(mi => mi.Name == "OpenAsAdminMenuItem");
             if (runAsAdminItem == null)
                 return;

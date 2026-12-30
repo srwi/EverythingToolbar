@@ -1697,15 +1697,6 @@ namespace EverythingToolbar.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Copy full path to clipboard.
-        /// </summary>
-        public static string ShortcutCopyFullPath {
-            get {
-                return ResourceManager.GetString("ShortcutCopyFullPath", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Cycle through filters.
         /// </summary>
         public static string ShortcutCycleFilters {
@@ -1715,11 +1706,11 @@ namespace EverythingToolbar.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to File properties.
+        ///   Looks up a localized string similar to Focus and select search box.
         /// </summary>
-        public static string ShortcutFileProperties {
+        public static string ShortcutFocusSearchBox {
             get {
-                return ResourceManager.GetString("ShortcutFileProperties", resourceCulture);
+                return ResourceManager.GetString("ShortcutFocusSearchBox", resourceCulture);
             }
         }
         
@@ -1742,33 +1733,6 @@ namespace EverythingToolbar.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Open.
-        /// </summary>
-        public static string ShortcutOpen {
-            get {
-                return ResourceManager.GetString("ShortcutOpen", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Open in Everything.
-        /// </summary>
-        public static string ShortcutOpenInEverything {
-            get {
-                return ResourceManager.GetString("ShortcutOpenInEverything", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Open path.
-        /// </summary>
-        public static string ShortcutOpenPath {
-            get {
-                return ResourceManager.GetString("ShortcutOpenPath", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Open system context menu.
         /// </summary>
         public static string ShortcutOpenSystemContextMenu {
@@ -1787,20 +1751,20 @@ namespace EverythingToolbar.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Run as admin.
-        /// </summary>
-        public static string ShortcutRunAsAdmin {
-            get {
-                return ResourceManager.GetString("ShortcutRunAsAdmin", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Select filter.
         /// </summary>
         public static string ShortcutSelectFilter {
             get {
                 return ResourceManager.GetString("ShortcutSelectFilter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Toggle preview pane.
+        /// </summary>
+        public static string ShortcutTogglePreviewPane {
+            get {
+                return ResourceManager.GetString("ShortcutTogglePreviewPane", resourceCulture);
             }
         }
         
@@ -2255,29 +2219,11 @@ namespace EverythingToolbar.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Click.
-        /// </summary>
-        public static string KeyClick {
-            get {
-                return ResourceManager.GetString("KeyClick", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Right Click.
         /// </summary>
         public static string KeyRightClick {
             get {
                 return ResourceManager.GetString("KeyRightClick", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Enter.
-        /// </summary>
-        public static string KeyEnter {
-            get {
-                return ResourceManager.GetString("KeyEnter", resourceCulture);
             }
         }
         

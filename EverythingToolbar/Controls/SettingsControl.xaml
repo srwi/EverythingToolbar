@@ -122,23 +122,27 @@
           <MenuItem
             b:MenuAccessKeys.PreferredKey="C"
             Header="{x:Static properties:Resources.SettingsMatchCase}"
+            InputGestureText="Ctrl+I"
             IsCheckable="True"
             IsChecked="{Binding Settings.IsMatchCase, Mode=TwoWay}" />
           <MenuItem
             b:MenuAccessKeys.PreferredKey="D"
             Header="{x:Static properties:Resources.SettingsMatchDiacritics}"
+            InputGestureText="Ctrl+M"
             IsCheckable="True"
             IsChecked="{Binding Settings.IsMatchDiacritics, Mode=TwoWay}"
             IsEnabled="{Binding Settings.IsRegExEnabled, Mode=OneWay, TargetNullValue=True, Converter={converters:NotConverter}}" />
           <MenuItem
             b:MenuAccessKeys.PreferredKey="W"
             Header="{x:Static properties:Resources.SettingsMatchWholeWord}"
+            InputGestureText="Ctrl+B"
             IsCheckable="True"
             IsChecked="{Binding Settings.IsMatchWholeWord, Mode=TwoWay}"
             IsEnabled="{Binding Settings.IsRegExEnabled, Mode=OneWay, TargetNullValue=True, Converter={converters:NotConverter}}" />
           <MenuItem
             b:MenuAccessKeys.PreferredKey="P"
             Header="{x:Static properties:Resources.SettingsMatchPath}"
+            InputGestureText="Ctrl+U"
             IsCheckable="True"
             IsChecked="{Binding Settings.IsMatchPath, Mode=TwoWay}" />
           <Separator />
@@ -174,6 +178,7 @@
           <MenuItem
             b:MenuAccessKeys.PreferredKey="R"
             Header="{x:Static properties:Resources.SettingsRegularExpressions}"
+            InputGestureText="Ctrl+R"
             IsCheckable="True"
             IsChecked="{Binding Settings.IsRegExEnabled, Mode=TwoWay}" />
           <Separator />
@@ -181,7 +186,8 @@
             b:MenuAccessKeys.PreferredKey="E"
             Click="OpenSettingsWindow"
             Header="{x:Static properties:Resources.SettingsPreferences}"
-            Icon="&#xE713;" />
+            Icon="&#xE713;"
+            InputGestureText="Ctrl+P" />
         </ContextMenu>
       </Button.ContextMenu>
     </Button>

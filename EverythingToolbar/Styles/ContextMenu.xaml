@@ -32,8 +32,7 @@
                   MinWidth="28"
                   SharedSizeGroup="MenuItemIconColumnGroup" />
                 <ColumnDefinition Width="Auto" SharedSizeGroup="MenuTextColumnGroup" />
-                <ColumnDefinition Width="Auto" SharedSizeGroup="MenuItemIGTColumnGroup" />
-                <ColumnDefinition x:Name="Col3" Width="20" />
+                <ColumnDefinition Width="*" />
               </Grid.ColumnDefinitions>
               <ContentPresenter
                 x:Name="Icon"
@@ -59,24 +58,29 @@
               <ContentPresenter
                 x:Name="HeaderHost"
                 Grid.Column="1"
-                Margin="7 0 0 0"
+                Margin="7 0 10 0"
                 VerticalAlignment="Center"
                 ContentSource="Header"
                 RecognizesAccessKey="True" />
               <ContentPresenter
                 x:Name="IGTHost"
                 Grid.Column="2"
-                Margin="8 1 8 1"
+                Margin="8 1 6 1"
+                HorizontalAlignment="Left"
                 VerticalAlignment="Center"
-                ContentSource="InputGestureText" />
+                ContentSource="InputGestureText"
+                Opacity="0.7"
+                TextElement.FontSize="12"
+                TextElement.FontWeight="Normal" />
               <Grid
                 x:Name="ArrowPanel"
-                Grid.Column="3"
-                Margin="4 0 0 0"
+                Grid.Column="2"
+                Margin="4 0 6 0"
+                HorizontalAlignment="Right"
                 VerticalAlignment="Center">
                 <Path
                   x:Name="ArrowPanelPath"
-                  HorizontalAlignment="Left"
+                  HorizontalAlignment="Right"
                   VerticalAlignment="Center"
                   Data="M0,0 L6,6 L0,12"
                   Stroke="{TemplateBinding Foreground}"
@@ -126,7 +130,6 @@
             <Trigger Property="Role" Value="TopLevelHeader">
               <Setter Property="Padding" Value="6 1 6 1" />
               <Setter TargetName="Col0" Property="MinWidth" Value="0" />
-              <Setter TargetName="Col3" Property="Width" Value="Auto" />
               <Setter TargetName="Icon" Property="Visibility" Value="Collapsed" />
               <Setter TargetName="GlyphPanel" Property="Visibility" Value="Collapsed" />
               <Setter TargetName="IGTHost" Property="Visibility" Value="Collapsed" />

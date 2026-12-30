@@ -3,7 +3,6 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using EverythingToolbar.Core.Data;
-using EverythingToolbar.Settings;
 using EverythingToolbar.ViewModels;
 
 namespace EverythingToolbar.Controls
@@ -23,21 +22,8 @@ namespace EverythingToolbar.Controls
 
         private void OpenSettingsWindow(object sender, RoutedEventArgs e)
         {
-            if (Window.GetWindow(this) is not SearchWindow searchWindow)
-                return;
-
-            if (searchWindow.OwnedSettingsWindow is { } existing)
-            {
-                if (existing.WindowState == WindowState.Minimized)
-                    existing.WindowState = WindowState.Normal;
-
-                existing.Activate();
-                return;
-            }
-
-            // An owned window inherits its owner's topmost Z order.
-            searchWindow.Topmost = false;
-            new SettingsWindow { Owner = searchWindow }.Show();
+            if (Window.GetWindow(this) is SearchWindow searchWindow)
+                searchWindow.OpenSettingsWindow();
         }
 
         private void OnSortByMenuOpened(object sender, RoutedEventArgs e)

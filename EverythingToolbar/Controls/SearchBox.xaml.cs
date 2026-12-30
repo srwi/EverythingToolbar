@@ -199,6 +199,12 @@ namespace EverythingToolbar.Controls
 
         public new void Focus()
         {
+            if (TextBox.IsKeyboardFocused)
+            {
+                TextBox.SelectAll();
+                return;
+            }
+
             if (PresentationSource.FromVisual(TextBox) is HwndSource hwnd)
             {
                 NativeMethods.ForciblySetForegroundWindow(hwnd.Handle);

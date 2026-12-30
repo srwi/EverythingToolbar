@@ -116,6 +116,8 @@ namespace EverythingToolbar.Services
 
         public void FocusSelectedResult() => RunOnUi(() => _focusSelectedResult?.Invoke());
 
+        public void OpenSettingsWindow() => RunOnUi(() => Window.OpenSettingsWindow());
+
         public void PreWarm() => RunOnUi(() => Window.PreWarm());
 
         public void NotifyFocusLostToOutside() =>

@@ -68,23 +68,27 @@
         <MenuItem
           b:MenuAccessKeys.PreferredKey="C"
           Header="{x:Static properties:Resources.SettingsMatchCase}"
+          InputGestureText="Ctrl+I"
           IsCheckable="True"
           IsChecked="{Binding Settings.IsMatchCase, Mode=TwoWay}" />
         <MenuItem
           b:MenuAccessKeys.PreferredKey="D"
           Header="{x:Static properties:Resources.SettingsMatchDiacritics}"
+          InputGestureText="Ctrl+M"
           IsCheckable="True"
           IsChecked="{Binding Settings.IsMatchDiacritics, Mode=TwoWay}"
           IsEnabled="{Binding Settings.IsRegExEnabled, Mode=OneWay, TargetNullValue=True, Converter={c:NotConverter}}" />
         <MenuItem
           b:MenuAccessKeys.PreferredKey="W"
           Header="{x:Static properties:Resources.SettingsMatchWholeWord}"
+          InputGestureText="Ctrl+B"
           IsCheckable="True"
           IsChecked="{Binding Settings.IsMatchWholeWord, Mode=TwoWay}"
           IsEnabled="{Binding Settings.IsRegExEnabled, Mode=OneWay, TargetNullValue=True, Converter={c:NotConverter}}" />
         <MenuItem
           b:MenuAccessKeys.PreferredKey="P"
           Header="{x:Static properties:Resources.SettingsMatchPath}"
+          InputGestureText="Ctrl+U"
           IsCheckable="True"
           IsChecked="{Binding Settings.IsMatchPath, Mode=TwoWay}" />
         <Separator />
@@ -120,6 +124,7 @@
         <MenuItem
           b:MenuAccessKeys.PreferredKey="R"
           Header="{x:Static properties:Resources.SettingsRegularExpressions}"
+          InputGestureText="Ctrl+R"
           IsCheckable="True"
           IsChecked="{Binding Settings.IsRegExEnabled, Mode=TwoWay}" />
         <Separator />
@@ -127,17 +132,20 @@
           b:MenuAccessKeys.PreferredKey="T"
           Click="OnCutClicked"
           Header="{x:Static properties:Resources.ContextMenuCut}"
-          Icon="&#xE8C6;" />
+          Icon="&#xE8C6;"
+          InputGestureText="Ctrl+X" />
         <MenuItem
           b:MenuAccessKeys.PreferredKey="O"
           Click="OnCopyClicked"
           Header="{x:Static properties:Resources.ContextMenuCopy}"
-          Icon="&#xE8C8;" />
+          Icon="&#xE8C8;"
+          InputGestureText="Ctrl+C" />
         <MenuItem
           b:MenuAccessKeys.PreferredKey="A"
           Click="OnPasteClicked"
           Header="{x:Static properties:Resources.ContextMenuPaste}"
-          Icon="&#xE77F;" />
+          Icon="&#xE77F;"
+          InputGestureText="Ctrl+V" />
       </ContextMenu>
     </TextBox.ContextMenu>
   </TextBox>

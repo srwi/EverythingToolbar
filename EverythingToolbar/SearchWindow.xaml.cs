@@ -65,10 +65,8 @@ namespace EverythingToolbar
 
         private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
         {
-            if (e.Key is >= Key.D0 and <= Key.D9 && Keyboard.Modifiers == ModifierKeys.Control)
+            if (_viewModel.TryHandleWindowGesture(e.Key, e.SystemKey, Keyboard.Modifiers))
             {
-                var index = e.Key == Key.D0 ? 9 : e.Key - Key.D1;
-                _viewModel.SelectFilterFromIndex(index);
                 e.Handled = true;
             }
             else if (e.Key == Key.Escape)
@@ -161,6 +159,22 @@ namespace EverythingToolbar
         }
 
         internal SettingsWindow? OwnedSettingsWindow => OwnedWindows.OfType<SettingsWindow>().FirstOrDefault();
+
+        internal void OpenSettingsWindow()
+        {
+            if (OwnedSettingsWindow is { } existing)
+            {
+                if (existing.WindowState == WindowState.Minimized)
+                    existing.WindowState = WindowState.Normal;
+
+                existing.Activate();
+                return;
+            }
+
+            // An owned window inherits its owner's topmost Z order.
+            Topmost = false;
+            new SettingsWindow { Owner = this }.Show();
+        }
 
         protected override void OnActivated(EventArgs e)
         {

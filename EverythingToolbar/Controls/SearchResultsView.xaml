@@ -19,26 +19,26 @@
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/EverythingToolbar;component/Styles/DetailsView.xaml" />
       </ResourceDictionary.MergedDictionaries>
-      <ContextMenu
-        x:Key="ListViewItemContextMenu"
-        b:MenuAccessKeys.Enabled="True"
-        Opened="OnContextMenuOpened">
+      <ContextMenu x:Key="ListViewItemContextMenu" b:MenuAccessKeys.Enabled="True">
         <MenuItem
           b:MenuAccessKeys.PreferredKey="O"
           Click="Open"
           FontWeight="Bold"
-          Header="{x:Static properties:Resources.ContextMenuOpen}" />
+          Header="{x:Static properties:Resources.ContextMenuOpen}"
+          InputGestureText="Enter" />
         <MenuItem
           b:MenuAccessKeys.PreferredKey="P"
           Click="OpenFilePath"
           Header="{x:Static properties:Resources.ContextMenuOpenPath}"
-          Icon="&#xE838;" />
+          Icon="&#xE838;"
+          InputGestureText="Ctrl+Enter" />
         <MenuItem
           x:Name="OpenAsAdminMenuItem"
           b:MenuAccessKeys.PreferredKey="A"
           Click="RunAsAdmin"
           Header="{x:Static properties:Resources.ContextMenuRunAsAdmin}"
-          Icon="&#xE7EF;" />
+          Icon="&#xE7EF;"
+          InputGestureText="Ctrl+Shift+Enter" />
         <MenuItem
           b:MenuAccessKeys.PreferredKey="W"
           Header="{x:Static properties:Resources.ContextMenuOpenWith}"
@@ -55,12 +55,14 @@
           b:MenuAccessKeys.PreferredKey="E"
           Click="ShowInEverything"
           Header="{x:Static properties:Resources.ContextMenuShowInEverything}"
-          Icon="&#xF78B;" />
+          Icon="&#xF78B;"
+          InputGestureText="Shift+Enter" />
         <Separator />
         <MenuItem
           b:MenuAccessKeys.PreferredKey="F"
           Click="CopyPathToClipBoard"
-          Header="{x:Static properties:Resources.ContextMenuCopyFullName}" />
+          Header="{x:Static properties:Resources.ContextMenuCopyFullName}"
+          InputGestureText="Ctrl+Shift+C" />
         <MenuItem
           b:MenuAccessKeys.PreferredKey="N"
           Click="CopyFileNameToClipboard"
@@ -69,12 +71,14 @@
           b:MenuAccessKeys.PreferredKey="C"
           Click="CopyFile"
           Header="{x:Static properties:Resources.ContextMenuCopyFile}"
-          Icon="&#xE8C8;" />
+          Icon="&#xE8C8;"
+          InputGestureText="Ctrl+C" />
         <MenuItem
           b:MenuAccessKeys.PreferredKey="R"
           Click="ShowFileProperties"
           Header="{x:Static properties:Resources.ContextMenuProperties}"
-          Icon="&#xE946;" />
+          Icon="&#xE946;"
+          InputGestureText="Alt+Enter" />
         <Separator />
         <MenuItem
           b:MenuAccessKeys.PreferredKey="M"
