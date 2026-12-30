@@ -44,6 +44,15 @@ namespace EverythingToolbar.App.Services
             serializer.Serialize(writer, rules);
         }
 
+        public List<Rule> GetMatchingActions(SearchResult? searchResult)
+        {
+            List<Rule> rules = Load();
+            if (searchResult == null)
+                return rules;
+
+            return rules.FindAll(r => r.Matches(searchResult, requireExpression: false));
+        }
+
         public bool TryRun(SearchResult? searchResult, string command = "")
         {
             if (searchResult == null)
@@ -51,13 +60,9 @@ namespace EverythingToolbar.App.Services
 
             if (settings.IsAutoApplyCustomActions && string.IsNullOrEmpty(command))
             {
-                foreach (var r in Load())
+                foreach (Rule r in Load())
                 {
-                    var regexCond = r.IsExpressionMatch(searchResult.FullPathAndFileName);
-                    var typeCond =
-                        searchResult.IsFile && r.Type != FileType.Folder
-                        || !searchResult.IsFile && r.Type != FileType.File;
-                    if (regexCond && typeCond)
+                    if (r.Matches(searchResult, requireExpression: true))
                     {
                         command = r.Command;
                         break; // First matching rule wins

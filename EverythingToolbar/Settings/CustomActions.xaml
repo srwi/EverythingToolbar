@@ -66,10 +66,7 @@
         BorderBrush="{ui:ThemeResource CardStrokeColorDefaultBrush}"
         BorderThickness="1 1 1 0"
         CornerRadius="8, 8, 0, 0">
-        <CheckBox
-          Name="AutoApplyCustomActionsCheckbox"
-          Click="CheckBox_Click"
-          Content="{x:Static properties:Resources.CustomActionsAutoApply}" />
+        <CheckBox Name="AutoApplyCustomActionsCheckbox" Content="{x:Static properties:Resources.CustomActionsAutoApply}" />
       </Border>
       <Border
         Padding="16"
@@ -131,7 +128,6 @@
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
               <DataGridTextColumn
-                x:Name="ExpressionColumn"
                 Width="2.5*"
                 Binding="{Binding Expression}"
                 Header="{x:Static properties:Resources.CustomActionsRegularExpression}">

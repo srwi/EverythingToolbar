@@ -377,9 +377,9 @@ namespace EverythingToolbar.Controls
             _viewModel.ShowSelectedWindowsContextMenu();
         }
 
-        private void OnOpenWithMenuLoaded(object sender, RoutedEventArgs e)
+        private void OnOpenWithSubmenuOpened(object sender, RoutedEventArgs e)
         {
-            if (sender is not MenuItem menuItem)
+            if (sender is not MenuItem menuItem || SelectedSearchResult == null)
                 return;
 
             // Remove previously injected custom-action items (everything before the static separator),
@@ -387,7 +387,7 @@ namespace EverythingToolbar.Controls
             while (menuItem.Items.Count > 0 && menuItem.Items[0] is not Separator)
                 menuItem.Items.RemoveAt(0);
 
-            List<Rule> actions = _viewModel.LoadCustomActions();
+            List<Rule> actions = _viewModel.GetMatchingCustomActions(SelectedSearchResult);
 
             if (actions.Count == 0)
             {
@@ -503,14 +503,14 @@ namespace EverythingToolbar.Controls
             if (SelectedSearchResult == null)
                 return;
 
-            var runAsAdminItem = (sender as ContextMenu)
+            MenuItem? runAsAdminItem = (sender as ContextMenu)
                 ?.Items.OfType<MenuItem>()
                 .FirstOrDefault(mi => mi.Name == "OpenAsAdminMenuItem");
             if (runAsAdminItem == null)
                 return;
 
             string[] extensions = [".exe", ".bat", ".cmd"];
-            var isExecutable =
+            bool isExecutable =
                 SelectedSearchResult.IsFile
                 && extensions.Any(ext =>
                     SelectedSearchResult.FullPathAndFileName.EndsWith(ext, StringComparison.OrdinalIgnoreCase)

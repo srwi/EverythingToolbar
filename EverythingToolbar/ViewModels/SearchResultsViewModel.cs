@@ -64,7 +64,7 @@ namespace EverythingToolbar.ViewModels
 
         public void ShowSelectedInEverything() => _commands.ShowSelectedInEverything();
 
-        public List<Rule> LoadCustomActions() => _customActions.Load();
+        public List<Rule> GetMatchingCustomActions(SearchResult? item) => _customActions.GetMatchingActions(item);
 
         public bool TryRunCustomAction(SearchResult item, string command = "") => _customActions.TryRun(item, command);
     }

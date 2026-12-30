@@ -2,6 +2,7 @@ using System;
 using System.Text.RegularExpressions;
 using System.Xml.Serialization;
 using CommunityToolkit.Mvvm.ComponentModel;
+using EverythingToolbar.Core.Data;
 
 namespace EverythingToolbar.App.Data
 {
@@ -48,7 +49,20 @@ namespace EverythingToolbar.App.Data
 
         public bool ExpressionValid => _expressionValid;
 
-        public bool IsExpressionMatch(string input)
+        public bool Matches(SearchResult searchResult, bool requireExpression = false)
+        {
+            if (!IsTypeMatch(searchResult.IsFile))
+                return false;
+
+            if (string.IsNullOrEmpty(Expression))
+                return !requireExpression;
+
+            return IsExpressionMatch(searchResult.FullPathAndFileName);
+        }
+
+        private bool IsTypeMatch(bool isFile) => isFile ? Type != FileType.Folder : Type != FileType.File;
+
+        private bool IsExpressionMatch(string input)
         {
             if (string.IsNullOrEmpty(Expression) || input == null)
                 return false;
