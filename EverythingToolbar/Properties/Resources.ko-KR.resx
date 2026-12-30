@@ -444,6 +444,9 @@
   <data name="UpdateRestartsExplorer" xml:space="preserve">
     <value>Windows Explorer will be restarted to install it.</value>
   </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>Could not check for updates.</value>
+  </data>
   <data name="UpdateFailed" xml:space="preserve">
     <value>The update could not be installed.</value>
   </data>
@@ -498,23 +501,11 @@
   <data name="ShortcutNavigateHistory" xml:space="preserve">
     <value>검색 기록 탐색 (활성화된 경우)</value>
   </data>
-  <data name="ShortcutOpen" xml:space="preserve">
-    <value>열기</value>
+  <data name="ShortcutFocusSearchBox" xml:space="preserve">
+    <value>Focus and select search box</value>
   </data>
-  <data name="ShortcutOpenPath" xml:space="preserve">
-    <value>경로 열기</value>
-  </data>
-  <data name="ShortcutOpenInEverything" xml:space="preserve">
-    <value>Everything에서 열기</value>
-  </data>
-  <data name="ShortcutRunAsAdmin" xml:space="preserve">
-    <value>관리자로 실행</value>
-  </data>
-  <data name="ShortcutFileProperties" xml:space="preserve">
-    <value>파일 속성</value>
-  </data>
-  <data name="ShortcutCopyFullPath" xml:space="preserve">
-    <value>클립보드에 전체 경로 복사</value>
+  <data name="ShortcutTogglePreviewPane" xml:space="preserve">
+    <value>Toggle preview pane</value>
   </data>
   <data name="ShortcutCycleFilters" xml:space="preserve">
     <value>필터 순환</value>
@@ -846,14 +837,8 @@
   <data name="CustomActionsTypeFolder" xml:space="preserve">
     <value>폴더</value>
   </data>
-  <data name="KeyClick" xml:space="preserve">
-    <value>클릭</value>
-  </data>
   <data name="KeyRightClick" xml:space="preserve">
     <value>오른쪽 클릭</value>
-  </data>
-  <data name="KeyEnter" xml:space="preserve">
-    <value>입력</value>
   </data>
   <data name="KeySpace" xml:space="preserve">
     <value>스페이스</value>
