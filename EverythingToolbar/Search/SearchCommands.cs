@@ -147,6 +147,11 @@ namespace EverythingToolbar.Search
                 _controller.FocusSearchBox();
                 return true;
             }
+            if (key == Key.F5 && modifiers == ModifierKeys.None)
+            {
+                _session.Refresh();
+                return true;
+            }
 
             if (modifiers == ModifierKeys.Control && key is >= Key.D0 and <= Key.D9)
             {

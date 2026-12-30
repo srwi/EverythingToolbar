@@ -201,8 +201,21 @@ namespace EverythingToolbar.Controls
             return null;
         }
 
-        private void OnResultsReset()
+        private void OnResultsReset(bool preservePosition)
         {
+            if (preservePosition)
+            {
+                int savedIndex = _viewModel.Session.SelectedIndex;
+                Dispatcher.BeginInvoke(() =>
+                {
+                    int totalCount = _viewModel.Session.TotalCount;
+                    int restoredIndex = savedIndex >= 0 && totalCount > 0 ? Math.Min(savedIndex, totalCount - 1) : -1;
+                    _lastScrolledIndex = restoredIndex;
+                    _viewModel.Session.SelectedIndex = restoredIndex;
+                });
+                return;
+            }
+
             _lastScrolledIndex = -1;
             GetListScrollViewer()?.ScrollToTop();
             Dispatcher.BeginInvoke(_viewModel.Session.AutoSelect);

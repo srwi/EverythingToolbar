@@ -60,6 +60,7 @@ EverythingToolbar works seamlessly on Windows 10 and Windows 11. On Windows 11 t
 | <kbd>Ctrl</kbd> + <kbd>↑</kbd> / <kbd>↓</kbd>  | Navigate search history (if enabled) |
 | <kbd>Alt</kbd> + <kbd>D</kbd>                  | Focus and select search box          |
 | <kbd>Alt</kbd> + <kbd>P</kbd>                  | Toggle preview pane                  |
+| <kbd>F5</kbd>                                  | Refresh search results               |
 | <kbd>Shift</kbd> + <kbd>Right Click</kbd>      | Open system context menu             |
 | (<kbd>Shift</kbd> +) <kbd>Tab</kbd>            | Cycle through filters                |
 | <kbd>Ctrl</kbd> + <kbd>0-9</kbd>               | Select filter by number              |

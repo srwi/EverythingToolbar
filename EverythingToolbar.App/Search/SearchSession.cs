@@ -18,6 +18,7 @@ namespace EverythingToolbar.App.Search
 
         private VirtualizingCollection<SearchResult>? _collection;
         private bool _started;
+        private bool _isRefreshing;
 
         public SearchSession(SearchState searchState, IEverythingClient everythingClient, ISettings settings)
         {
@@ -34,7 +35,7 @@ namespace EverythingToolbar.App.Search
 
         public bool IsBusy => _collection is { IsBusy: true };
 
-        public event Action? ResultsReset;
+        public event Action<bool>? ResultsReset;
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(SelectedResult))]
@@ -157,6 +158,12 @@ namespace EverythingToolbar.App.Search
             Rebuild();
         }
 
+        public void Refresh()
+        {
+            _isRefreshing = true;
+            Rebuild();
+        }
+
         private void Rebuild()
         {
             if (!_started)
@@ -202,9 +209,11 @@ namespace EverythingToolbar.App.Search
                 return;
 
             TotalCount = _collection?.Count ?? 0;
+            bool isRefreshing = _isRefreshing;
+            _isRefreshing = false;
             OnPropertyChanged(nameof(TotalCount));
             OnPropertyChanged(nameof(SelectedResult));
-            ResultsReset?.Invoke();
+            ResultsReset?.Invoke(isRefreshing);
         }
 
         private void OnCollectionPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -213,7 +222,11 @@ namespace EverythingToolbar.App.Search
                 OnPropertyChanged(nameof(IsBusy));
         }
 
-        private void OnSearchStateChanged(object? sender, PropertyChangedEventArgs e) => Rebuild();
+        private void OnSearchStateChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            _isRefreshing = false;
+            Rebuild();
+        }
 
         private void ReleaseCollection()
         {
