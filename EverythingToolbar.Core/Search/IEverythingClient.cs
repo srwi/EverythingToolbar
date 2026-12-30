@@ -8,6 +8,8 @@ namespace EverythingToolbar.Core.Search
 {
     public interface IEverythingClient
     {
+        IResultChangeSource? ResultChanges => null;
+
         Task<int> QueryCountAsync(SearchQuery query, int pageSize, CancellationToken cancellationToken);
 
         // Canceling means the query was superseded: it returns 0 rather than throwing, and callers
@@ -37,5 +39,15 @@ namespace EverythingToolbar.Core.Search
         void IncrementRunCount(string path);
 
         bool GetIsFastSort(SortBy sortBy, bool descending);
+    }
+
+    public interface IResultChangeSource
+    {
+        // Returns the new total and the requested page, or null if there is no update.
+        Task<(int Count, IList<SearchResult> Items)?> FetchChangesAsync(
+            SearchQuery query,
+            int startIndex,
+            int pageSize
+        );
     }
 }

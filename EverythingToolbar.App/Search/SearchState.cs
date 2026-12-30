@@ -28,6 +28,7 @@ namespace EverythingToolbar.App.Search
         public bool IsIgnoreWhitespace => _settings.IsIgnoreWhitespace;
         public bool IsRegExEnabled => _settings.IsRegExEnabled;
         public bool IsHideResultOmissions => _settings.IsHideResultOmissions;
+        public bool IsAutoRefreshResults => _settings.IsAutoRefreshResults;
 
         private bool _useSettingsSortKey;
         private bool _useSettingsSortDirection;
@@ -223,7 +224,8 @@ namespace EverythingToolbar.App.Search
                 IsMatchPath,
                 IsMatchWholeWord,
                 IsRegExEnabled,
-                IsHideResultOmissions
+                IsHideResultOmissions,
+                TrackChanges: IsAutoRefreshResults
             );
         }
 
@@ -260,6 +262,9 @@ namespace EverythingToolbar.App.Search
                     break;
                 case nameof(ISettings.IsHideResultOmissions):
                     OnPropertyChanged(nameof(IsHideResultOmissions));
+                    break;
+                case nameof(ISettings.IsAutoRefreshResults):
+                    OnPropertyChanged(nameof(IsAutoRefreshResults));
                     break;
                 case nameof(ISettings.SortBy) when !_isSettingSort:
                     OnPropertyChanged(nameof(SortBy));

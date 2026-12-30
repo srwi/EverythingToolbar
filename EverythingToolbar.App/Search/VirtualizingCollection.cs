@@ -76,7 +76,7 @@ namespace EverythingToolbar.App.Search
             _cancellationTokenSource.Dispose();
             _cancellationTokenSource = new CancellationTokenSource();
 
-            _pages = new Dictionary<int, List<T>?>();
+            _pages.Clear();
             _pageAccessOrder.Clear();
             _pageAccessNodes.Clear();
 
@@ -85,6 +85,98 @@ namespace EverythingToolbar.App.Search
             ItemsProvider.PropertyChanged += OnItemsProviderPropertyChanged;
 
             LoadCount();
+        }
+
+        public void RefreshPages(int firstPage, IList<T> items, int count)
+        {
+            // Invalidate off-screen pages but keep their displayed rows as placeholders until revisited.
+            // Keep the LRU tracking so TrimPages can still evict those placeholders.
+            _pages.Clear();
+            List<T> results = items as List<T> ?? items.ToList();
+            for (int offset = 0; offset < results.Count; offset += PageSize)
+            {
+                int pageIndex = firstPage + offset / PageSize;
+                _pages[pageIndex] =
+                    results.Count <= PageSize
+                        ? results
+                        : results.GetRange(offset, Math.Min(PageSize, results.Count - offset));
+                TouchPage(pageIndex);
+            }
+            TrimPages();
+
+            if (count == 0 && Count == 0)
+                return;
+
+            // WPF only supports single-item notifications. Bound the work for large changes.
+            if (Count == 0 || count == 0 || Math.Abs(count - Count) > MaxIncrementalCountChange)
+            {
+                Count = count;
+                return;
+            }
+
+            int commonCount = Math.Min(Count, count);
+            if (Count != count)
+                UpdateCount(count, firstPage * PageSize, results);
+
+            for (int offset = 0; offset < results.Count; offset += PageSize)
+            {
+                int pageIndex = firstPage + offset / PageSize;
+                NotifyPageChanges(pageIndex, _pages[pageIndex]!, commonCount);
+            }
+        }
+
+        private void UpdateCount(int count, int start, List<T> items)
+        {
+            while (_count > count)
+            {
+                int index = --_count;
+                _displayedItems.Remove(index, out T? old);
+                OnCollectionChanged(
+                    new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Remove, old, index)
+                );
+            }
+            while (_count < count)
+            {
+                int index = _count++;
+                bool cached = index >= start && index - start < items.Count;
+                T? item = cached ? items[index - start] : default;
+
+                // ListCollectionView reads the added index to verify it. Don't fetch the last page for that read.
+                _virtualAddIndex = cached ? -1 : index;
+                try
+                {
+                    OnCollectionChanged(
+                        new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Add, item, index)
+                    );
+                }
+                finally
+                {
+                    _virtualAddIndex = -1;
+                }
+            }
+            OnPropertyChanged(nameof(Count));
+        }
+
+        private void NotifyPageChanges(int pageIndex, List<T> items, int limit)
+        {
+            int start = pageIndex * PageSize;
+            for (int i = 0; i < items.Count && start + i < limit; i++)
+            {
+                int index = start + i;
+                if (!_displayedItems.TryGetValue(index, out T? old))
+                    continue;
+
+                if (EqualityComparer<T>.Default.Equals(old, items[i]))
+                {
+                    items[i] = old;
+                    continue;
+                }
+
+                _displayedItems[index] = items[i];
+                OnCollectionChanged(
+                    new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Replace, items[i], old, index)
+                );
+            }
         }
 
         public void Dispose()
@@ -181,32 +273,14 @@ namespace EverythingToolbar.App.Search
                 if (cancellationToken.IsCancellationRequested)
                     return;
 
-                List<T>? newItems = items as List<T> ?? items?.ToList();
+                List<T> newItems = items as List<T> ?? items.ToList();
                 _pages[index] = newItems;
                 TouchPage(index);
                 TrimPages();
 
                 try
                 {
-                    for (int i = 0; i < newItems?.Count; i++)
-                    {
-                        var itemIndex = index * PageSize + i;
-
-                        if (_displayedItems.TryGetValue(itemIndex, out var oldItem))
-                        {
-                            // Keep in sync so a later Replace reports the correct oldItem.
-                            _displayedItems[itemIndex] = newItems[i];
-
-                            OnCollectionChanged(
-                                new NotifyCollectionChangedEventArgs(
-                                    NotifyCollectionChangedAction.Replace,
-                                    newItems[i],
-                                    oldItem,
-                                    itemIndex
-                                )
-                            );
-                        }
-                    }
+                    NotifyPageChanges(index, newItems, Count);
                 }
                 catch (Exception e)
                 {
@@ -242,6 +316,9 @@ namespace EverythingToolbar.App.Search
         {
             get
             {
+                if (index == _virtualAddIndex)
+                    return default!;
+
                 var item = GetItemAtIndex(index);
 
                 _displayedItems[index] = item;
@@ -323,7 +400,7 @@ namespace EverythingToolbar.App.Search
 
         private void TrimPages()
         {
-            while (_pages.Count > MaxResidentPages && _pageAccessOrder.Last != null)
+            while (_pageAccessOrder.Count > MaxResidentPages && _pageAccessOrder.Last != null)
             {
                 var lruPageIndex = _pageAccessOrder.Last.Value;
                 _pageAccessOrder.RemoveLast();
@@ -431,9 +508,11 @@ namespace EverythingToolbar.App.Search
 
         public bool IsFixedSize => false;
 
-        private Dictionary<int, List<T>?> _pages = new();
+        private readonly Dictionary<int, List<T>?> _pages = new();
         private readonly Dictionary<int, T> _displayedItems = new();
+        private int _virtualAddIndex = -1;
 
+        private const int MaxIncrementalCountChange = 32;
         private const int MaxResidentPages = 40;
         private readonly LinkedList<int> _pageAccessOrder = new(); // Most-recently-used first, least-recently-used last
         private readonly Dictionary<int, LinkedListNode<int>> _pageAccessNodes = new();

@@ -762,6 +762,24 @@ namespace EverythingToolbar.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Automatically refresh search results.
+        /// </summary>
+        public static string SettingsAutoRefreshResults {
+            get {
+                return ResourceManager.GetString("SettingsAutoRefreshResults", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Check for changes once a second while the search window is open.
+        /// </summary>
+        public static string SettingsAutoRefreshResultsHelp {
+            get {
+                return ResourceManager.GetString("SettingsAutoRefreshResultsHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Behavior.
         /// </summary>
         public static string SettingsBehavior {

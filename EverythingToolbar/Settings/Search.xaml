@@ -103,7 +103,7 @@
         </controls:SettingItem>
       </Border>
 
-      <StackPanel Visibility="{Binding IsResultOmissionsSupported, Converter={c:BoolToVisibilityConverter}}">
+      <StackPanel Visibility="{Binding IsPipeClientActive, Converter={c:BoolToVisibilityConverter}}">
         <ui:TextBlock
           Margin="0 25 0 7"
           FontTypography="BodyStrong"
@@ -112,8 +112,20 @@
           Padding="16"
           Background="{ui:ThemeResource CardBackgroundFillColorDefaultBrush}"
           BorderBrush="{ui:ThemeResource CardStrokeColorDefaultBrush}"
+          BorderThickness="1 1 1 0"
+          CornerRadius="8,8,0,0">
+          <controls:SettingItem Title="{x:Static properties:Resources.SettingsAutoRefreshResults}" HelpText="{x:Static properties:Resources.SettingsAutoRefreshResultsHelp}">
+            <controls:SettingItem.SettingContent>
+              <ui:ToggleSwitch IsChecked="{Binding Settings.IsAutoRefreshResults, Mode=TwoWay}" />
+            </controls:SettingItem.SettingContent>
+          </controls:SettingItem>
+        </Border>
+        <Border
+          Padding="16"
+          Background="{ui:ThemeResource CardBackgroundFillColorDefaultBrush}"
+          BorderBrush="{ui:ThemeResource CardStrokeColorDefaultBrush}"
           BorderThickness="1 1 1 1"
-          CornerRadius="8, 8, 8, 8">
+          CornerRadius="0, 0, 8, 8">
           <controls:SettingItem Title="{x:Static properties:Resources.SettingsEnableResultOmissions}" HelpText="{x:Static properties:Resources.SettingsEnableResultOmissionsHelp}">
             <controls:SettingItem.SettingContent>
               <ui:ToggleSwitch IsChecked="{Binding Settings.IsHideResultOmissions, Mode=TwoWay}" />

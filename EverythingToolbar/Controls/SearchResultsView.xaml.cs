@@ -37,6 +37,11 @@ namespace EverythingToolbar.Controls
         private Action? _focusSelectedItem;
         private int? _touchId;
         private readonly DispatcherTimer _busyIndicatorTimer;
+        private readonly DispatcherTimer _refreshTimer = new(DispatcherPriority.Background)
+        {
+            Interval = TimeSpan.FromSeconds(1),
+        };
+        private bool _refreshPending;
         private const int BusyIndicatorDelayMilliseconds = 2000;
         private readonly SearchResultsViewModel _viewModel = Ioc.Default.GetRequiredService<SearchResultsViewModel>();
         private readonly DetailsView _detailsView;
@@ -74,6 +79,8 @@ namespace EverythingToolbar.Controls
             };
             _busyIndicatorTimer.Tick += BusyIndicatorTimerElapsed;
 
+            _refreshTimer.Tick += OnRefreshTick;
+            IsVisibleChanged += (_, _) => UpdateRefreshTimer();
             Unloaded += OnUnloaded;
         }
 
@@ -99,6 +106,7 @@ namespace EverythingToolbar.Controls
                 _viewModel.UnregisterResultsList(_focusSelectedItem);
 
             _busyIndicatorTimer.Stop();
+            _refreshTimer.Stop();
 
             _viewModel.Session.PropertyChanged -= OnSessionPropertyChanged;
             _viewModel.Session.ResultsReset -= OnResultsReset;
@@ -126,6 +134,32 @@ namespace EverythingToolbar.Controls
         {
             if (e.PropertyName == nameof(SearchSession.IsBusy))
                 OnCollectionIsBusyChanged();
+            else if (e.PropertyName == nameof(SearchSession.Results))
+                UpdateRefreshTimer();
+        }
+
+        private void UpdateRefreshTimer() =>
+            _refreshTimer.IsEnabled = IsLoaded && IsVisible && _viewModel.Session.CanAutoRefresh;
+
+        private async void OnRefreshTick(object? sender, EventArgs e)
+        {
+            if (_refreshPending || Mouse.Captured != null || Mouse.LeftButton == MouseButtonState.Pressed)
+                return;
+
+            _refreshPending = true;
+            try
+            {
+                int firstVisibleIndex = (int)(GetListScrollViewer()?.VerticalOffset ?? 0);
+                await _viewModel.Session.RefreshIfChangedAsync(firstVisibleIndex);
+            }
+            catch (Exception ex)
+            {
+                ToolbarLogger.GetLogger<SearchResultsView>().Debug(ex, "Failed to refresh search results.");
+            }
+            finally
+            {
+                _refreshPending = false;
+            }
         }
 
         private void OnListSelectionChanged(object sender, SelectionChangedEventArgs e)
