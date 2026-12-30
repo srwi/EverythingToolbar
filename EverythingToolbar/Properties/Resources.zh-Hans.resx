@@ -444,6 +444,9 @@
   <data name="UpdateRestartsExplorer" xml:space="preserve">
     <value>Windows Explorer will be restarted to install it.</value>
   </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>Could not check for updates.</value>
+  </data>
   <data name="UpdateFailed" xml:space="preserve">
     <value>The update could not be installed.</value>
   </data>
@@ -498,23 +501,11 @@
   <data name="ShortcutNavigateHistory" xml:space="preserve">
     <value>浏览搜索历史记录（如果已启用）</value>
   </data>
-  <data name="ShortcutOpen" xml:space="preserve">
-    <value>打开</value>
+  <data name="ShortcutFocusSearchBox" xml:space="preserve">
+    <value>Focus and select search box</value>
   </data>
-  <data name="ShortcutOpenPath" xml:space="preserve">
-    <value>打开路径</value>
-  </data>
-  <data name="ShortcutOpenInEverything" xml:space="preserve">
-    <value>在 Everything 中显示</value>
-  </data>
-  <data name="ShortcutRunAsAdmin" xml:space="preserve">
-    <value>以管理员身份运行</value>
-  </data>
-  <data name="ShortcutFileProperties" xml:space="preserve">
-    <value>文件属性</value>
-  </data>
-  <data name="ShortcutCopyFullPath" xml:space="preserve">
-    <value>复制文件路径到剪贴板</value>
+  <data name="ShortcutTogglePreviewPane" xml:space="preserve">
+    <value>Toggle preview pane</value>
   </data>
   <data name="ShortcutCycleFilters" xml:space="preserve">
     <value>通过筛选器循环</value>
@@ -846,14 +837,8 @@
   <data name="CustomActionsTypeFolder" xml:space="preserve">
     <value>Folder</value>
   </data>
-  <data name="KeyClick" xml:space="preserve">
-    <value>Click</value>
-  </data>
   <data name="KeyRightClick" xml:space="preserve">
     <value>Right Click</value>
-  </data>
-  <data name="KeyEnter" xml:space="preserve">
-    <value>Enter</value>
   </data>
   <data name="KeySpace" xml:space="preserve">
     <value>Space</value>
