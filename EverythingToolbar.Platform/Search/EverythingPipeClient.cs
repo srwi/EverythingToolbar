@@ -20,6 +20,8 @@ namespace EverythingToolbar.Platform.Search
         // How long a query waits for the gate before rechecking whether it has been superseded.
         private static readonly TimeSpan GateWaitSlice = TimeSpan.FromMilliseconds(50);
 
+        private const uint ErrorOk = 0;
+
         private const uint PropertyIdName = 0;
         private const uint PropertyIdPath = 1;
         private const uint PropertyIdSize = 2;
@@ -33,19 +35,6 @@ namespace EverythingToolbar.Platform.Search
 
         private SearchQuery? _resultListQuery;
         private int _resultListOffset;
-
-        public bool TryConnect()
-        {
-            // An established connection needs no lock. Taking _gate here would queue the caller
-            // behind a running query, which holds it for the entire search.
-            if (Volatile.Read(ref _client) != IntPtr.Zero)
-                return true;
-
-            lock (_gate)
-            {
-                return TryConnectLocked();
-            }
-        }
 
         private bool TryConnectLocked()
         {
@@ -397,6 +386,34 @@ namespace EverythingToolbar.Platform.Search
                 _ => 0,
             };
 
+        public EverythingStatus GetStatus()
+        {
+            lock (_gate)
+            {
+                // Only an existing handle can be stale. Give it one chance to reconnect.
+                bool wasConnected = _client != IntPtr.Zero;
+                if (!TryConnectLocked())
+                    return EverythingStatus.Unavailable;
+
+                EverythingStatus status = ReadStatusLocked();
+                if (status == EverythingStatus.Unavailable && wasConnected && TryConnectLocked())
+                    status = ReadStatusLocked();
+                return status;
+            }
+        }
+
+        private EverythingStatus ReadStatusLocked()
+        {
+            if (Everything3_IsDBLoaded(_client))
+                return EverythingStatus.Ready;
+
+            if (Marshal.GetLastPInvokeError() == ErrorOk)
+                return EverythingStatus.LoadingDatabase;
+
+            DisconnectLocked();
+            return EverythingStatus.Unavailable;
+        }
+
         public Version GetEverythingVersion()
         {
             lock (_gate)
@@ -469,7 +486,7 @@ namespace EverythingToolbar.Platform.Search
         [DllImport("Everything3.dll")]
         private static extern bool Everything3_IsPropertyFastSort(IntPtr client, uint propertyId);
 
-        [DllImport("Everything3.dll")]
+        [DllImport("Everything3.dll", SetLastError = true)]
         private static extern bool Everything3_IsDBLoaded(IntPtr client);
 
         [DllImport("Everything3.dll")]

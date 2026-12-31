@@ -9,8 +9,7 @@
   xmlns:properties="clr-namespace:EverythingToolbar.Properties"
   xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
   Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-  ScrollViewer.CanContentScroll="False"
-  Unloaded="OnUnloaded">
+  ScrollViewer.CanContentScroll="False">
   <i:Interaction.Behaviors>
     <b:Themed Surface="AppWindow" />
   </i:Interaction.Behaviors>

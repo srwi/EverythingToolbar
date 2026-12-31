@@ -2244,5 +2244,32 @@ namespace EverythingToolbar.Properties {
                 return ResourceManager.GetString("KeyTab", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Everything is not running..
+        /// </summary>
+        public static string EverythingNotRunning {
+            get {
+                return ResourceManager.GetString("EverythingNotRunning", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Start Everything.
+        /// </summary>
+        public static string StartEverything {
+            get {
+                return ResourceManager.GetString("StartEverything", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Loading Everything database....
+        /// </summary>
+        public static string LoadingEverythingDatabase {
+            get {
+                return ResourceManager.GetString("LoadingEverythingDatabase", resourceCulture);
+            }
+        }
     }
 }

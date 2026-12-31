@@ -11,21 +11,20 @@ namespace EverythingToolbar.App.Search
     public sealed partial class SearchSession : ObservableObject, IDisposable
     {
         private const int PageSize = 256;
-
         private readonly SearchState _searchState;
-        private readonly IEverythingClient _everythingClient;
+        private readonly EverythingConnection _connection;
         private readonly ISettings _settings;
 
         private VirtualizingCollection<SearchResult>? _collection;
-        private bool _started;
         private bool _isRefreshing;
 
-        public SearchSession(SearchState searchState, IEverythingClient everythingClient, ISettings settings)
+        public SearchSession(SearchState searchState, EverythingConnection connection, ISettings settings)
         {
             _searchState = searchState;
-            _everythingClient = everythingClient;
+            _connection = connection;
             _settings = settings;
 
+            _connection.PropertyChanged += OnConnectionChanged;
             _searchState.PropertyChanged += OnSearchStateChanged;
         }
 
@@ -34,6 +33,8 @@ namespace EverythingToolbar.App.Search
         public int TotalCount { get; private set; }
 
         public bool IsBusy => _collection is { IsBusy: true };
+
+        public EverythingStatus Status => _connection.Current.Status;
 
         public event Action<bool>? ResultsReset;
 
@@ -152,10 +153,11 @@ namespace EverythingToolbar.App.Search
             }
         }
 
-        public void Start()
+        public void SetVisible(bool visible)
         {
-            _started = true;
-            Rebuild();
+            _connection.SetVisible(visible);
+            if (visible && _collection == null && Status == EverythingStatus.Ready)
+                Rebuild();
         }
 
         public void Refresh()
@@ -164,23 +166,33 @@ namespace EverythingToolbar.App.Search
             Rebuild();
         }
 
+        public void NotifyEverythingStarting() => _connection.NotifyStarting();
+
+        private void OnConnectionChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            OnPropertyChanged(nameof(Status));
+            if (Status == EverythingStatus.Ready)
+                Rebuild();
+            else
+                ClearResults();
+        }
+
         private void Rebuild()
         {
-            if (!_started)
-                return;
-
-            if (_settings.IsHideEmptySearchResults && string.IsNullOrEmpty(_searchState.SearchTerm))
+            if (_connection.Current.Client is not { } client)
             {
-                ReleaseCollection();
-                TotalCount = 0;
-                ClearSelection();
-                OnPropertyChanged(nameof(Results));
-                OnPropertyChanged(nameof(TotalCount));
-                OnPropertyChanged(nameof(IsBusy));
+                if (Status == EverythingStatus.Unavailable)
+                    _connection.CheckStatus();
                 return;
             }
 
-            var newProvider = new EverythingItemsProvider(_everythingClient, _searchState.BuildSearchQuery());
+            if (_settings.IsHideEmptySearchResults && string.IsNullOrEmpty(_searchState.SearchTerm))
+            {
+                ClearResults();
+                return;
+            }
+
+            EverythingItemsProvider newProvider = new(client, _searchState.BuildSearchQuery());
 
             if (_collection == null)
             {
@@ -194,6 +206,20 @@ namespace EverythingToolbar.App.Search
             }
 
             OnPropertyChanged(nameof(Results));
+            OnPropertyChanged(nameof(IsBusy));
+        }
+
+        private void ClearResults()
+        {
+            if (_collection == null && TotalCount == 0 && SelectedIndex == -1)
+                return;
+
+            ReleaseCollection();
+            TotalCount = 0;
+            ClearSelection();
+            OnPropertyChanged(nameof(Results));
+            OnPropertyChanged(nameof(TotalCount));
+            OnPropertyChanged(nameof(IsBusy));
         }
 
         private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
@@ -214,6 +240,9 @@ namespace EverythingToolbar.App.Search
             OnPropertyChanged(nameof(TotalCount));
             OnPropertyChanged(nameof(SelectedResult));
             ResultsReset?.Invoke(isRefreshing);
+
+            if (_connection.IsVisible && TotalCount == 0)
+                _connection.CheckStatus();
         }
 
         private void OnCollectionPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -241,6 +270,8 @@ namespace EverythingToolbar.App.Search
 
         public void Dispose()
         {
+            _connection.SetVisible(false);
+            _connection.PropertyChanged -= OnConnectionChanged;
             ReleaseCollection();
             _searchState.PropertyChanged -= OnSearchStateChanged;
         }

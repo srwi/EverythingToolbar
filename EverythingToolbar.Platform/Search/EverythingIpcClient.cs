@@ -461,6 +461,19 @@ namespace EverythingToolbar.Platform.Search
             return new Version((int)major, (int)minor, (int)revision);
         }
 
+        public EverythingStatus GetStatus()
+        {
+            lock (_gate)
+            {
+                if (Everything_IsDBLoaded())
+                    return EverythingStatus.Ready;
+
+                return (ErrorCode)Everything_GetLastError() == ErrorCode.Ok
+                    ? EverythingStatus.LoadingDatabase
+                    : EverythingStatus.Unavailable;
+            }
+        }
+
         public void SetInstanceName(string name)
         {
             if (name != string.Empty)
@@ -641,6 +654,9 @@ namespace EverythingToolbar.Platform.Search
 
         [DllImport("Everything64.dll")]
         private static extern uint Everything_GetRevision();
+
+        [DllImport("Everything64.dll")]
+        private static extern bool Everything_IsDBLoaded();
 
         [DllImport("Everything64.dll")]
         private static extern bool Everything_IsFastSort(uint sortType);

@@ -19,7 +19,7 @@ namespace EverythingToolbar.Settings
     public partial class SettingsWindow
     {
         private static readonly List<SettingsPageDescriptor> ExternalPages = new();
-        private readonly IEverythingClient _everythingClient = Ioc.Default.GetRequiredService<IEverythingClient>();
+        private readonly EverythingConnection _connection = Ioc.Default.GetRequiredService<EverythingConnection>();
 
         public static void RegisterPage(SettingsPageDescriptor descriptor)
         {
@@ -30,6 +30,7 @@ namespace EverythingToolbar.Settings
         {
             InitializeComponent();
             AddExternalPages();
+            _connection.CheckStatus();
 
             Loaded += (_, _) => Dispatcher.BeginInvoke(() => ThisNavigationView.Navigate(typeof(About)));
         }
@@ -78,7 +79,7 @@ namespace EverythingToolbar.Settings
         private void OnReportABugClicked(object sender, RoutedEventArgs e)
         {
             string version = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "";
-            string everythingVersion = _everythingClient.GetEverythingVersion().ToString();
+            string everythingVersion = _connection.Current.Version?.ToString() ?? "";
             string osVersion = Environment.OSVersion.ToString();
 
             string url =

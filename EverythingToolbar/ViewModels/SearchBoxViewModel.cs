@@ -8,24 +8,23 @@ namespace EverythingToolbar.ViewModels
         private readonly SearchState _searchState;
         private readonly SearchWindowController _controller;
         private readonly SearchCommands _commands;
-        private readonly IEverythingClient _everythingClient;
 
         public ISettings Settings { get; }
-        public bool IsEverything15Supported => _everythingClient.GetEverythingVersion().Minor >= 5;
+        public EverythingConnection Connection { get; }
 
         public SearchBoxViewModel(
             SearchState searchState,
             ISettings settings,
             SearchWindowController searchWindowController,
             SearchCommands commands,
-            IEverythingClient everythingClient
+            EverythingConnection connection
         )
         {
             _searchState = searchState;
             Settings = settings;
             _controller = searchWindowController;
             _commands = commands;
-            _everythingClient = everythingClient;
+            Connection = connection;
         }
 
         public void HideWindow() => _controller.Hide();

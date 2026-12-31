@@ -1,161 +1,79 @@
 using System;
-using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
-using EverythingToolbar.Core.Data;
 using NLog;
 
 namespace EverythingToolbar.Platform.Search
 {
     public sealed class EverythingClientRouter(EverythingPipeClient pipeClient, EverythingIpcClient ipcClient)
-        : IEverythingClient
+        : IEverythingClientRouter
     {
         private static readonly ILogger Logger = LogManager.GetCurrentClassLogger();
 
-        private static readonly TimeSpan RetryInterval = TimeSpan.FromSeconds(5);
+        private bool _pipeClientUnavailable;
+        private string? _instanceName;
+        private bool _forceLegacySdk;
+        private EverythingConnectionState? _ready;
 
-        private volatile IEverythingClient? _active;
-        private volatile bool _resolveAttempted;
-        private volatile bool _pipeClientUnavailable;
-        private volatile bool _forceLegacySdk;
-        private volatile Version? _version;
-        private int _retryRunning;
-
-        private IEverythingClient Active
+        // EverythingConnection serializes probes on a worker. Only a ready client is handed to the UI.
+        public EverythingConnectionState Probe(string instanceName, bool forceLegacySdk)
         {
-            get
+            if (_instanceName != instanceName || _forceLegacySdk != forceLegacySdk)
             {
-                var active = _active;
-                if (active != null)
-                    return active;
-
-                if (!_resolveAttempted)
-                {
-                    _resolveAttempted = true;
-
-                    active = TryResolve();
-                    if (active != null)
-                        return active;
-                }
-
-                RetryUntilResolved();
-                return ipcClient;
+                pipeClient.SetInstanceName(instanceName);
+                ipcClient.SetInstanceName(instanceName);
+                _instanceName = instanceName;
+                _forceLegacySdk = forceLegacySdk;
+                _ready = null;
             }
+
+            // Stay on SDK2 for confirmed Everything 1.4 installations until it disconnects.
+            bool preferIpc =
+                forceLegacySdk || _ready is { SupportsResultOmissions: false, IsEverything15Supported: false };
+            IEverythingClient client = preferIpc ? ipcClient : pipeClient;
+            EverythingStatus status = GetStatus(client);
+            if (status == EverythingStatus.Unavailable && !forceLegacySdk)
+            {
+                client = preferIpc ? pipeClient : ipcClient;
+                status = GetStatus(client);
+            }
+
+            if (status != EverythingStatus.Ready)
+            {
+                _ready = null;
+                return new(status, InstanceName: instanceName);
+            }
+
+            if (_ready?.Client == client)
+                return _ready;
+
+            _ready = null;
+            Version version = client.GetEverythingVersion();
+            if (version.Major == 0)
+                return new(EverythingStatus.Unavailable, InstanceName: instanceName);
+
+            Logger.Info("Using {Client} for Everything {Version}.", client.GetType().Name, version);
+            _ready = new(status, client, version, client == pipeClient, instanceName);
+            return _ready;
         }
 
-        private IEverythingClient? TryResolve()
+        private EverythingStatus GetStatus(IEverythingClient client)
         {
-            IEverythingClient? resolved = null;
+            if (client == ipcClient)
+                return ipcClient.GetStatus();
 
-            if (!_forceLegacySdk && TryConnectPipeClient())
-                resolved = pipeClient;
-            else if (ipcClient.GetEverythingVersion().Major > 0)
-                resolved = ipcClient;
-
-            if (resolved == null)
-                return null;
-
-            Logger.Info(
-                _forceLegacySdk ? "Using the Everything 1.4 SDK2 IPC client (legacy SDK forced)."
-                : ReferenceEquals(resolved, pipeClient) ? "Using the Everything 1.5 SDK3 pipe client."
-                : "Using the Everything 1.4 SDK2 IPC client."
-            );
-
-            _active = resolved;
-            _version = null;
-            return resolved;
-        }
-
-        private bool TryConnectPipeClient()
-        {
             if (_pipeClientUnavailable)
-                return false;
+                return EverythingStatus.Unavailable;
 
             try
             {
-                return pipeClient.TryConnect();
+                return pipeClient.GetStatus();
             }
             catch (Exception e)
+                when (e is DllNotFoundException or BadImageFormatException or EntryPointNotFoundException)
             {
                 _pipeClientUnavailable = true;
                 Logger.Error(e, "The Everything 1.5 SDK3 client could not be loaded.");
-                return false;
+                return EverythingStatus.Unavailable;
             }
         }
-
-        private void RetryUntilResolved()
-        {
-            if (Interlocked.Exchange(ref _retryRunning, 1) == 1)
-                return;
-
-            Task.Run(async () =>
-            {
-                try
-                {
-                    while (_active == null)
-                    {
-                        await Task.Delay(RetryInterval).ConfigureAwait(false);
-                        TryResolve();
-                    }
-                }
-                catch (Exception e)
-                {
-                    Logger.Debug(e, "Gave up looking for a running Everything instance.");
-                }
-                finally
-                {
-                    Volatile.Write(ref _retryRunning, 0);
-                }
-            });
-        }
-
-        public Task<int> QueryCountAsync(SearchQuery query, int pageSize, CancellationToken cancellationToken) =>
-            Active.QueryCountAsync(query, pageSize, cancellationToken);
-
-        public int QueryCountSync(SearchQuery query, int pageSize, CancellationToken cancellationToken) =>
-            Active.QueryCountSync(query, pageSize, cancellationToken);
-
-        public Task<IList<SearchResult>> QueryRangeAsync(
-            SearchQuery query,
-            int startIndex,
-            int pageSize,
-            CancellationToken cancellationToken
-        ) => Active.QueryRangeAsync(query, startIndex, pageSize, cancellationToken);
-
-        public IList<SearchResult> QueryRangeSync(
-            SearchQuery query,
-            int startIndex,
-            int pageSize,
-            CancellationToken cancellationToken
-        ) => Active.QueryRangeSync(query, startIndex, pageSize, cancellationToken);
-
-        public bool TryReadCachedFirstPage(SearchQuery query, out IList<SearchResult> results) =>
-            Active.TryReadCachedFirstPage(query, out results);
-
-        public Version GetEverythingVersion() => _version ??= Active.GetEverythingVersion();
-
-        public bool IsPipeClientActive => ReferenceEquals(Active, pipeClient);
-
-        public void SetInstanceName(string name)
-        {
-            pipeClient.SetInstanceName(name);
-            ipcClient.SetInstanceName(name);
-
-            _active = null;
-            _resolveAttempted = false;
-            _version = null;
-        }
-
-        public void SetForceLegacySdk(bool force)
-        {
-            _forceLegacySdk = force;
-            _active = null;
-            _resolveAttempted = false;
-            _version = null;
-        }
-
-        public void IncrementRunCount(string path) => Active.IncrementRunCount(path);
-
-        public bool GetIsFastSort(SortBy sortBy, bool descending) => Active.GetIsFastSort(sortBy, descending);
     }
 }

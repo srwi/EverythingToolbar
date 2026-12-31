@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using EverythingToolbar.App.Helpers;
 using EverythingToolbar.Core.Data;
@@ -15,27 +16,53 @@ namespace EverythingToolbar.App.Search
     {
         private static readonly ILogger Logger = ToolbarLogger.GetLogger<EverythingSearchLauncher>();
 
+        private bool TryEnsureEverythingPath()
+        {
+            if (File.Exists(settings.EverythingPath))
+                return true;
+
+            notifier.ShowInformation("MessageBoxSelectEverythingExe");
+
+            string? pickedPath = shellDialogs.BrowseForFile("Everything.exe", "Everything*.exe", "c:\\");
+            if (pickedPath == null)
+                return false;
+
+            settings.EverythingPath = pickedPath;
+            return true;
+        }
+
+        public bool TryStartEverything() => TryLaunch("-startup");
+
+        private bool TryLaunch(string args)
+        {
+            if (!TryEnsureEverythingPath())
+                return false;
+
+            if (!string.IsNullOrEmpty(settings.InstanceName))
+                args = "-instance \"" + settings.InstanceName + "\" " + args;
+
+            try
+            {
+                Logger.Debug("Starting Everything with args: " + args);
+                fileLauncher.OpenWithArguments(settings.EverythingPath, args);
+                return true;
+            }
+            catch (OperationCanceledException)
+            {
+                return false;
+            }
+            catch (Exception e)
+            {
+                Logger.Error(e, "Failed to start Everything.");
+                notifier.ShowError("MessageBoxFailedToRunCommand", e.Message);
+                return false;
+            }
+        }
+
         public void OpenSearchInEverything(SearchState searchState, string filenameToHighlight = "")
         {
-            if (!File.Exists(settings.EverythingPath))
-            {
-                notifier.ShowInformation("MessageBoxSelectEverythingExe");
-
-                var pickedPath = shellDialogs.BrowseForFile("Everything.exe", "Everything.exe", "c:\\");
-                if (pickedPath != null)
-                {
-                    settings.EverythingPath = pickedPath;
-                }
-                else
-                {
-                    return;
-                }
-            }
-
             var searchTerm = searchState.BuildSearchTerm();
             var args = "";
-            if (!string.IsNullOrEmpty(settings.InstanceName))
-                args += " -instance \"" + settings.InstanceName + "\"";
             if (!string.IsNullOrEmpty(filenameToHighlight))
                 args += " -select \"" + filenameToHighlight + "\"";
             args += " -sort \"" + searchState.EffectiveSortBy.ToCliName() + "\"";
@@ -46,8 +73,7 @@ namespace EverythingToolbar.App.Search
             args += searchState.IsRegExEnabled ? " -regex" : " -noregex";
             args += " -s \"" + searchTerm.Replace("\"", "\"\"") + "\"";
 
-            Logger.Debug("Showing in Everything with args: " + args);
-            fileLauncher.OpenWithArguments(settings.EverythingPath, args);
+            TryLaunch(args);
         }
     }
 }

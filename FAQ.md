@@ -4,7 +4,7 @@
 EverythingToolbar is a separate user interface for the standalone file search utility [Everything](https://www.voidtools.com) developed by voidtools. EverythingToolbar cannot search for files on its own. Instead, it accesses search results provided by Everything using its SDK and displays them in a modern UI that matches the look and feel of Windows' native start menu search.
 
 ### ❓ Can I use EverythingToolbar without Everything?
-No, EverythingToolbar requires [Everything](https://www.voidtools.com) to be running in the background at all times.
+No. EverythingToolbar needs [Everything](https://www.voidtools.com) to run searches. If Everything is installed but closed, select **Start Everything** in the search window. If prompted, locate the Everything executable. Everything starts in the background and the toolbar runs your current search once the database is ready.
 
 ### ❓ Everything is running but I get no search results.
 If you're not seeing search results, try these troubleshooting steps:

@@ -53,19 +53,19 @@ namespace EverythingToolbar.App.Search
         private readonly SearchHistory _history;
         private readonly FilterProvider _filterProvider;
         private readonly ISettings _settings;
-        private readonly IEverythingClient _everythingClient;
+        private readonly EverythingConnection _connection;
 
         public SearchState(
             SearchHistory history,
             FilterProvider filterProvider,
             ISettings settings,
-            IEverythingClient everythingClient
+            EverythingConnection connection
         )
         {
             _history = history;
             _filterProvider = filterProvider;
             _settings = settings;
-            _everythingClient = everythingClient;
+            _connection = connection;
 
             _currentFilter = _filterProvider.GetInitialFilter();
 
@@ -108,7 +108,9 @@ namespace EverythingToolbar.App.Search
         }
 
         public bool CanSortBy(SortBy sortBy, bool descending) =>
-            _everythingClient.GetIsFastSort(sortBy, descending) || sortBy is SortBy.TypeName or SortBy.FileListFilename;
+            _connection.Current.Client is not { } client
+            || client.GetIsFastSort(sortBy, descending)
+            || sortBy is SortBy.TypeName or SortBy.FileListFilename;
 
         // Overrides the filter's sort and notifies listeners once after both settings are updated.
         public void SetSort(SortBy? sortBy = null, bool? descending = null)
@@ -164,7 +166,7 @@ namespace EverythingToolbar.App.Search
 
         public string BuildSearchTerm()
         {
-            var supportsEverything15 = _everythingClient.GetEverythingVersion().Minor >= 5;
+            bool supportsEverything15 = _connection.Current.IsEverything15Supported;
             // The filter prefix comes first so the filter's own match settings aren't overridden by
             // the global modifiers below. Its search text starts from Everything's defaults, hence
             // the false values.

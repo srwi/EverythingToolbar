@@ -30,9 +30,9 @@ namespace EverythingToolbar.Core.Search
 
         bool TryReadCachedFirstPage(SearchQuery query, out IList<SearchResult> results);
 
-        Version GetEverythingVersion();
+        EverythingStatus GetStatus();
 
-        void SetInstanceName(string name);
+        Version GetEverythingVersion();
 
         void IncrementRunCount(string path);
 

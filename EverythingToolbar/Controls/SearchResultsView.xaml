@@ -10,6 +10,7 @@
   xmlns:markup="clr-namespace:EverythingToolbar.Markup"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
   xmlns:properties="clr-namespace:EverythingToolbar.Properties"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
   d:DesignHeight="300"
   d:DesignWidth="300"
   Loaded="OnLoaded"
@@ -178,8 +179,29 @@
       VirtualizingPanel.IsVirtualizing="True"
       VirtualizingPanel.ScrollUnit="Item"
       VirtualizingPanel.VirtualizationMode="Recycling" />
-    <Grid
+    <StackPanel
+      x:Name="UnavailableOverlay"
+      Margin="24"
+      HorizontalAlignment="Center"
+      VerticalAlignment="Center"
+      Visibility="Collapsed">
+      <TextBlock
+        HorizontalAlignment="Center"
+        FontSize="15"
+        Foreground="{DynamicResource SearchResultPath}"
+        Text="{x:Static properties:Resources.EverythingNotRunning}"
+        TextAlignment="Center"
+        TextWrapping="Wrap" />
+      <ui:Button
+        Margin="0 12 0 0"
+        Padding="16 7"
+        HorizontalAlignment="Center"
+        Click="OnStartEverythingClicked"
+        Content="{x:Static properties:Resources.StartEverything}" />
+    </StackPanel>
+    <StackPanel
       x:Name="SpinnerOverlay"
+      Margin="24"
       HorizontalAlignment="Center"
       VerticalAlignment="Center"
       IsHitTestVisible="False"
@@ -187,6 +209,7 @@
       <Viewbox
         Width="30"
         Height="30"
+        HorizontalAlignment="Center"
         Stretch="Fill">
         <Path
           Data="M 50,10 A 40,40 0 1 1 90.45,29.55"
@@ -223,6 +246,16 @@
           </Path.Style>
         </Path>
       </Viewbox>
-    </Grid>
+      <TextBlock
+        x:Name="SpinnerStatusText"
+        Margin="0 12 0 0"
+        HorizontalAlignment="Center"
+        FontSize="14"
+        Foreground="{DynamicResource SearchResultPath}"
+        Text="{x:Static properties:Resources.LoadingEverythingDatabase}"
+        TextAlignment="Center"
+        TextWrapping="Wrap"
+        Visibility="Hidden" />
+    </StackPanel>
   </Grid>
 </UserControl>

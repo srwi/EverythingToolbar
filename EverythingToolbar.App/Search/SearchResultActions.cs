@@ -2,13 +2,12 @@
 using EverythingToolbar.App.Helpers;
 using EverythingToolbar.Core.Data;
 using EverythingToolbar.Core.Platform;
-using EverythingToolbar.Core.Search;
 using NLog;
 
 namespace EverythingToolbar.App.Search
 {
     public sealed class SearchResultActions(
-        IEverythingClient everything,
+        EverythingConnection connection,
         IClipboard clipboard,
         IShellDialogs shellDialogs,
         INotifier notifier,
@@ -25,7 +24,7 @@ namespace EverythingToolbar.App.Search
             try
             {
                 fileLauncher.Open(r.FullPathAndFileName, r.Path);
-                everything.IncrementRunCount(r.FullPathAndFileName);
+                connection.Current.Client?.IncrementRunCount(r.FullPathAndFileName);
             }
             catch (Exception e)
             {
@@ -39,7 +38,7 @@ namespace EverythingToolbar.App.Search
             try
             {
                 fileLauncher.OpenAsAdmin(r.FullPathAndFileName);
-                everything.IncrementRunCount(r.FullPathAndFileName);
+                connection.Current.Client?.IncrementRunCount(r.FullPathAndFileName);
             }
             catch (OperationCanceledException)
             {
@@ -57,7 +56,7 @@ namespace EverythingToolbar.App.Search
             try
             {
                 shellDialogs.OpenParentFolderAndSelect(r.FullPathAndFileName);
-                everything.IncrementRunCount(r.FullPathAndFileName);
+                connection.Current.Client?.IncrementRunCount(r.FullPathAndFileName);
             }
             catch (Exception e)
             {

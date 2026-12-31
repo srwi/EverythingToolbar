@@ -11,6 +11,7 @@ namespace EverythingToolbar.ViewModels
         private readonly CustomActionService _customActions;
         private readonly SearchWindowController _controller;
         private readonly SearchCommands _commands;
+        private readonly EverythingSearchLauncher _launcher;
 
         public SearchSession Session { get; }
         public ISettings Settings { get; }
@@ -20,7 +21,8 @@ namespace EverythingToolbar.ViewModels
             CustomActionService customActions,
             ISettings settings,
             SearchWindowController searchWindowController,
-            SearchCommands commands
+            SearchCommands commands,
+            EverythingSearchLauncher launcher
         )
         {
             Session = session;
@@ -28,6 +30,13 @@ namespace EverythingToolbar.ViewModels
             Settings = settings;
             _controller = searchWindowController;
             _commands = commands;
+            _launcher = launcher;
+        }
+
+        public void StartEverything()
+        {
+            if (_launcher.TryStartEverything())
+                Session.NotifyEverythingStarting();
         }
 
         public void RegisterResultsList(Action focusSelected) => _controller.RegisterResultsList(focusSelected);

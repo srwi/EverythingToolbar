@@ -31,7 +31,20 @@ namespace EverythingToolbar.Services
 
         public void OpenWithArguments(string path, string arguments)
         {
-            Process.Start(path, arguments);
+            try
+            {
+                Process.Start(
+                    new ProcessStartInfo(path, arguments)
+                    {
+                        WorkingDirectory = Path.GetDirectoryName(path),
+                        UseShellExecute = true,
+                    }
+                );
+            }
+            catch (Win32Exception e) when (e.NativeErrorCode == 1223) // ERROR_CANCELLED
+            {
+                throw new OperationCanceledException();
+            }
         }
 
         public void RunCommand(string commandLine, string? workingDirectory = null)
