@@ -846,4 +846,13 @@
   <data name="KeyTab" xml:space="preserve">
     <value>Tab</value>
   </data>
+  <data name="EverythingNotRunning" xml:space="preserve">
+    <value>Everything is not running.</value>
+  </data>
+  <data name="StartEverything" xml:space="preserve">
+    <value>Start Everything</value>
+  </data>
+  <data name="LoadingEverythingDatabase" xml:space="preserve">
+    <value>Loading Everything database...</value>
+  </data>
 </root>
