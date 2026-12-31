@@ -10,6 +10,7 @@ namespace EverythingToolbar.Core.Search
         bool MatchPath,
         bool MatchWholeWord,
         bool UseRegex,
-        bool HideResultOmissions = false
+        bool HideResultOmissions = false,
+        bool TrackChanges = false
     );
 }

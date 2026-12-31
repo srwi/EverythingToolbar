@@ -136,6 +136,8 @@ namespace EverythingToolbar.Platform.Search
 
         public bool IsPipeClientActive => ReferenceEquals(Active, pipeClient);
 
+        public IResultChangeSource? ResultChanges => _active?.ResultChanges;
+
         public void SetInstanceName(string name)
         {
             pipeClient.SetInstanceName(name);

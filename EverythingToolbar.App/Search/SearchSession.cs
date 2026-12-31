@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EverythingToolbar.Core.Data;
 using EverythingToolbar.Core.Search;
@@ -17,6 +18,7 @@ namespace EverythingToolbar.App.Search
         private readonly ISettings _settings;
 
         private VirtualizingCollection<SearchResult>? _collection;
+        private SearchQuery? _query;
         private bool _started;
         private bool _isRefreshing;
 
@@ -34,6 +36,8 @@ namespace EverythingToolbar.App.Search
         public int TotalCount { get; private set; }
 
         public bool IsBusy => _collection is { IsBusy: true };
+
+        public bool CanAutoRefresh => _query is { TrackChanges: true } && _everythingClient.ResultChanges != null;
 
         public event Action<bool>? ResultsReset;
 
@@ -164,6 +168,35 @@ namespace EverythingToolbar.App.Search
             Rebuild();
         }
 
+        public async Task RefreshIfChangedAsync(int firstVisibleIndex)
+        {
+            SearchQuery? query = _query;
+            if (
+                query is not { TrackChanges: true }
+                || _collection is not { IsAsync: true, IsBusy: false }
+                || _everythingClient.ResultChanges is not { } changes
+            )
+                return;
+
+            // Include the viewport cached on either side by the virtualizing panel.
+            int firstPage = Math.Max(0, firstVisibleIndex - VisiblePageCount) / PageSize;
+            int lastPage = (firstVisibleIndex + 2 * VisiblePageCount - 1) / PageSize;
+            var update = await changes.FetchChangesAsync(
+                query,
+                firstPage * PageSize,
+                (lastPage - firstPage + 1) * PageSize
+            );
+
+            // Even F5 replaces the query with a new, value-equal instance.
+            if (update is not { } page || !ReferenceEquals(query, _query))
+                return;
+
+            // Let the usual auto-selection run when the first match appears.
+            _isRefreshing = TotalCount > 0;
+            _collection.RefreshPages(firstPage, page.Items, page.Count);
+            _isRefreshing = false;
+        }
+
         private void Rebuild()
         {
             if (!_started)
@@ -180,7 +213,8 @@ namespace EverythingToolbar.App.Search
                 return;
             }
 
-            var newProvider = new EverythingItemsProvider(_everythingClient, _searchState.BuildSearchQuery());
+            _query = _searchState.BuildSearchQuery();
+            var newProvider = new EverythingItemsProvider(_everythingClient, _query);
 
             if (_collection == null)
             {
@@ -220,11 +254,20 @@ namespace EverythingToolbar.App.Search
         {
             if (e.PropertyName == nameof(VirtualizingCollection<SearchResult>.IsBusy))
                 OnPropertyChanged(nameof(IsBusy));
+            else if (
+                e.PropertyName == nameof(VirtualizingCollection<SearchResult>.Count)
+                && _collection != null
+                && TotalCount != _collection.Count
+            )
+            {
+                TotalCount = _collection.Count;
+                OnPropertyChanged(nameof(TotalCount));
+            }
         }
 
         private void OnSearchStateChanged(object? sender, PropertyChangedEventArgs e)
         {
-            _isRefreshing = false;
+            _isRefreshing = e.PropertyName == nameof(SearchState.IsAutoRefreshResults);
             Rebuild();
         }
 
@@ -237,6 +280,7 @@ namespace EverythingToolbar.App.Search
             _collection.PropertyChanged -= OnCollectionPropertyChanged;
             _collection.Dispose();
             _collection = null;
+            _query = null;
         }
 
         public void Dispose()

@@ -155,6 +155,9 @@ namespace EverythingToolbar.App
         [Option(DefaultValue = false)]
         bool IsHideResultOmissions { get; set; }
 
+        [Option(DefaultValue = true)]
+        bool IsAutoRefreshResults { get; set; }
+
         [Option(Alias = "ForceWin10Theme", DefaultValue = false)]
         bool ForceWin10Behavior { get; set; }
 

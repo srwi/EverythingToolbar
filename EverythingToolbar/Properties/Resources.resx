@@ -810,6 +810,12 @@
   <data name="ColorPickerBrightness" xml:space="preserve">
     <value>Brightness</value>
   </data>
+  <data name="SettingsAutoRefreshResults" xml:space="preserve">
+    <value>Automatically refresh search results</value>
+  </data>
+  <data name="SettingsAutoRefreshResultsHelp" xml:space="preserve">
+    <value>Check for changes once a second while the search window is open</value>
+  </data>
   <data name="SettingsEnableResultOmissions" xml:space="preserve">
     <value>Enable result omissions</value>
   </data>

@@ -9,7 +9,7 @@ using FILETIME = System.Runtime.InteropServices.ComTypes.FILETIME;
 
 namespace EverythingToolbar.Platform.Search
 {
-    public sealed class EverythingPipeClient : IEverythingClient
+    public sealed class EverythingPipeClient : IEverythingClient, IResultChangeSource
     {
         private static readonly ILogger Logger = LogManager.GetCurrentClassLogger();
 
@@ -33,6 +33,9 @@ namespace EverythingToolbar.Platform.Search
 
         private SearchQuery? _resultListQuery;
         private int _resultListOffset;
+        private bool _pendingChanges;
+
+        public IResultChangeSource ResultChanges => this;
 
         public bool TryConnect()
         {
@@ -101,7 +104,37 @@ namespace EverythingToolbar.Platform.Search
                 if (!ExecuteQueryLocked(query, pageSize, offset: 0))
                     return 0;
 
+                _pendingChanges = false;
                 return (int)Everything3_GetResultListCount(_resultList);
+            }
+            finally
+            {
+                Monitor.Exit(_gate);
+            }
+        }
+
+        public Task<(int Count, IList<SearchResult> Items)?> FetchChangesAsync(
+            SearchQuery query,
+            int startIndex,
+            int pageSize
+        ) => Task.Run(() => FetchChanges(query, startIndex, pageSize));
+
+        private (int Count, IList<SearchResult> Items)? FetchChanges(SearchQuery query, int startIndex, int pageSize)
+        {
+            // A keystroke or page request takes priority over polling.
+            if (!Monitor.TryEnter(_gate))
+                return null;
+
+            try
+            {
+                if (query != _resultListQuery || (!_pendingChanges && !Everything3_IsResultListChange(_client)))
+                    return null;
+
+                if (!TryMoveViewportLocked(query, pageSize, (uint)startIndex))
+                    return null;
+
+                _pendingChanges = false;
+                return ((int)Everything3_GetResultListCount(_resultList), ReadResultsFromResultListLocked());
             }
             finally
             {
@@ -137,8 +170,11 @@ namespace EverythingToolbar.Platform.Search
                 if (query == _resultListQuery)
                 {
                     if (startIndex == _resultListOffset)
-                        return ReadResultsFromResultListLocked();
+                        return ReadResultsFromResultListLocked(pageSize);
 
+                    // Paging clears the SDK's change flag. Remember changes until the next refresh.
+                    if (query.TrackChanges && !_pendingChanges)
+                        _pendingChanges = Everything3_IsResultListChange(_client);
                     if (TryMoveViewportLocked(query, pageSize, (uint)startIndex))
                         return ReadResultsFromResultListLocked();
                 }
@@ -318,12 +354,12 @@ namespace EverythingToolbar.Platform.Search
             _resultListOffset = offset;
         }
 
-        private unsafe IList<SearchResult> ReadResultsFromResultListLocked()
+        private unsafe IList<SearchResult> ReadResultsFromResultListLocked(int limit = int.MaxValue)
         {
             if (_resultList == IntPtr.Zero)
                 return new List<SearchResult>();
 
-            var count = (int)Everything3_GetResultListViewportCount(_resultList);
+            int count = Math.Min(limit, (int)Everything3_GetResultListViewportCount(_resultList));
             var results = new List<SearchResult>(count);
             char* buffer = stackalloc char[PathBufferLength];
 
@@ -471,6 +507,9 @@ namespace EverythingToolbar.Platform.Search
 
         [DllImport("Everything3.dll")]
         private static extern bool Everything3_IsDBLoaded(IntPtr client);
+
+        [DllImport("Everything3.dll")]
+        private static extern bool Everything3_IsResultListChange(IntPtr client);
 
         [DllImport("Everything3.dll")]
         private static extern IntPtr Everything3_CreateSearchState();

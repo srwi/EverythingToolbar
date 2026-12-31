@@ -15,7 +15,7 @@ namespace EverythingToolbar.Settings
         private readonly EverythingClientRouter _everythingClient =
             Ioc.Default.GetRequiredService<EverythingClientRouter>();
 
-        public bool IsResultOmissionsSupported => _everythingClient.IsPipeClientActive;
+        public bool IsPipeClientActive => _everythingClient.IsPipeClientActive;
 
         public List<KeyValuePair<string, FocusBehavior>> FocusBehaviorItems { get; } =
         [
@@ -35,7 +35,7 @@ namespace EverythingToolbar.Settings
         {
             if (e.PropertyName == nameof(ISettings.IsForceLegacySdk))
             {
-                OnPropertyChanged(nameof(IsResultOmissionsSupported));
+                OnPropertyChanged(nameof(IsPipeClientActive));
             }
         }
 
