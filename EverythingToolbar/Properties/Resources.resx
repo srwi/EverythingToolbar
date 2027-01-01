@@ -297,6 +297,9 @@
   <data name="SettingsMatchPath" xml:space="preserve">
     <value>Match Path</value>
   </data>
+  <data name="SettingsHideHiddenFilesAndFolders" xml:space="preserve">
+    <value>Hide hidden items</value>
+  </data>
   <data name="SettingsMatchWholeWord" xml:space="preserve">
     <value>Match Whole Word</value>
   </data>

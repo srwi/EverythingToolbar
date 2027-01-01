@@ -27,6 +27,7 @@ namespace EverythingToolbar.App.Search
         public bool IsIgnorePunctuation => _settings.IsIgnorePunctuation;
         public bool IsIgnoreWhitespace => _settings.IsIgnoreWhitespace;
         public bool IsRegExEnabled => _settings.IsRegExEnabled;
+        public bool IsHideHiddenFilesAndFolders => _settings.IsHideHiddenFilesAndFolders;
         public bool IsHideResultOmissions => _settings.IsHideResultOmissions;
 
         private bool _useSettingsSortKey;
@@ -166,7 +167,8 @@ namespace EverythingToolbar.App.Search
 
         public string BuildSearchTerm()
         {
-            bool supportsEverything15 = _connection.Current.IsEverything15Supported;
+            EverythingConnectionState connection = _connection.Current;
+            bool supportsEverything15 = connection.IsEverything15Supported;
             // The filter prefix comes first so the filter's own match settings aren't overridden by
             // the global modifiers below. Its search text starts from Everything's defaults, hence
             // the false values.
@@ -184,7 +186,12 @@ namespace EverythingToolbar.App.Search
                     supportsEverything15
                 ) + GetGlobalModifierPrefix(supportsEverything15);
             var searchTermWithAppliedMacros = ApplyMacros(rawSearchTerm);
-            return searchTermWithAppliedMacros;
+            if (!IsHideHiddenFilesAndFolders || !connection.AreAttributesIndexed || IsRegExEnabled)
+                return searchTermWithAppliedMacros;
+
+            return string.IsNullOrWhiteSpace(searchTermWithAppliedMacros)
+                ? "!attrib:H"
+                : $"!attrib:H <{searchTermWithAppliedMacros.Trim()}>";
         }
 
         private string GetGlobalModifierPrefix(bool supportsEverything15)
@@ -259,6 +266,9 @@ namespace EverythingToolbar.App.Search
                     break;
                 case nameof(ISettings.IsRegExEnabled):
                     OnPropertyChanged(nameof(IsRegExEnabled));
+                    break;
+                case nameof(ISettings.IsHideHiddenFilesAndFolders):
+                    OnPropertyChanged(nameof(IsHideHiddenFilesAndFolders));
                     break;
                 case nameof(ISettings.IsHideResultOmissions):
                     OnPropertyChanged(nameof(IsHideResultOmissions));

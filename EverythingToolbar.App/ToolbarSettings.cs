@@ -17,6 +17,9 @@ namespace EverythingToolbar.App
         [Option(DefaultValue = false)]
         bool IsMatchPath { get; set; }
 
+        [Option(DefaultValue = false)]
+        bool IsHideHiddenFilesAndFolders { get; set; }
+
         [Option(DefaultValue = 1)]
         int SortBy { get; set; }
 

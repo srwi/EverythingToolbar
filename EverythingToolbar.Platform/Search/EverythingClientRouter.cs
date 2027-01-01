@@ -42,8 +42,10 @@ namespace EverythingToolbar.Platform.Search
                 return new(status, InstanceName: instanceName);
             }
 
+            bool areAttributesIndexed =
+                client == pipeClient ? pipeClient.GetAreAttributesIndexed() : ipcClient.GetAreAttributesIndexed();
             if (_ready?.Client == client)
-                return _ready;
+                return _ready = _ready with { AreAttributesIndexed = areAttributesIndexed };
 
             _ready = null;
             Version version = client.GetEverythingVersion();
@@ -51,7 +53,7 @@ namespace EverythingToolbar.Platform.Search
                 return new(EverythingStatus.Unavailable, InstanceName: instanceName);
 
             Logger.Info("Using {Client} for Everything {Version}.", client.GetType().Name, version);
-            _ready = new(status, client, version, client == pipeClient, instanceName);
+            _ready = new(status, client, version, client == pipeClient, instanceName, areAttributesIndexed);
             return _ready;
         }
 

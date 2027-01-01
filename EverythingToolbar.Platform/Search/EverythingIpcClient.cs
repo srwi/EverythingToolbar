@@ -487,6 +487,15 @@ namespace EverythingToolbar.Platform.Search
             Everything_IncRunCountFromFileName(path);
         }
 
+        internal bool GetAreAttributesIndexed()
+        {
+            const uint FileInfoAttributes = 6;
+            lock (_gate)
+            {
+                return Everything_IsFileInfoIndexed(FileInfoAttributes);
+            }
+        }
+
         public bool GetIsFastSort(SortBy sortBy, bool descending)
         {
             var everythingSortType = sortBy.ToEverythingSortType(descending);
@@ -657,6 +666,9 @@ namespace EverythingToolbar.Platform.Search
 
         [DllImport("Everything64.dll")]
         private static extern bool Everything_IsDBLoaded();
+
+        [DllImport("Everything64.dll")]
+        private static extern bool Everything_IsFileInfoIndexed(uint fileInfoType);
 
         [DllImport("Everything64.dll")]
         private static extern bool Everything_IsFastSort(uint sortType);

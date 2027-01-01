@@ -49,6 +49,13 @@ Yes! You can use the full power of Everything's custom filters:
 2. Enable `Settings → Filters → Use Everything filters` in EverythingToolbar
 3. Select your newly created filter from the dropdown in EverythingToolbar
 
+### ❓ How can I hide hidden files and folders from search results?
+
+1. In Everything, go to **Tools → Options → Indexes** and enable **Index attributes**.
+2. Open the EverythingToolbar search window, click the gear icon, and select **Hide hidden items**.
+
+EverythingToolbar shows this option only when the connected Everything instance indexes file attributes.
+
 ### ❓ How can I search for only applications?
 While EverythingToolbar's main goal is to provide fast search results rather than act as an application launcher, you can configure a dedicated applications filter:
 

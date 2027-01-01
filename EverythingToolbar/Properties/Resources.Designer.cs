@@ -1019,6 +1019,15 @@ namespace EverythingToolbar.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Hide hidden items.
+        /// </summary>
+        public static string SettingsHideHiddenFilesAndFolders {
+            get {
+                return ResourceManager.GetString("SettingsHideHiddenFilesAndFolders", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Hide Windows search icon.
         /// </summary>
         public static string SettingsHideWindowsSearchIcon {

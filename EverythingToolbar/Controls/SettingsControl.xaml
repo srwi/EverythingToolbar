@@ -181,6 +181,13 @@
             InputGestureText="Ctrl+R"
             IsCheckable="True"
             IsChecked="{Binding Settings.IsRegExEnabled, Mode=TwoWay}" />
+          <Separator Visibility="{Binding Connection.Current.AreAttributesIndexed, Converter={converters:BoolToVisibilityConverter}}" />
+          <MenuItem
+            Header="{x:Static properties:Resources.SettingsHideHiddenFilesAndFolders}"
+            IsCheckable="True"
+            IsChecked="{Binding Settings.IsHideHiddenFilesAndFolders, Mode=TwoWay}"
+            IsEnabled="{Binding Settings.IsRegExEnabled, Mode=OneWay, TargetNullValue=True, Converter={converters:NotConverter}}"
+            Visibility="{Binding Connection.Current.AreAttributesIndexed, Converter={converters:BoolToVisibilityConverter}}" />
           <Separator />
           <MenuItem
             b:MenuAccessKeys.PreferredKey="E"

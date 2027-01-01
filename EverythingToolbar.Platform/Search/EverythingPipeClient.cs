@@ -26,6 +26,7 @@ namespace EverythingToolbar.Platform.Search
         private const uint PropertyIdPath = 1;
         private const uint PropertyIdSize = 2;
         private const uint PropertyIdDateModified = 5;
+        private const uint PropertyIdAttributes = 8;
         private const uint PropertyIdPathAndName = 240;
 
         private readonly object _gate = new();
@@ -454,6 +455,14 @@ namespace EverythingToolbar.Platform.Search
             }
         }
 
+        internal bool GetAreAttributesIndexed()
+        {
+            lock (_gate)
+            {
+                return TryConnectLocked() && Everything3_IsPropertyIndexed(_client, PropertyIdAttributes);
+            }
+        }
+
         public bool GetIsFastSort(SortBy sortBy, bool descending)
         {
             lock (_gate)
@@ -482,6 +491,9 @@ namespace EverythingToolbar.Platform.Search
 
         [DllImport("Everything3.dll", CharSet = CharSet.Unicode)]
         private static extern uint Everything3_IncRunCountFromFilenameW(IntPtr client, string lpFilename);
+
+        [DllImport("Everything3.dll")]
+        private static extern bool Everything3_IsPropertyIndexed(IntPtr client, uint propertyId);
 
         [DllImport("Everything3.dll")]
         private static extern bool Everything3_IsPropertyFastSort(IntPtr client, uint propertyId);

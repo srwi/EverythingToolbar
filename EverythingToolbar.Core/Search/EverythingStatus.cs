@@ -15,7 +15,8 @@ namespace EverythingToolbar.Core.Search
         IEverythingClient? Client = null,
         Version? Version = null,
         bool SupportsResultOmissions = false,
-        string InstanceName = ""
+        string InstanceName = "",
+        bool AreAttributesIndexed = false
     )
     {
         public bool IsEverything15Supported => Version?.Minor >= 5;
