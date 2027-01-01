@@ -125,6 +125,17 @@
               </StackPanel>
             </controls:SettingItem.SettingContent>
           </controls:SettingItem>
+          <controls:SettingItem Title="{x:Static properties:Resources.ContextMenuOpenWith}">
+            <controls:SettingItem.SettingContent>
+              <StackPanel Orientation="Horizontal">
+                <ui:Button Content="{x:Static properties:Resources.KeyCtrl}" Style="{StaticResource StaticShortcutButtonStyle}" />
+                <ui:TextBlock VerticalAlignment="Center" Text="+" />
+                <ui:Button Content="{x:Static properties:Resources.KeyShift}" Style="{StaticResource StaticShortcutButtonStyle}" />
+                <ui:TextBlock VerticalAlignment="Center" Text="+" />
+                <ui:Button Content="O" Style="{StaticResource StaticShortcutButtonStyle}" />
+              </StackPanel>
+            </controls:SettingItem.SettingContent>
+          </controls:SettingItem>
           <controls:SettingItem Title="{x:Static properties:Resources.ShortcutOpenSystemContextMenu}">
             <controls:SettingItem.SettingContent>
               <StackPanel Orientation="Horizontal">

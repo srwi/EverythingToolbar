@@ -158,6 +158,8 @@ namespace EverythingToolbar
             SearchBox.Focus();
         }
 
+        internal void ShowOpenWithMenu() => SearchResultsView.ShowOpenWithMenu(SearchBox);
+
         internal SettingsWindow? OwnedSettingsWindow => OwnedWindows.OfType<SettingsWindow>().FirstOrDefault();
 
         internal void OpenSettingsWindow()

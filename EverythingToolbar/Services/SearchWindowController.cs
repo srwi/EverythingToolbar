@@ -118,6 +118,13 @@ namespace EverythingToolbar.Services
 
         public void OpenSettingsWindow() => RunOnUi(() => Window.OpenSettingsWindow());
 
+        public void ShowOpenWithMenu() =>
+            RunOnUi(() =>
+            {
+                if (_state == WindowState.Visible)
+                    Window.ShowOpenWithMenu();
+            });
+
         public void PreWarm() => RunOnUi(() => Window.PreWarm());
 
         public void NotifyFocusLostToOutside() =>

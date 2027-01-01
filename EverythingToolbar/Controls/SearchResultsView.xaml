@@ -22,6 +22,13 @@
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/EverythingToolbar;component/Styles/DetailsView.xaml" />
       </ResourceDictionary.MergedDictionaries>
+      <MenuItem
+        x:Key="ChooseAppMenuItem"
+        b:MenuAccessKeys.PreferredKey="C"
+        x:Shared="False"
+        Command="{Binding OpenWithCommand}"
+        Header="{x:Static properties:Resources.ContextMenuOpenWithChooseApp}"
+        Icon="&#xE7AC;" />
       <ContextMenu
         x:Key="ListViewItemContextMenu"
         b:MenuAccessKeys.Enabled="True"
@@ -49,13 +56,10 @@
           b:MenuAccessKeys.PreferredKey="W"
           Header="{x:Static properties:Resources.ContextMenuOpenWith}"
           Icon="&#xE7AC;"
+          InputGestureText="Ctrl+Shift+O"
           SubmenuOpened="OnOpenWithSubmenuOpened">
           <Separator />
-          <MenuItem
-            b:MenuAccessKeys.PreferredKey="C"
-            Command="{Binding OpenWithCommand}"
-            Header="{x:Static properties:Resources.ContextMenuOpenWithChooseApp}"
-            Icon="&#xE7AC;" />
+          <StaticResource ResourceKey="ChooseAppMenuItem" />
         </MenuItem>
         <MenuItem
           b:MenuAccessKeys.PreferredKey="E"
@@ -91,6 +95,14 @@
           Command="{Binding ShowWindowsContextMenuCommand}"
           Header="{x:Static properties:Resources.ContextMenuOpenWinContext}"
           Icon="&#xE712;" />
+      </ContextMenu>
+      <ContextMenu
+        x:Key="OpenWithContextMenu"
+        DataContext="{markup:Service {x:Type search:SearchCommands}}"
+        Opened="OnOpenWithMenuOpened"
+        Placement="Bottom">
+        <Separator />
+        <StaticResource ResourceKey="ChooseAppMenuItem" />
       </ContextMenu>
 
       <Style x:Key="ListViewItemStyle" TargetType="{x:Type ListViewItem}">

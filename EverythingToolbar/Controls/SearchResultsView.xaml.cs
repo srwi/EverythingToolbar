@@ -43,11 +43,13 @@ namespace EverythingToolbar.Controls
         private bool _applyingRange;
         private readonly SearchResultsViewModel _viewModel = Ioc.Default.GetRequiredService<SearchResultsViewModel>();
         private readonly DetailsView _detailsView;
+        private readonly ContextMenu _openWithMenu;
 
         public SearchResultsView()
         {
             InitializeComponent();
 
+            _openWithMenu = (ContextMenu)Resources["OpenWithContextMenu"];
             _detailsView = new DetailsView(
                 SearchResultsListView,
                 _viewModel.Settings,
@@ -85,7 +87,10 @@ namespace EverythingToolbar.Controls
         private void OnIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
         {
             if (!IsVisible)
+            {
                 CancelRangeSelection();
+                _openWithMenu.IsOpen = false;
+            }
             if (IsLoaded)
                 _viewModel.Session.SetVisible(IsVisible);
         }
@@ -113,6 +118,7 @@ namespace EverythingToolbar.Controls
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
             CancelRangeSelection();
+            _openWithMenu.IsOpen = false;
             _viewModel.Session.SetVisible(false);
             if (_focusSelectedItem != null)
                 _viewModel.UnregisterResultsList(_focusSelectedItem);
@@ -241,6 +247,8 @@ namespace EverythingToolbar.Controls
                 OnCollectionIsBusyChanged();
             else if (e.PropertyName == nameof(SearchSession.Status))
                 UpdateOverlays();
+            else if (e.PropertyName == nameof(SearchSession.SelectedResults))
+                _openWithMenu.IsOpen = false;
         }
 
         private void OnListSelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -580,22 +588,68 @@ namespace EverythingToolbar.Controls
             SearchResultsListView.SelectedIndex = -1;
         }
 
+        internal void ShowOpenWithMenu(SearchBox searchBox)
+        {
+            IReadOnlyList<SearchResult> selectedResults = _viewModel.Session.SelectedResults;
+            if (!IsVisible || _openWithMenu.IsOpen || selectedResults.Count == 0)
+                return;
+
+            FrameworkElement fallback = searchBox.IsVisible ? searchBox : SearchResultsListView;
+            if (Keyboard.FocusedElement is TextBox { IsVisible: true } focusedSearchBox)
+                fallback = focusedSearchBox;
+
+            _openWithMenu.PlacementTarget = GetVisibleSelectedRow() ?? fallback;
+            PopulateOpenWithItems(_openWithMenu, selectedResults);
+            _openWithMenu.IsOpen = true;
+        }
+
+        private ListViewItem? GetVisibleSelectedRow()
+        {
+            if (
+                SearchResultsListView.ItemContainerGenerator.ContainerFromIndex(SearchResultsListView.SelectedIndex)
+                    is not ListViewItem { IsVisible: true } row
+                || GetListScrollViewer() is not { } scrollViewer
+                || scrollViewer.Template.FindName("PART_ScrollContentPresenter", scrollViewer)
+                    is not ScrollContentPresenter viewport
+                || !viewport.IsAncestorOf(row)
+            )
+                return null;
+
+            Rect bounds = row.TransformToAncestor(viewport).TransformBounds(new Rect(row.RenderSize));
+            bounds.Intersect(new Rect(viewport.RenderSize));
+            return bounds is { Width: > 0, Height: > 0 } ? row : null;
+        }
+
+        private void OnOpenWithMenuOpened(object sender, RoutedEventArgs e)
+        {
+            Dispatcher.InvokeAsync(
+                () =>
+                {
+                    if (_openWithMenu.IsOpen && _openWithMenu.IsKeyboardFocused)
+                        _openWithMenu.Items.OfType<MenuItem>().FirstOrDefault(item => item.IsEnabled)?.Focus();
+                },
+                DispatcherPriority.Input
+            );
+        }
+
         private void OnOpenWithSubmenuOpened(object sender, RoutedEventArgs e)
         {
             IReadOnlyList<SearchResult> selectedResults = _viewModel.Session.SelectedResults;
-            if (sender is not MenuItem menuItem || selectedResults.Count == 0)
-                return;
+            if (sender is MenuItem menuItem && selectedResults.Count > 0)
+                PopulateOpenWithItems(menuItem, selectedResults);
+        }
 
-            // Remove previously injected custom-action items (everything before the static separator),
-            // rather than assuming a fixed count of trailing static entries.
-            while (menuItem.Items.Count > 0 && menuItem.Items[0] is not Separator)
-                menuItem.Items.RemoveAt(0);
+        private void PopulateOpenWithItems(ItemsControl menu, IReadOnlyList<SearchResult> selectedResults)
+        {
+            // Remove the previous custom actions before the separator and the built-in app chooser.
+            while (menu.Items.Count > 0 && menu.Items[0] is not Separator)
+                menu.Items.RemoveAt(0);
 
             List<Rule> actions = _viewModel.GetMatchingCustomActions(selectedResults);
 
             if (actions.Count == 0)
             {
-                menuItem.Items.Insert(
+                menu.Items.Insert(
                     0,
                     new MenuItem { Header = Properties.Resources.ContextMenuOpenWithNoCustomActions, IsEnabled = false }
                 );
@@ -622,11 +676,11 @@ namespace EverythingToolbar.Controls
                         };
                     }
                     actionMenuItem.Click += OpenWithCustomAction;
-                    menuItem.Items.Insert(i, actionMenuItem);
+                    menu.Items.Insert(i, actionMenuItem);
                 }
             }
 
-            MenuAccessKeys.Apply(menuItem);
+            MenuAccessKeys.Apply(menu);
         }
 
         private void OpenWithCustomAction(object sender, RoutedEventArgs e)

@@ -16,6 +16,7 @@ namespace EverythingToolbar.Search
         private readonly SearchWindowController _controller;
         private readonly ISettings _settings;
         private readonly SearchState _searchState;
+        private readonly IRelayCommand _showOpenWithMenuCommand;
 
         public IRelayCommand OpenCommand { get; }
         public IRelayCommand OpenPathCommand { get; }
@@ -49,6 +50,7 @@ namespace EverythingToolbar.Search
             OpenPathCommand = new RelayCommand(() => ActMany(_actions.OpenPath, hide: true), HasSelection);
             RunAsAdminCommand = new RelayCommand(() => ActMany(_actions.RunAsAdmin, hide: true), CanRunAsAdmin);
             OpenWithCommand = new RelayCommand(() => ActSingle(_actions.OpenWith, hide: true), HasSingleSelection);
+            _showOpenWithMenuCommand = new RelayCommand(_controller.ShowOpenWithMenu, HasSelection);
             ShowInEverythingCommand = new RelayCommand(
                 () => ActSingle(_actions.ShowInEverything, hide: true),
                 HasSingleSelection
@@ -86,6 +88,7 @@ namespace EverythingToolbar.Search
                 (Key.Enter, ModifierKeys.Shift) => ShowInEverythingCommand,
                 (Key.Enter, ModifierKeys.Control | ModifierKeys.Shift) => RunAsAdminCommand,
                 (Key.Enter, ModifierKeys.Alt) => ShowPropertiesCommand,
+                (Key.O, ModifierKeys.Control | ModifierKeys.Shift) => _showOpenWithMenuCommand,
                 _ => null,
             };
             if (command != null)

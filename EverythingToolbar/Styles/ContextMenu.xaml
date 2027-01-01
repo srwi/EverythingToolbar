@@ -143,6 +143,7 @@
             <Trigger Property="Role" Value="SubmenuHeader">
               <Setter Property="DockPanel.Dock" Value="Top" />
               <Setter Property="Padding" Value="0 2 0 2" />
+              <Setter TargetName="IGTHost" Property="Margin" Value="8 1 16 1" />
             </Trigger>
             <Trigger Property="Role" Value="SubmenuItem">
               <Setter Property="DockPanel.Dock" Value="Top" />
