@@ -618,6 +618,12 @@
   <data name="PreviewPaneSelectResult" xml:space="preserve">
     <value>Ничего не выбрано</value>
   </data>
+  <data name="PreviewPaneMultipleResultsSelected" xml:space="preserve">
+    <value>Multiple items selected</value>
+  </data>
+  <data name="SelectionRangeLimit" xml:space="preserve">
+    <value>You can select up to {0} results at once. Narrow your search or select a smaller range.</value>
+  </data>
   <data name="PreviewPaneSize" xml:space="preserve">
     <value>Размер</value>
   </data>
