@@ -10,11 +10,11 @@ namespace EverythingToolbar.ViewModels
     {
         private readonly CustomActionService _customActions;
         private readonly SearchWindowController _controller;
-        private readonly SearchCommands _commands;
         private readonly EverythingSearchLauncher _launcher;
 
         public SearchSession Session { get; }
         public ISettings Settings { get; }
+        public SearchCommands Commands { get; }
 
         public SearchResultsViewModel(
             SearchSession session,
@@ -29,7 +29,7 @@ namespace EverythingToolbar.ViewModels
             _customActions = customActions;
             Settings = settings;
             _controller = searchWindowController;
-            _commands = commands;
+            Commands = commands;
             _launcher = launcher;
         }
 
@@ -49,29 +49,7 @@ namespace EverythingToolbar.ViewModels
         public void HideWindow() => _controller.Hide();
 
         public bool TryHandleResultsGesture(Key key, Key systemKey, ModifierKeys modifiers) =>
-            _commands.TranslateResultsGesture(key, systemKey, modifiers, fromSearchBox: false);
-
-        public void OpenSelected() => _commands.OpenSelected();
-
-        public void OpenSelectedPath() => _commands.OpenSelectedPath();
-
-        public void RunSelectedAsAdmin() => _commands.RunSelectedAsAdmin();
-
-        public void ShowSelectedProperties() => _commands.ShowSelectedProperties();
-
-        public void OpenSelectedWith() => _commands.OpenSelectedWith();
-
-        public void CopySelected() => _commands.CopySelected();
-
-        public void CopySelectedPath() => _commands.CopySelectedPath();
-
-        public void CopySelectedFileName() => _commands.CopySelectedFileName();
-
-        public void PreviewSelected() => _commands.PreviewSelected();
-
-        public void ShowSelectedWindowsContextMenu() => _commands.ShowSelectedWindowsContextMenu();
-
-        public void ShowSelectedInEverything() => _commands.ShowSelectedInEverything();
+            Commands.TranslateResultsGesture(key, systemKey, modifiers, fromSearchBox: false);
 
         public List<Rule> GetMatchingCustomActions(IReadOnlyList<SearchResult> items) =>
             _customActions.GetMatchingActions(items);

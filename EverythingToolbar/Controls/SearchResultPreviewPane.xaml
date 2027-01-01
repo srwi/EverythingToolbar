@@ -106,7 +106,7 @@
             <ItemsControl ItemsSource="{Binding PreviewActions}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                  <Button Click="OnActionButtonClick" Style="{DynamicResource PreviewActionButtonStyle}">
+                  <Button Command="{Binding Command}" Style="{DynamicResource PreviewActionButtonStyle}">
                     <Grid>
                       <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="20" />

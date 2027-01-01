@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Linq;
 using System.Windows.Input;
+using CommunityToolkit.Mvvm.Input;
 using EverythingToolbar.Core.Data;
 
 namespace EverythingToolbar.Search
@@ -13,6 +16,18 @@ namespace EverythingToolbar.Search
         private readonly SearchWindowController _controller;
         private readonly ISettings _settings;
         private readonly SearchState _searchState;
+
+        public IRelayCommand OpenCommand { get; }
+        public IRelayCommand OpenPathCommand { get; }
+        public IRelayCommand RunAsAdminCommand { get; }
+        public IRelayCommand OpenWithCommand { get; }
+        public IRelayCommand ShowInEverythingCommand { get; }
+        public IRelayCommand CopyCommand { get; }
+        public IRelayCommand CopyPathCommand { get; }
+        public IRelayCommand CopyFileNameCommand { get; }
+        public IRelayCommand ShowPropertiesCommand { get; }
+        public IRelayCommand ShowWindowsContextMenuCommand { get; }
+        public IRelayCommand PreviewCommand { get; }
 
         public SearchCommands(
             SearchSession session,
@@ -29,41 +44,54 @@ namespace EverythingToolbar.Search
             _controller = controller;
             _settings = settings;
             _searchState = searchState;
+
+            OpenCommand = new RelayCommand(() => ActMany(RunOrOpen, hide: true), HasSelection);
+            OpenPathCommand = new RelayCommand(() => ActMany(_actions.OpenPath, hide: true), HasSelection);
+            RunAsAdminCommand = new RelayCommand(() => ActMany(_actions.RunAsAdmin, hide: true), CanRunAsAdmin);
+            OpenWithCommand = new RelayCommand(() => ActSingle(_actions.OpenWith, hide: true), HasSingleSelection);
+            ShowInEverythingCommand = new RelayCommand(
+                () => ActSingle(_actions.ShowInEverything, hide: true),
+                HasSingleSelection
+            );
+            CopyCommand = new RelayCommand(() => ActMany(_actions.CopyToClipboard, hide: false), HasSelection);
+            CopyPathCommand = new RelayCommand(() => ActMany(_actions.CopyPathToClipboard, hide: false), HasSelection);
+            CopyFileNameCommand = new RelayCommand(
+                () => ActMany(_actions.CopyFileNameToClipboard, hide: false),
+                HasSelection
+            );
+            ShowPropertiesCommand = new RelayCommand(() => ActMany(_actions.ShowProperties, hide: true), HasSelection);
+            ShowWindowsContextMenuCommand = new RelayCommand(
+                () => ActMany(_actions.ShowWindowsContextMenu, hide: false),
+                HasSelection
+            );
+            PreviewCommand = new RelayCommand(() => ActSingle(_actions.Preview, hide: false), HasSingleSelection);
+
+            _session.PropertyChanged += OnSessionPropertyChanged;
         }
 
         public bool TranslateResultsGesture(Key key, Key systemKey, ModifierKeys modifiers, bool fromSearchBox)
         {
-            if (key == Key.Enter && modifiers == ModifierKeys.None)
+            if (key == Key.Enter && modifiers == ModifierKeys.None && !OpenCommand.CanExecute(null))
             {
-                if (_session.SelectedResults.Count == 0)
-                {
-                    _session.MoveDown();
-                    SyncFocusToSelection();
-                }
-                else
-                {
-                    OpenSelected();
-                }
+                _session.MoveDown();
+                SyncFocusToSelection();
                 return true;
             }
-            if (key == Key.Enter && modifiers == ModifierKeys.Control)
+
+            Key actionKey = key == Key.System ? systemKey : key;
+            IRelayCommand? command = (actionKey, modifiers) switch
             {
-                OpenSelectedPath();
-                return true;
-            }
-            if (key == Key.Enter && modifiers == ModifierKeys.Shift)
+                (Key.Enter, ModifierKeys.None) => OpenCommand,
+                (Key.Enter, ModifierKeys.Control) => OpenPathCommand,
+                (Key.Enter, ModifierKeys.Shift) => ShowInEverythingCommand,
+                (Key.Enter, ModifierKeys.Control | ModifierKeys.Shift) => RunAsAdminCommand,
+                (Key.Enter, ModifierKeys.Alt) => ShowPropertiesCommand,
+                _ => null,
+            };
+            if (command != null)
             {
-                ShowSelectedInEverything();
-                return true;
-            }
-            if (key == Key.Enter && modifiers == (ModifierKeys.Control | ModifierKeys.Shift))
-            {
-                RunSelectedAsAdmin();
-                return true;
-            }
-            if ((key == Key.Enter || systemKey == Key.Enter) && modifiers == ModifierKeys.Alt)
-            {
-                ShowSelectedProperties();
+                if (command.CanExecute(null))
+                    command.Execute(null);
                 return true;
             }
 
@@ -156,7 +184,7 @@ namespace EverythingToolbar.Search
 
             if (modifiers == ModifierKeys.Control && key is >= Key.D0 and <= Key.D9)
             {
-                var index = key == Key.D0 ? 9 : key - Key.D1;
+                int index = key == Key.D0 ? 9 : key - Key.D1;
                 _searchState.SelectFilterFromIndex(index);
                 return true;
             }
@@ -178,7 +206,7 @@ namespace EverythingToolbar.Search
         private bool CanHomeEndNavigate(ModifierKeys modifiers, bool fromSearchBox)
         {
             if (fromSearchBox)
-                return modifiers != ModifierKeys.Shift && _settings.IsHomeEndNavigateResults;
+                return !modifiers.HasFlag(ModifierKeys.Shift) && _settings.IsHomeEndNavigateResults;
 
             if (_settings.IsDoubleClickToOpen && modifiers.HasFlag(ModifierKeys.Shift))
                 return false;
@@ -197,30 +225,41 @@ namespace EverythingToolbar.Search
                 _controller.FocusSelectedResult();
         }
 
-        public void OpenSelected() => ActMany(RunOrOpen, hide: true, clearSelection: true);
+        private bool HasSelection() => _session.SelectedCount > 0;
 
-        public void OpenSelectedPath() => ActMany(_actions.OpenPath, hide: true, clearSelection: true);
+        private bool HasSingleSelection() => _session.SelectedCount == 1;
 
-        public void RunSelectedAsAdmin() => ActMany(_actions.RunAsAdmin, hide: true, clearSelection: true);
+        private bool CanRunAsAdmin()
+        {
+            IReadOnlyList<SearchResult> items = _session.SelectedResults;
+            return items.Count > 0
+                && items.All(item =>
+                    item.IsFile
+                    && (
+                        item.FullPathAndFileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
+                        || item.FullPathAndFileName.EndsWith(".bat", StringComparison.OrdinalIgnoreCase)
+                        || item.FullPathAndFileName.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase)
+                    )
+                );
+        }
 
-        public void ShowSelectedProperties() => ActMany(_actions.ShowProperties, hide: true, clearSelection: true);
+        private void OnSessionPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName != nameof(SearchSession.SelectedResults))
+                return;
 
-        public void OpenSelectedWith() => ActSingleOnly(_actions.OpenWith, hide: true, clearSelection: true);
-
-        public void ShowSelectedInEverything() =>
-            ActSingleOnly(_actions.ShowInEverything, hide: true, clearSelection: true);
-
-        public void CopySelected() => ActMany(_actions.CopyToClipboard, hide: false, clearSelection: false);
-
-        public void CopySelectedPath() => ActMany(_actions.CopyPathToClipboard, hide: false, clearSelection: false);
-
-        public void CopySelectedFileName() =>
-            ActMany(_actions.CopyFileNameToClipboard, hide: false, clearSelection: false);
-
-        public void ShowSelectedWindowsContextMenu() =>
-            ActMany(_actions.ShowWindowsContextMenu, hide: false, clearSelection: false);
-
-        public void PreviewSelected() => ActSingleOnly(_actions.Preview, hide: false, clearSelection: false);
+            OpenCommand.NotifyCanExecuteChanged();
+            OpenPathCommand.NotifyCanExecuteChanged();
+            RunAsAdminCommand.NotifyCanExecuteChanged();
+            OpenWithCommand.NotifyCanExecuteChanged();
+            ShowInEverythingCommand.NotifyCanExecuteChanged();
+            CopyCommand.NotifyCanExecuteChanged();
+            CopyPathCommand.NotifyCanExecuteChanged();
+            CopyFileNameCommand.NotifyCanExecuteChanged();
+            ShowPropertiesCommand.NotifyCanExecuteChanged();
+            ShowWindowsContextMenuCommand.NotifyCanExecuteChanged();
+            PreviewCommand.NotifyCanExecuteChanged();
+        }
 
         private void RunOrOpen(IReadOnlyList<SearchResult> items)
         {
@@ -231,28 +270,33 @@ namespace EverythingToolbar.Search
             }
         }
 
-        private void ActMany(Action<IReadOnlyList<SearchResult>> action, bool hide, bool clearSelection)
+        private void ActMany(Action<IReadOnlyList<SearchResult>> action, bool hide)
         {
             IReadOnlyList<SearchResult> items = _session.SelectedResults;
-            if (items.Count > 0)
-                action(items);
-            if (hide)
-                _controller.Hide();
-            if (clearSelection)
-                _session.ClearSelection();
+            if (items.Count == 0)
+                return;
+
+            action(items);
+            FinishAction(hide);
         }
 
-        private void ActSingleOnly(Action<SearchResult> action, bool hide, bool clearSelection)
+        private void ActSingle(Action<SearchResult> action, bool hide)
         {
             IReadOnlyList<SearchResult> items = _session.SelectedResults;
             if (items.Count != 1)
                 return;
 
             action(items[0]);
-            if (hide)
-                _controller.Hide();
-            if (clearSelection)
-                _session.ClearSelection();
+            FinishAction(hide);
+        }
+
+        private void FinishAction(bool hide)
+        {
+            if (!hide)
+                return;
+
+            _controller.Hide();
+            _session.ClearSelection();
         }
     }
 }

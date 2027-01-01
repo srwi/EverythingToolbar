@@ -9,6 +9,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.DependencyInjection;
+using CommunityToolkit.Mvvm.Input;
 using EverythingToolbar.Behaviors;
 using EverythingToolbar.Core.Data;
 using EverythingToolbar.Icons;
@@ -502,12 +503,6 @@ namespace EverythingToolbar.Controls
             {
                 _viewModel.Session.SelectedIndex = _extent;
             }
-            if (e.Key == Key.Space)
-            {
-                _viewModel.PreviewSelected();
-                e.Handled = true;
-                return;
-            }
             if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.A)
             {
                 if (_viewModel.IsDoubleClickToOpen && _viewModel.Session.TotalCount > 0)
@@ -515,15 +510,17 @@ namespace EverythingToolbar.Controls
                 e.Handled = true;
                 return;
             }
-            if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.C)
+            IRelayCommand? command = (e.Key, Keyboard.Modifiers) switch
             {
-                _viewModel.CopySelectedPath();
-                e.Handled = true;
-                return;
-            }
-            if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.C)
+                (Key.Space, _) => _viewModel.Commands.PreviewCommand,
+                (Key.C, ModifierKeys.Control | ModifierKeys.Shift) => _viewModel.Commands.CopyPathCommand,
+                (Key.C, ModifierKeys.Control) => _viewModel.Commands.CopyCommand,
+                _ => null,
+            };
+            if (command != null)
             {
-                _viewModel.CopySelected();
+                if (command.CanExecute(null))
+                    command.Execute(null);
                 e.Handled = true;
                 return;
             }
@@ -536,36 +533,6 @@ namespace EverythingToolbar.Controls
 
             if (_viewModel.TryHandleResultsGesture(e.Key, e.SystemKey, Keyboard.Modifiers))
                 e.Handled = true;
-        }
-
-        private void OpenFilePath(object sender, RoutedEventArgs e)
-        {
-            _viewModel.OpenSelectedPath();
-        }
-
-        private void CopyPathToClipBoard(object sender, RoutedEventArgs e)
-        {
-            _viewModel.CopySelectedPath();
-        }
-
-        private void CopyFileNameToClipboard(object sender, RoutedEventArgs e)
-        {
-            _viewModel.CopySelectedFileName();
-        }
-
-        private void OpenWith(object sender, RoutedEventArgs e)
-        {
-            _viewModel.OpenSelectedWith();
-        }
-
-        private void ShowInEverything(object sender, RoutedEventArgs e)
-        {
-            _viewModel.ShowSelectedInEverything();
-        }
-
-        private void CopyFile(object sender, RoutedEventArgs e)
-        {
-            _viewModel.CopySelected();
         }
 
         private void SingleClickSearchResult(object sender, MouseEventArgs e)
@@ -599,44 +566,18 @@ namespace EverythingToolbar.Controls
                 OpenWithMouseClick();
         }
 
-        private void Open(object sender, RoutedEventArgs e)
-        {
-            _viewModel.OpenSelected();
-        }
-
         private void OpenWithMouseClick()
         {
-            switch (Keyboard.Modifiers)
+            IRelayCommand command = Keyboard.Modifiers switch
             {
-                case ModifierKeys.Alt:
-                    _viewModel.ShowSelectedProperties();
-                    break;
-                case ModifierKeys.Control:
-                    _viewModel.OpenSelectedPath();
-                    break;
-                case ModifierKeys.Shift:
-                    _viewModel.ShowSelectedInEverything();
-                    break;
-                default:
-                    _viewModel.OpenSelected();
-                    break;
-            }
+                ModifierKeys.Alt => _viewModel.Commands.ShowPropertiesCommand,
+                ModifierKeys.Control => _viewModel.Commands.OpenPathCommand,
+                ModifierKeys.Shift => _viewModel.Commands.ShowInEverythingCommand,
+                _ => _viewModel.Commands.OpenCommand,
+            };
+            if (command.CanExecute(null))
+                command.Execute(null);
             SearchResultsListView.SelectedIndex = -1;
-        }
-
-        private void RunAsAdmin(object sender, RoutedEventArgs e)
-        {
-            _viewModel.RunSelectedAsAdmin();
-        }
-
-        private void ShowFileProperties(object sender, RoutedEventArgs e)
-        {
-            _viewModel.ShowSelectedProperties();
-        }
-
-        private void ShowFileWindowsContextMenu(object sender, RoutedEventArgs e)
-        {
-            _viewModel.ShowSelectedWindowsContextMenu();
         }
 
         private void OnOpenWithSubmenuOpened(object sender, RoutedEventArgs e)
@@ -772,57 +713,10 @@ namespace EverythingToolbar.Controls
 
             if (_viewModel.IsSystemContextMenuDefault != (Keyboard.Modifiers == ModifierKeys.Shift))
             {
-                _viewModel.ShowSelectedWindowsContextMenu();
+                IRelayCommand command = _viewModel.Commands.ShowWindowsContextMenuCommand;
+                if (command.CanExecute(null))
+                    command.Execute(null);
                 e.Handled = true;
-                return;
-            }
-
-            if (Resources["ListViewItemContextMenu"] is ContextMenu contextMenu)
-            {
-                UpdateContextMenuItems(contextMenu);
-            }
-        }
-
-        private void UpdateContextMenuItems(ContextMenu contextMenu)
-        {
-            IReadOnlyList<SearchResult> selectedResults = _viewModel.Session.SelectedResults;
-            if (selectedResults.Count == 0)
-                return;
-
-            bool isMultiSelect = selectedResults.Count > 1;
-
-            MenuItem? runAsAdminItem = contextMenu
-                .Items.OfType<MenuItem>()
-                .FirstOrDefault(mi => mi.Name == "OpenAsAdminMenuItem");
-            if (runAsAdminItem != null)
-            {
-                string[] extensions = [".exe", ".bat", ".cmd"];
-                bool allExecutable = selectedResults.All(result =>
-                    result.IsFile
-                    && extensions.Any(ext =>
-                        result.FullPathAndFileName.EndsWith(ext, StringComparison.OrdinalIgnoreCase)
-                    )
-                );
-
-                runAsAdminItem.Visibility = allExecutable ? Visibility.Visible : Visibility.Collapsed;
-            }
-
-            MenuItem? showInEverythingItem = contextMenu
-                .Items.OfType<MenuItem>()
-                .FirstOrDefault(mi => mi.Name == "ShowInEverythingMenuItem");
-            if (showInEverythingItem != null)
-                showInEverythingItem.IsEnabled = !isMultiSelect;
-
-            foreach (MenuItem item in contextMenu.Items.OfType<MenuItem>())
-            {
-                MenuItem? chooseAppItem = item
-                    .Items.OfType<MenuItem>()
-                    .FirstOrDefault(mi => mi.Name == "OpenWithChooseAppMenuItem");
-                if (chooseAppItem != null)
-                {
-                    chooseAppItem.IsEnabled = !isMultiSelect;
-                    break;
-                }
             }
         }
     }

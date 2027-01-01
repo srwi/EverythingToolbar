@@ -11,6 +11,7 @@
   xmlns:markup="clr-namespace:EverythingToolbar.Markup"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
   xmlns:properties="clr-namespace:EverythingToolbar.Properties"
+  xmlns:search="clr-namespace:EverythingToolbar.Search"
   xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
   d:DesignHeight="300"
   d:DesignWidth="300"
@@ -21,26 +22,29 @@
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/EverythingToolbar;component/Styles/DetailsView.xaml" />
       </ResourceDictionary.MergedDictionaries>
-      <ContextMenu x:Key="ListViewItemContextMenu" b:MenuAccessKeys.Enabled="True">
+      <ContextMenu
+        x:Key="ListViewItemContextMenu"
+        b:MenuAccessKeys.Enabled="True"
+        DataContext="{markup:Service {x:Type search:SearchCommands}}">
         <MenuItem
           b:MenuAccessKeys.PreferredKey="O"
-          Click="Open"
+          Command="{Binding OpenCommand}"
           FontWeight="Bold"
           Header="{x:Static properties:Resources.ContextMenuOpen}"
           InputGestureText="Enter" />
         <MenuItem
           b:MenuAccessKeys.PreferredKey="P"
-          Click="OpenFilePath"
+          Command="{Binding OpenPathCommand}"
           Header="{x:Static properties:Resources.ContextMenuOpenPath}"
           Icon="&#xE838;"
           InputGestureText="Ctrl+Enter" />
         <MenuItem
-          x:Name="OpenAsAdminMenuItem"
           b:MenuAccessKeys.PreferredKey="A"
-          Click="RunAsAdmin"
+          Command="{Binding RunAsAdminCommand}"
           Header="{x:Static properties:Resources.ContextMenuRunAsAdmin}"
           Icon="&#xE7EF;"
-          InputGestureText="Ctrl+Shift+Enter" />
+          InputGestureText="Ctrl+Shift+Enter"
+          Visibility="{Binding IsEnabled, RelativeSource={RelativeSource Self}, Converter={c:BoolToVisibilityConverter}}" />
         <MenuItem
           b:MenuAccessKeys.PreferredKey="W"
           Header="{x:Static properties:Resources.ContextMenuOpenWith}"
@@ -48,45 +52,43 @@
           SubmenuOpened="OnOpenWithSubmenuOpened">
           <Separator />
           <MenuItem
-            x:Name="OpenWithChooseAppMenuItem"
             b:MenuAccessKeys.PreferredKey="C"
-            Click="OpenWith"
+            Command="{Binding OpenWithCommand}"
             Header="{x:Static properties:Resources.ContextMenuOpenWithChooseApp}"
             Icon="&#xE7AC;" />
         </MenuItem>
         <MenuItem
-          x:Name="ShowInEverythingMenuItem"
           b:MenuAccessKeys.PreferredKey="E"
-          Click="ShowInEverything"
+          Command="{Binding ShowInEverythingCommand}"
           Header="{x:Static properties:Resources.ContextMenuShowInEverything}"
           Icon="&#xF78B;"
           InputGestureText="Shift+Enter" />
         <Separator />
         <MenuItem
           b:MenuAccessKeys.PreferredKey="F"
-          Click="CopyPathToClipBoard"
+          Command="{Binding CopyPathCommand}"
           Header="{x:Static properties:Resources.ContextMenuCopyFullName}"
           InputGestureText="Ctrl+Shift+C" />
         <MenuItem
           b:MenuAccessKeys.PreferredKey="N"
-          Click="CopyFileNameToClipboard"
+          Command="{Binding CopyFileNameCommand}"
           Header="{x:Static properties:Resources.ContextMenuCopyFileName}" />
         <MenuItem
           b:MenuAccessKeys.PreferredKey="C"
-          Click="CopyFile"
+          Command="{Binding CopyCommand}"
           Header="{x:Static properties:Resources.ContextMenuCopyFile}"
           Icon="&#xE8C8;"
           InputGestureText="Ctrl+C" />
         <MenuItem
           b:MenuAccessKeys.PreferredKey="R"
-          Click="ShowFileProperties"
+          Command="{Binding ShowPropertiesCommand}"
           Header="{x:Static properties:Resources.ContextMenuProperties}"
           Icon="&#xE946;"
           InputGestureText="Alt+Enter" />
         <Separator />
         <MenuItem
           b:MenuAccessKeys.PreferredKey="M"
-          Click="ShowFileWindowsContextMenu"
+          Command="{Binding ShowWindowsContextMenuCommand}"
           Header="{x:Static properties:Resources.ContextMenuOpenWinContext}"
           Icon="&#xE712;" />
       </ContextMenu>

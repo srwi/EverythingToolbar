@@ -1,6 +1,4 @@
-﻿using System.Windows;
-using System.Windows.Controls;
-using CommunityToolkit.Mvvm.DependencyInjection;
+﻿using CommunityToolkit.Mvvm.DependencyInjection;
 using EverythingToolbar.ViewModels;
 
 namespace EverythingToolbar.Controls
@@ -16,12 +14,6 @@ namespace EverythingToolbar.Controls
             DataContext = _viewModel;
             Loaded += (_, _) => _viewModel.Attach();
             Unloaded += (_, _) => _viewModel.Detach();
-        }
-
-        private void OnActionButtonClick(object sender, RoutedEventArgs e)
-        {
-            if (_viewModel.HasSelection && sender is Button { DataContext: PreviewActionItem item })
-                item.Action();
         }
     }
 }

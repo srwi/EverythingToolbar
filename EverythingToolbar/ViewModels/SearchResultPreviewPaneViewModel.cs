@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using EverythingToolbar.Core.Data;
 using EverythingToolbar.Icons;
 using EverythingToolbar.Search;
@@ -11,7 +12,7 @@ using Windows.Win32.UI.Shell;
 
 namespace EverythingToolbar.ViewModels
 {
-    public sealed record PreviewActionItem(string Label, string Glyph, Action Action);
+    public sealed record PreviewActionItem(string Label, string Glyph, IRelayCommand Command);
 
     public sealed partial class SearchResultPreviewPaneViewModel : ObservableObject
     {
@@ -184,25 +185,25 @@ namespace EverythingToolbar.ViewModels
             switch (kind)
             {
                 case SelectionKind.Single:
-                    AddAction(Properties.Resources.ContextMenuOpen, "\uE8A5", _commands.OpenSelected);
-                    AddAction(Properties.Resources.ContextMenuOpenPath, "\uE838", _commands.OpenSelectedPath);
-                    AddAction(Properties.Resources.ContextMenuOpenWith, "\uE7AC", _commands.OpenSelectedWith);
+                    AddAction(Properties.Resources.ContextMenuOpen, "\uE8A5", _commands.OpenCommand);
+                    AddAction(Properties.Resources.ContextMenuOpenPath, "\uE838", _commands.OpenPathCommand);
+                    AddAction(Properties.Resources.ContextMenuOpenWith, "\uE7AC", _commands.OpenWithCommand);
                     AddAction(
                         Properties.Resources.ContextMenuShowInEverything,
                         "\uF78B",
-                        _commands.ShowSelectedInEverything
+                        _commands.ShowInEverythingCommand
                     );
-                    AddAction(Properties.Resources.ContextMenuProperties, "\uE946", _commands.ShowSelectedProperties);
+                    AddAction(Properties.Resources.ContextMenuProperties, "\uE946", _commands.ShowPropertiesCommand);
                     break;
                 case SelectionKind.Multiple:
-                    AddAction(Properties.Resources.ContextMenuProperties, "\uE946", _commands.ShowSelectedProperties);
+                    AddAction(Properties.Resources.ContextMenuProperties, "\uE946", _commands.ShowPropertiesCommand);
                     break;
             }
         }
 
-        private void AddAction(string label, string glyph, Action action)
+        private void AddAction(string label, string glyph, IRelayCommand command)
         {
-            PreviewActions.Add(new PreviewActionItem(label, glyph, action));
+            PreviewActions.Add(new PreviewActionItem(label, glyph, command));
         }
     }
 }
