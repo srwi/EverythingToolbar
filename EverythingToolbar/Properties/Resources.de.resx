@@ -297,6 +297,9 @@
   <data name="SettingsMatchPath" xml:space="preserve">
     <value>Pfad beachten</value>
   </data>
+  <data name="SettingsHideHiddenFilesAndFolders" xml:space="preserve">
+    <value>Hide hidden items</value>
+  </data>
   <data name="SettingsMatchWholeWord" xml:space="preserve">
     <value>Ganzes Wort beachten</value>
   </data>
@@ -426,6 +429,30 @@
   <data name="UpdateBannerDownload" xml:space="preserve">
     <value>Herunterladen</value>
   </data>
+  <data name="UpdateBannerInstall" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="UpdateBannerCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="UpdateBannerRetry" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="UpdateDownloading" xml:space="preserve">
+    <value>Downloading update... {progress}%</value>
+  </data>
+  <data name="UpdateInstalling" xml:space="preserve">
+    <value>Installing update. EverythingToolbar will restart shortly.</value>
+  </data>
+  <data name="UpdateRestartsExplorer" xml:space="preserve">
+    <value>Windows Explorer will be restarted to install it.</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>Could not check for updates.</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>The update could not be installed.</value>
+  </data>
   <data name="SettingsCheckForUpdates" xml:space="preserve">
     <value>Automatisch nach Updates suchen</value>
   </data>
@@ -459,6 +486,18 @@
   <data name="SettingsShortcuts" xml:space="preserve">
     <value>Tastaturkürzel</value>
   </data>
+  <data name="SettingsShortcutMonitor" xml:space="preserve">
+    <value>Search window monitor</value>
+  </data>
+  <data name="SettingsShortcutMonitorCursor" xml:space="preserve">
+    <value>Monitor with mouse cursor</value>
+  </data>
+  <data name="SettingsShortcutMonitorHelp" xml:space="preserve">
+    <value>Choose where the keyboard shortcut opens search when using the standalone Launcher icon.</value>
+  </data>
+  <data name="SettingsShortcutMonitorPrimary" xml:space="preserve">
+    <value>Primary monitor</value>
+  </data>
   <data name="SettingsCustomShortcuts" xml:space="preserve">
     <value>Benutzerdefinierte Tastaturkürzel</value>
   </data>
@@ -477,23 +516,11 @@
   <data name="ShortcutNavigateHistory" xml:space="preserve">
     <value>Suchverlauf navigieren (falls aktiviert)</value>
   </data>
-  <data name="ShortcutOpen" xml:space="preserve">
-    <value>Öffnen</value>
+  <data name="ShortcutFocusSearchBox" xml:space="preserve">
+    <value>Focus and select search box</value>
   </data>
-  <data name="ShortcutOpenPath" xml:space="preserve">
-    <value>Pfad öffnen</value>
-  </data>
-  <data name="ShortcutOpenInEverything" xml:space="preserve">
-    <value>In Everything anzeigen</value>
-  </data>
-  <data name="ShortcutRunAsAdmin" xml:space="preserve">
-    <value>Als Administrator ausführen</value>
-  </data>
-  <data name="ShortcutFileProperties" xml:space="preserve">
-    <value>Dateieigenschaften</value>
-  </data>
-  <data name="ShortcutCopyFullPath" xml:space="preserve">
-    <value>Pfad mit Namen kopieren</value>
+  <data name="ShortcutTogglePreviewPane" xml:space="preserve">
+    <value>Toggle preview pane</value>
   </data>
   <data name="ShortcutCycleFilters" xml:space="preserve">
     <value>Filter wechseln</value>
@@ -606,6 +633,12 @@
   <data name="PreviewPaneSelectResult" xml:space="preserve">
     <value>Nichts ausgewählt</value>
   </data>
+  <data name="PreviewPaneMultipleResultsSelected" xml:space="preserve">
+    <value>{0} items selected</value>
+  </data>
+  <data name="SelectionRangeLimit" xml:space="preserve">
+    <value>You can select up to {0} results at once. Narrow your search or select a smaller range.</value>
+  </data>
   <data name="PreviewPaneSize" xml:space="preserve">
     <value>Größe</value>
   </data>
@@ -696,11 +729,14 @@
   <data name="SettingsTaskbarWindowAlignmentLeft" xml:space="preserve">
     <value>Links</value>
   </data>
+  <data name="SettingsTaskbarWindowAlignmentLeftOfIcons" xml:space="preserve">
+    <value>Left of taskbar icons</value>
+  </data>
+  <data name="SettingsTaskbarWindowAlignmentRightOfIcons" xml:space="preserve">
+    <value>Right of taskbar icons</value>
+  </data>
   <data name="SettingsTaskbarWindowAlignmentRight" xml:space="preserve">
     <value>Rechts</value>
-  </data>
-  <data name="SettingsTaskbarWindowAlignmentAutoRight" xml:space="preserve">
-    <value>Das Suchfeld ist automatisch rechts ausgerichtet, während die Windows-Taskleistensymbole links ausgerichtet sind. Setzen Sie die Taskleistensymbole auf zentriert, um die Ausrichtung anzupassen.</value>
   </data>
   <data name="SettingsTaskbarWindowUnsupported" xml:space="preserve">
     <value>Das Suchfeld erfordert die originale Windows-11-Taskleiste. Wenn Sie ExplorerPatcher oder StartAllBack verwenden, nutzen Sie stattdessen das Deskband.</value>
@@ -803,5 +839,41 @@
   </data>
   <data name="SettingsResults" xml:space="preserve">
     <value>Results</value>
+  </data>
+  <data name="SettingsSearchIconLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="SettingsSearchIconDark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="SettingsSearchIconBlue" xml:space="preserve">
+    <value>Blue</value>
+  </data>
+  <data name="CustomActionsTypeAny" xml:space="preserve">
+    <value>Any</value>
+  </data>
+  <data name="CustomActionsTypeFile" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="CustomActionsTypeFolder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="KeyRightClick" xml:space="preserve">
+    <value>Right Click</value>
+  </data>
+  <data name="KeySpace" xml:space="preserve">
+    <value>Space</value>
+  </data>
+  <data name="KeyTab" xml:space="preserve">
+    <value>Tab</value>
+  </data>
+  <data name="EverythingNotRunning" xml:space="preserve">
+    <value>Everything is not running.</value>
+  </data>
+  <data name="StartEverything" xml:space="preserve">
+    <value>Start Everything</value>
+  </data>
+  <data name="LoadingEverythingDatabase" xml:space="preserve">
+    <value>Loading Everything database...</value>
   </data>
 </root>

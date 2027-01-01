@@ -178,7 +178,7 @@
     <value>간단 (상세)</value>
   </data>
   <data name="ItemTemplateCompactTabular" xml:space="preserve">
-    <value>Compact (tabular)</value>
+    <value>콤팩트 (표 형식)</value>
   </data>
   <data name="ItemTemplateNormal" xml:space="preserve">
     <value>일반</value>
@@ -187,7 +187,7 @@
     <value>일반 (상세)</value>
   </data>
   <data name="ItemTemplateNormalTabular" xml:space="preserve">
-    <value>Normal (tabular)</value>
+    <value>일반 (표 형식)</value>
   </data>
   <data name="KeyAlt" xml:space="preserve">
     <value>Alt</value>
@@ -296,6 +296,9 @@
   </data>
   <data name="SettingsMatchPath" xml:space="preserve">
     <value>경로 일치</value>
+  </data>
+  <data name="SettingsHideHiddenFilesAndFolders" xml:space="preserve">
+    <value>Hide hidden items</value>
   </data>
   <data name="SettingsMatchWholeWord" xml:space="preserve">
     <value>전체 단어 일치</value>
@@ -426,6 +429,30 @@
   <data name="UpdateBannerDownload" xml:space="preserve">
     <value>다운로드</value>
   </data>
+  <data name="UpdateBannerInstall" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="UpdateBannerCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="UpdateBannerRetry" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="UpdateDownloading" xml:space="preserve">
+    <value>Downloading update... {progress}%</value>
+  </data>
+  <data name="UpdateInstalling" xml:space="preserve">
+    <value>Installing update. EverythingToolbar will restart shortly.</value>
+  </data>
+  <data name="UpdateRestartsExplorer" xml:space="preserve">
+    <value>Windows Explorer will be restarted to install it.</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>Could not check for updates.</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>The update could not be installed.</value>
+  </data>
   <data name="SettingsCheckForUpdates" xml:space="preserve">
     <value>자동으로 업데이트 확인</value>
   </data>
@@ -459,6 +486,18 @@
   <data name="SettingsShortcuts" xml:space="preserve">
     <value>단축키</value>
   </data>
+  <data name="SettingsShortcutMonitor" xml:space="preserve">
+    <value>Search window monitor</value>
+  </data>
+  <data name="SettingsShortcutMonitorCursor" xml:space="preserve">
+    <value>Monitor with mouse cursor</value>
+  </data>
+  <data name="SettingsShortcutMonitorHelp" xml:space="preserve">
+    <value>Choose where the keyboard shortcut opens search when using the standalone Launcher icon.</value>
+  </data>
+  <data name="SettingsShortcutMonitorPrimary" xml:space="preserve">
+    <value>Primary monitor</value>
+  </data>
   <data name="SettingsCustomShortcuts" xml:space="preserve">
     <value>사용자 지정 단축키</value>
   </data>
@@ -477,23 +516,11 @@
   <data name="ShortcutNavigateHistory" xml:space="preserve">
     <value>검색 기록 탐색 (활성화된 경우)</value>
   </data>
-  <data name="ShortcutOpen" xml:space="preserve">
-    <value>열기</value>
+  <data name="ShortcutFocusSearchBox" xml:space="preserve">
+    <value>Focus and select search box</value>
   </data>
-  <data name="ShortcutOpenPath" xml:space="preserve">
-    <value>경로 열기</value>
-  </data>
-  <data name="ShortcutOpenInEverything" xml:space="preserve">
-    <value>Everything에서 열기</value>
-  </data>
-  <data name="ShortcutRunAsAdmin" xml:space="preserve">
-    <value>관리자로 실행</value>
-  </data>
-  <data name="ShortcutFileProperties" xml:space="preserve">
-    <value>파일 속성</value>
-  </data>
-  <data name="ShortcutCopyFullPath" xml:space="preserve">
-    <value>클립보드에 전체 경로 복사</value>
+  <data name="ShortcutTogglePreviewPane" xml:space="preserve">
+    <value>Toggle preview pane</value>
   </data>
   <data name="ShortcutCycleFilters" xml:space="preserve">
     <value>필터 순환</value>
@@ -606,6 +633,12 @@
   <data name="PreviewPaneSelectResult" xml:space="preserve">
     <value>선택된 항목 없음</value>
   </data>
+  <data name="PreviewPaneMultipleResultsSelected" xml:space="preserve">
+    <value>{0} items selected</value>
+  </data>
+  <data name="SelectionRangeLimit" xml:space="preserve">
+    <value>You can select up to {0} results at once. Narrow your search or select a smaller range.</value>
+  </data>
   <data name="PreviewPaneSize" xml:space="preserve">
     <value>크기</value>
   </data>
@@ -696,11 +729,14 @@
   <data name="SettingsTaskbarWindowAlignmentLeft" xml:space="preserve">
     <value>왼쪽</value>
   </data>
+  <data name="SettingsTaskbarWindowAlignmentLeftOfIcons" xml:space="preserve">
+    <value>Left of taskbar icons</value>
+  </data>
+  <data name="SettingsTaskbarWindowAlignmentRightOfIcons" xml:space="preserve">
+    <value>Right of taskbar icons</value>
+  </data>
   <data name="SettingsTaskbarWindowAlignmentRight" xml:space="preserve">
     <value>오른쪽</value>
-  </data>
-  <data name="SettingsTaskbarWindowAlignmentAutoRight" xml:space="preserve">
-    <value>검색 상자는 자동으로 오른쪽 정렬되고, Windows 작업 표시줄 아이콘은 왼쪽 정렬됩니다. 작업 표시줄 아이콘을 가운데 정렬로 설정해 정렬 방식을 선택하세요.</value>
   </data>
   <data name="SettingsTaskbarWindowUnsupported" xml:space="preserve">
     <value>검색 상자는 원래의 Windows 11 작업 표시줄이 필요합니다. ExplorerPatcher나 StartAllBack을 사용할 때는 대신 deskband를 사용하세요.</value>
@@ -803,5 +839,41 @@
   </data>
   <data name="SettingsResults" xml:space="preserve">
     <value>결과</value>
+  </data>
+  <data name="SettingsSearchIconLight" xml:space="preserve">
+    <value>밝은</value>
+  </data>
+  <data name="SettingsSearchIconDark" xml:space="preserve">
+    <value>어두운</value>
+  </data>
+  <data name="SettingsSearchIconBlue" xml:space="preserve">
+    <value>파랑</value>
+  </data>
+  <data name="CustomActionsTypeAny" xml:space="preserve">
+    <value>모두</value>
+  </data>
+  <data name="CustomActionsTypeFile" xml:space="preserve">
+    <value>파일</value>
+  </data>
+  <data name="CustomActionsTypeFolder" xml:space="preserve">
+    <value>폴더</value>
+  </data>
+  <data name="KeyRightClick" xml:space="preserve">
+    <value>오른쪽 클릭</value>
+  </data>
+  <data name="KeySpace" xml:space="preserve">
+    <value>스페이스</value>
+  </data>
+  <data name="KeyTab" xml:space="preserve">
+    <value>탭</value>
+  </data>
+  <data name="EverythingNotRunning" xml:space="preserve">
+    <value>Everything is not running.</value>
+  </data>
+  <data name="StartEverything" xml:space="preserve">
+    <value>Start Everything</value>
+  </data>
+  <data name="LoadingEverythingDatabase" xml:space="preserve">
+    <value>Loading Everything database...</value>
   </data>
 </root>
