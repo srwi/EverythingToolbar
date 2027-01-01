@@ -619,7 +619,7 @@
     <value>未选择任何内容</value>
   </data>
   <data name="PreviewPaneMultipleResultsSelected" xml:space="preserve">
-    <value>Multiple items selected</value>
+    <value>{0} items selected</value>
   </data>
   <data name="SelectionRangeLimit" xml:space="preserve">
     <value>You can select up to {0} results at once. Narrow your search or select a smaller range.</value>
