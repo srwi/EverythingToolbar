@@ -2,10 +2,13 @@
   x:Class="EverythingToolbar.Settings.Shortcuts"
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:app="clr-namespace:EverythingToolbar.App;assembly=EverythingToolbar.App"
   xmlns:b="clr-namespace:EverythingToolbar.Behaviors"
   xmlns:controls="clr-namespace:EverythingToolbar.Controls"
   xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+  xmlns:markup="clr-namespace:EverythingToolbar.Markup"
   xmlns:properties="clr-namespace:EverythingToolbar.Properties"
+  xmlns:sys="clr-namespace:System;assembly=mscorlib"
   xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
   Foreground="{DynamicResource TextFillColorPrimaryBrush}"
   Loaded="OnLoaded"
@@ -65,16 +68,40 @@
         BorderBrush="{ui:ThemeResource CardStrokeColorDefaultBrush}"
         BorderThickness="1 1 1 1"
         CornerRadius="8, 8, 8, 8">
-        <controls:SettingItem Title="{x:Static properties:Resources.SettingsOpenSearchWindow}" HelpText="{x:Static properties:Resources.SettingsOpenSearchWindowHelp}">
-          <controls:SettingItem.SettingContent>
-            <ui:TextBox
-              Width="150"
-              HorizontalAlignment="Right"
-              GotKeyboardFocus="OnGotKeyboardFocus"
-              Loaded="OnShortcutTextBoxLoaded"
-              LostKeyboardFocus="OnLostKeyboardFocus" />
-          </controls:SettingItem.SettingContent>
-        </controls:SettingItem>
+        <StackPanel>
+          <controls:SettingItem Title="{x:Static properties:Resources.SettingsOpenSearchWindow}" HelpText="{x:Static properties:Resources.SettingsOpenSearchWindowHelp}">
+            <controls:SettingItem.SettingContent>
+              <ui:TextBox
+                Width="150"
+                HorizontalAlignment="Right"
+                GotKeyboardFocus="OnGotKeyboardFocus"
+                Loaded="OnShortcutTextBoxLoaded"
+                LostKeyboardFocus="OnLostKeyboardFocus" />
+            </controls:SettingItem.SettingContent>
+          </controls:SettingItem>
+          <controls:SettingItem
+            Title="{x:Static properties:Resources.SettingsShortcutMonitor}"
+            Margin="0 12 0 0"
+            HelpText="{x:Static properties:Resources.SettingsShortcutMonitorHelp}">
+            <controls:SettingItem.SettingContent>
+              <ComboBox
+                MinWidth="150"
+                SelectedValue="{Binding Source={markup:Service {x:Type app:ISettings}}, Path=ShortcutOpensOnPrimaryMonitor, Mode=TwoWay}"
+                SelectedValuePath="Tag">
+                <ComboBoxItem Content="{x:Static properties:Resources.SettingsShortcutMonitorPrimary}">
+                  <ComboBoxItem.Tag>
+                    <sys:Boolean>True</sys:Boolean>
+                  </ComboBoxItem.Tag>
+                </ComboBoxItem>
+                <ComboBoxItem Content="{x:Static properties:Resources.SettingsShortcutMonitorCursor}">
+                  <ComboBoxItem.Tag>
+                    <sys:Boolean>False</sys:Boolean>
+                  </ComboBoxItem.Tag>
+                </ComboBoxItem>
+              </ComboBox>
+            </controls:SettingItem.SettingContent>
+          </controls:SettingItem>
+        </StackPanel>
       </Border>
       <ui:TextBlock
         Margin="0 25 0 7"

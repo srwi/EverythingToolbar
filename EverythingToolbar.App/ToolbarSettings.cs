@@ -83,6 +83,9 @@ namespace EverythingToolbar.App
         [Option(DefaultValue = 62)]
         int ShortcutKey { get; set; }
 
+        [Option(DefaultValue = true)]
+        bool ShortcutOpensOnPrimaryMonitor { get; set; }
+
         [Option(DefaultValue = false)]
         bool IsAnimationsDisabled { get; set; }
 

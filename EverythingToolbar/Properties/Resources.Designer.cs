@@ -1433,6 +1433,42 @@ namespace EverythingToolbar.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Search window monitor.
+        /// </summary>
+        public static string SettingsShortcutMonitor {
+            get {
+                return ResourceManager.GetString("SettingsShortcutMonitor", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Monitor with mouse cursor.
+        /// </summary>
+        public static string SettingsShortcutMonitorCursor {
+            get {
+                return ResourceManager.GetString("SettingsShortcutMonitorCursor", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Choose where the keyboard shortcut opens search when using the standalone Launcher icon..
+        /// </summary>
+        public static string SettingsShortcutMonitorHelp {
+            get {
+                return ResourceManager.GetString("SettingsShortcutMonitorHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Primary monitor.
+        /// </summary>
+        public static string SettingsShortcutMonitorPrimary {
+            get {
+                return ResourceManager.GetString("SettingsShortcutMonitorPrimary", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Shortcuts.
         /// </summary>
         public static string SettingsShortcuts {

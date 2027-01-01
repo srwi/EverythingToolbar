@@ -67,9 +67,14 @@ namespace EverythingToolbar.Behaviors
 
             // Everything below works in physical pixels, so the scale has to come from the monitor the
             // window is about to appear on, not from the placement target pinned to the primary taskbar.
-            Screen screen = useTaskbar
-                ? Screen.FromPoint(Cursor.Position)
-                : Screen.FromPoint(new Point(placementTargetRect.left, placementTargetRect.top));
+            Screen screen;
+            if (!useTaskbar)
+                screen = Screen.FromPoint(new Point(placementTargetRect.left, placementTargetRect.top));
+            else if (PlacementTarget == null && e.Placement == SearchWindowPlacementMode.PreferPrimaryMonitor)
+                screen = Screen.PrimaryScreen ?? Screen.FromPoint(Cursor.Position);
+            else
+                screen = Screen.FromPoint(Cursor.Position);
+
             _pixelsPerDip = GetPixelsPerDip(screen);
 
             var taskbar = FindDockedTaskBar(screen);

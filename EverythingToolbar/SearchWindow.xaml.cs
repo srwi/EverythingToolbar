@@ -19,6 +19,7 @@ namespace EverythingToolbar
     {
         Default,
         CursorMonitor,
+        PreferPrimaryMonitor,
     }
 
     public sealed record ShowOptions(bool Activate, SearchWindowPlacementMode Placement);

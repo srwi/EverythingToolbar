@@ -7,7 +7,7 @@ using NLog;
 
 namespace EverythingToolbar.Services
 {
-    public sealed class SearchWindowController : ObservableObject, ISearchWindowController
+    public sealed class SearchWindowController(ISettings settings) : ObservableObject, ISearchWindowController
     {
         private enum WindowState
         {
@@ -36,6 +36,11 @@ namespace EverythingToolbar.Services
         public event EventHandler? SearchBoxFocused;
 
         public bool IsIconMode => _structuralIconMode || _temporaryPopupMode;
+
+        private SearchWindowPlacementMode ShortcutPlacement =>
+            _structuralIconMode && settings.ShortcutOpensOnPrimaryMonitor
+                ? SearchWindowPlacementMode.PreferPrimaryMonitor
+                : SearchWindowPlacementMode.Default;
 
         private SearchWindow Window
         {
@@ -80,7 +85,7 @@ namespace EverythingToolbar.Services
             RunOnUi(() =>
             {
                 if (IsIconMode)
-                    ToggleInternal(SearchWindowPlacementMode.Default);
+                    ToggleInternal(ShortcutPlacement);
                 else if (_toolbarBoxIsFocused?.Invoke() == true)
                     HideInternal();
                 else
