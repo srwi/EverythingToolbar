@@ -175,7 +175,6 @@
       ScrollViewer.PanningMode="VerticalOnly"
       ScrollViewer.VerticalScrollBarVisibility="Visible"
       SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}"
-      SelectedItem="{Binding RelativeSource={RelativeSource AncestorType={x:Type UserControl}}, Path=SelectedSearchResult, Mode=TwoWay}"
       SelectionMode="Single"
       VirtualizingPanel.CacheLength="1"
       VirtualizingPanel.CacheLengthUnit="Page"

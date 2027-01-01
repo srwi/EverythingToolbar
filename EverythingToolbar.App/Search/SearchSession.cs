@@ -55,7 +55,7 @@ namespace EverythingToolbar.App.Search
 
         public IReadOnlyList<SearchResult> SelectedResults =>
             _selectedResults.Count > 0 ? _selectedResults
-            : SelectedResult is { } single ? [single]
+            : SelectedResult is { } single && !string.IsNullOrEmpty(single.FullPathAndFileName) ? [single]
             : [];
 
         public int SelectedCount => SelectedResults.Count;
@@ -291,7 +291,14 @@ namespace EverythingToolbar.App.Search
             if (e.Action == NotifyCollectionChangedAction.Replace)
             {
                 if (e.NewStartingIndex == SelectedIndex)
+                {
                     OnPropertyChanged(nameof(SelectedResult));
+                    if (_selectedResults.Count == 0)
+                    {
+                        OnPropertyChanged(nameof(SelectedResults));
+                        OnPropertyChanged(nameof(SelectedCount));
+                    }
+                }
                 return;
             }
 

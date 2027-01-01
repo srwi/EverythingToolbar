@@ -24,19 +24,6 @@ namespace EverythingToolbar.Controls
 
     public partial class SearchResultsView
     {
-        public static readonly DependencyProperty SelectedSearchResultProperty = DependencyProperty.Register(
-            nameof(SelectedSearchResult),
-            typeof(SearchResult),
-            typeof(SearchResultsView),
-            new PropertyMetadata(null)
-        );
-
-        public SearchResult? SelectedSearchResult
-        {
-            get => (SearchResult?)GetValue(SelectedSearchResultProperty);
-            set => SetValue(SelectedSearchResultProperty, value);
-        }
-
         private static readonly ILogger Logger = ToolbarLogger.GetLogger<SearchResultsView>();
         private Point _dragStart;
         private int _lastScrolledIndex = -1;
@@ -217,9 +204,9 @@ namespace EverythingToolbar.Controls
                 _extent = target;
                 if (scroll)
                 {
+                    // Moving keyboard focus here would make WPF apply its own Shift selection over ours.
                     _lastScrolledIndex = target;
                     ScrollIndexIntoView(target);
-                    FocusItemAtIndex(target);
                 }
             }
             catch (Exception e)

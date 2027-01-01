@@ -30,7 +30,7 @@ namespace EverythingToolbar.Icons
         private static readonly ISettings Settings = Ioc.Default.GetRequiredService<ISettings>();
 
         private const int IconSize = 16;
-        private const int PreviewIconSize = 64;
+        internal const int PreviewIconSize = 64;
         private const int PreviewThumbnailSize = 380;
 
         private static readonly PropertyChangedEventArgs IconChangedArgs = new(nameof(Icon));

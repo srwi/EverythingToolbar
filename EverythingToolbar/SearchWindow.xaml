@@ -75,10 +75,7 @@
 
         <controls:SearchResultsView x:Name="SearchResultsView" Grid.Column="0" />
 
-        <ContentControl
-          x:Name="PreviewPane"
-          Grid.Column="1"
-          Content="{Binding ElementName=SearchResultsView, Path=SelectedSearchResult}">
+        <ContentControl x:Name="PreviewPane" Grid.Column="1">
           <ContentControl.Style>
             <Style TargetType="{x:Type ContentControl}">
               <Setter Property="Visibility" Value="Collapsed" />
@@ -88,7 +85,7 @@
                   <Setter Property="ContentTemplate">
                     <Setter.Value>
                       <DataTemplate>
-                        <controls:SearchResultPreviewPane SelectedCount="{Binding Source={markup:Service {x:Type appsearch:SearchSession}}, Path=SelectedCount}" SelectedResult="{Binding}" />
+                        <controls:SearchResultPreviewPane />
                       </DataTemplate>
                     </Setter.Value>
                   </Setter>

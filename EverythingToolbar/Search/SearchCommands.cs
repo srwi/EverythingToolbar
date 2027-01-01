@@ -197,38 +197,30 @@ namespace EverythingToolbar.Search
                 _controller.FocusSelectedResult();
         }
 
-        public void OpenSelected(SearchResult? target = null) =>
-            ActMany(target, RunOrOpen, hide: true, clearSelection: true);
+        public void OpenSelected() => ActMany(RunOrOpen, hide: true, clearSelection: true);
 
-        public void OpenSelectedPath(SearchResult? target = null) =>
-            ActMany(target, _actions.OpenPath, hide: true, clearSelection: true);
+        public void OpenSelectedPath() => ActMany(_actions.OpenPath, hide: true, clearSelection: true);
 
-        public void RunSelectedAsAdmin(SearchResult? target = null) =>
-            ActMany(target, _actions.RunAsAdmin, hide: true, clearSelection: true);
+        public void RunSelectedAsAdmin() => ActMany(_actions.RunAsAdmin, hide: true, clearSelection: true);
 
-        public void ShowSelectedProperties(SearchResult? target = null) =>
-            ActMany(target, _actions.ShowProperties, hide: true, clearSelection: true);
+        public void ShowSelectedProperties() => ActMany(_actions.ShowProperties, hide: true, clearSelection: true);
 
-        public void OpenSelectedWith(SearchResult? target = null) =>
-            ActSingleOnly(target, _actions.OpenWith, hide: true, clearSelection: true);
+        public void OpenSelectedWith() => ActSingleOnly(_actions.OpenWith, hide: true, clearSelection: true);
 
-        public void ShowSelectedInEverything(SearchResult? target = null) =>
-            ActSingleOnly(target, _actions.ShowInEverything, hide: true, clearSelection: true);
+        public void ShowSelectedInEverything() =>
+            ActSingleOnly(_actions.ShowInEverything, hide: true, clearSelection: true);
 
-        public void CopySelected(SearchResult? target = null) =>
-            ActMany(target, _actions.CopyToClipboard, hide: false, clearSelection: false);
+        public void CopySelected() => ActMany(_actions.CopyToClipboard, hide: false, clearSelection: false);
 
-        public void CopySelectedPath(SearchResult? target = null) =>
-            ActMany(target, _actions.CopyPathToClipboard, hide: false, clearSelection: false);
+        public void CopySelectedPath() => ActMany(_actions.CopyPathToClipboard, hide: false, clearSelection: false);
 
-        public void CopySelectedFileName(SearchResult? target = null) =>
-            ActMany(target, _actions.CopyFileNameToClipboard, hide: false, clearSelection: false);
+        public void CopySelectedFileName() =>
+            ActMany(_actions.CopyFileNameToClipboard, hide: false, clearSelection: false);
 
-        public void ShowSelectedWindowsContextMenu(SearchResult? target = null) =>
-            ActMany(target, _actions.ShowWindowsContextMenu, hide: false, clearSelection: false);
+        public void ShowSelectedWindowsContextMenu() =>
+            ActMany(_actions.ShowWindowsContextMenu, hide: false, clearSelection: false);
 
-        public void PreviewSelected(SearchResult? target = null) =>
-            ActSingleOnly(target, _actions.Preview, hide: false, clearSelection: false);
+        public void PreviewSelected() => ActSingleOnly(_actions.Preview, hide: false, clearSelection: false);
 
         private void RunOrOpen(IReadOnlyList<SearchResult> items)
         {
@@ -239,14 +231,9 @@ namespace EverythingToolbar.Search
             }
         }
 
-        private void ActMany(
-            SearchResult? target,
-            Action<IReadOnlyList<SearchResult>> action,
-            bool hide,
-            bool clearSelection
-        )
+        private void ActMany(Action<IReadOnlyList<SearchResult>> action, bool hide, bool clearSelection)
         {
-            IReadOnlyList<SearchResult> items = target != null ? [target] : _session.SelectedResults;
+            IReadOnlyList<SearchResult> items = _session.SelectedResults;
             if (items.Count > 0)
                 action(items);
             if (hide)
@@ -255,18 +242,13 @@ namespace EverythingToolbar.Search
                 _session.ClearSelection();
         }
 
-        private void ActSingleOnly(SearchResult? target, Action<SearchResult> action, bool hide, bool clearSelection)
+        private void ActSingleOnly(Action<SearchResult> action, bool hide, bool clearSelection)
         {
-            SearchResult? item = target;
-            if (item == null)
-            {
-                IReadOnlyList<SearchResult> items = _session.SelectedResults;
-                if (items.Count != 1)
-                    return;
-                item = items[0];
-            }
+            IReadOnlyList<SearchResult> items = _session.SelectedResults;
+            if (items.Count != 1)
+                return;
 
-            action(item);
+            action(items[0]);
             if (hide)
                 _controller.Hide();
             if (clearSelection)

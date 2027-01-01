@@ -168,35 +168,23 @@ namespace EverythingToolbar.Icons
                 iconIndexByExt = FallbackDirectoryIconIndex;
             }
 
-            var iconByIndexAndScaleCacheKey = iconIndexByExt + "_" + iconSize;
-            if (!IconByIndexAndScaleCache.TryGetValue(iconByIndexAndScaleCacheKey, out var iconByExtAndScale))
-            {
-                iconByExtAndScale = GetIconFromSystemImageList(iconIndexByExt, iconSize);
-                if (iconByExtAndScale != null)
-                {
-                    IconByIndexAndScaleCache.TryAdd(iconByIndexAndScaleCacheKey, iconByExtAndScale);
-                }
-            }
-
-            return iconByExtAndScale;
+            return GetIconFromSystemImageList(iconIndexByExt, iconSize);
         }
 
         // Can block on network paths (SHGetFileInfo touches the file system) - do not call on the UI thread.
         public static ImageSource? GetExactImage(string path, int iconSize)
         {
             int exactIconIndex = GetIconIndex(path, IconIndexType.ByFilePath);
-            if (exactIconIndex < 0)
+            return GetIconFromSystemImageList(exactIconIndex, iconSize);
+        }
+
+        internal static unsafe ImageSource? GetStockImage(SHSTOCKICONID stockIconId, int iconSize)
+        {
+            SHSTOCKICONINFO info = new() { cbSize = (uint)sizeof(SHSTOCKICONINFO) };
+            if (PInvoke.SHGetStockIconInfo(stockIconId, SHGSI_FLAGS.SHGSI_SYSICONINDEX, ref info).Failed)
                 return null;
 
-            var exactIconCacheKey = exactIconIndex + "_" + iconSize;
-            if (IconByIndexAndScaleCache.TryGetValue(exactIconCacheKey, out var cachedExactIcon))
-                return cachedExactIcon;
-
-            ImageSource? exactIcon = GetIconFromSystemImageList(exactIconIndex, iconSize);
-            if (exactIcon != null)
-                IconByIndexAndScaleCache.TryAdd(exactIconCacheKey, exactIcon);
-
-            return exactIcon;
+            return GetIconFromSystemImageList(info.iSysImageIndex, iconSize);
         }
 
         private static int GetIconIndex(string path, IconIndexType indexType)
@@ -237,6 +225,10 @@ namespace EverythingToolbar.Icons
             if (iconIndex < 0)
                 return null;
 
+            string cacheKey = iconIndex + "_" + iconSize;
+            if (IconByIndexAndScaleCache.TryGetValue(cacheKey, out ImageSource? cachedIcon))
+                return cachedIcon;
+
             // SHIL_SMALL, SHIL_LARGE, and SHIL_EXTRALARGE are already scaled to system DPI by Windows.
             int imageListType = GetImageListType(iconSize);
             BitmapSource? bitmap = GetBitmapFromImageList(imageListType, iconIndex);
@@ -250,7 +242,9 @@ namespace EverythingToolbar.Icons
                 bitmap = CropIfTopLeftSubIcon(bitmap, ExtraLargeIconSize.Value);
             }
 
-            return ImageScalingHelper.SetLogicalSize(bitmap, iconSize);
+            ImageSource icon = ImageScalingHelper.SetLogicalSize(bitmap, iconSize);
+            IconByIndexAndScaleCache.TryAdd(cacheKey, icon);
+            return icon;
         }
 
         private static unsafe BitmapSource? GetBitmapFromImageList(int imageListType, int iconIndex)

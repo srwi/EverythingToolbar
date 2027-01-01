@@ -708,7 +708,7 @@ namespace EverythingToolbar.Properties {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Multiple items selected.
+        ///   Looks up a localized string similar to {0} items selected.
         /// </summary>
         public static string PreviewPaneMultipleResultsSelected {
             get {

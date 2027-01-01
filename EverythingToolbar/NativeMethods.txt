@@ -28,6 +28,7 @@ DestroyIcon
 SHCreateItemFromParsingName
 IShellItemImageFactory
 SHGetImageList
+SHGetStockIconInfo
 Windows.Win32.UI.Controls.IImageList
 GetWindowRect
 ScreenToClient

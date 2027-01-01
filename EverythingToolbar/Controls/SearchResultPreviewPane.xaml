@@ -2,10 +2,8 @@
   x:Class="EverythingToolbar.Controls.SearchResultPreviewPane"
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-  xmlns:b="clr-namespace:EverythingToolbar.Behaviors"
   xmlns:c="clr-namespace:EverythingToolbar.Converters"
-  xmlns:properties="clr-namespace:EverythingToolbar.Properties"
-  x:Name="Root">
+  xmlns:properties="clr-namespace:EverythingToolbar.Properties">
   <Border
     Margin="{DynamicResource SearchResultPreviewPaneMargin}"
     Padding="0"
@@ -16,7 +14,8 @@
       <ScrollViewer
         Padding="18"
         HorizontalScrollBarVisibility="Disabled"
-        VerticalScrollBarVisibility="Auto">
+        VerticalScrollBarVisibility="Auto"
+        Visibility="{Binding HasSelection, Converter={c:BoolToVisibilityConverter}}">
         <Grid>
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto" MinHeight="92" />
@@ -33,11 +32,10 @@
             MaxHeight="280"
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
-            b:ResultIcon.PreviewResult="{Binding ElementName=Root, Path=SelectedResult}"
             RenderOptions.BitmapScalingMode="Fant"
+            Source="{Binding PreviewImage}"
             Stretch="Uniform"
-            StretchDirection="DownOnly"
-            Visibility="{Binding ElementName=Root, Path=HasSelection, Converter={c:BoolToVisibilityConverter}}" />
+            StretchDirection="DownOnly" />
 
           <TextBlock
             Grid.Row="1"
@@ -45,19 +43,18 @@
             HorizontalAlignment="Stretch"
             FontSize="18"
             Foreground="{DynamicResource SearchResultFileName}"
-            Text="{Binding ElementName=Root, Path=SelectedResult.FileName}"
+            Text="{Binding HeaderText}"
             TextAlignment="Center"
-            TextTrimming="CharacterEllipsis"
-            Visibility="{Binding ElementName=Root, Path=HasSelection, Converter={c:BoolToVisibilityConverter}}" />
+            TextTrimming="CharacterEllipsis" />
 
           <Border
             Grid.Row="2"
             Height="1"
             Margin="0 17 0 17"
             Background="{DynamicResource TextBoxBorder}"
-            Visibility="{Binding ElementName=Root, Path=HasVisibleFileInfo, Converter={c:BoolToVisibilityConverter}}" />
+            Visibility="{Binding HasVisibleFileInfo, Converter={c:BoolToVisibilityConverter}}" />
 
-          <Grid Grid.Row="3" Visibility="{Binding ElementName=Root, Path=HasVisibleFileInfo, Converter={c:BoolToVisibilityConverter}}">
+          <Grid Grid.Row="3" Visibility="{Binding HasVisibleFileInfo, Converter={c:BoolToVisibilityConverter}}">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="Auto" />
               <ColumnDefinition Width="*" />
@@ -73,15 +70,15 @@
               Margin="0 0 16 0"
               Foreground="{DynamicResource SearchResultPath}"
               Text="{x:Static properties:Resources.PreviewPaneFilePath}"
-              Visibility="{Binding ElementName=Root, Path=ShowPathInfo, Converter={c:BoolToVisibilityConverter}}" />
+              Visibility="{Binding ShowPathInfo, Converter={c:BoolToVisibilityConverter}}" />
             <TextBlock
               Grid.Row="0"
               Grid.Column="1"
               Margin="0 0 0 0"
               Foreground="{DynamicResource SearchResultFileName}"
-              Text="{Binding ElementName=Root, Path=SelectedResult.FullPathAndFileName}"
+              Text="{Binding PrimaryResult.FullPathAndFileName}"
               TextWrapping="Wrap"
-              Visibility="{Binding ElementName=Root, Path=ShowPathInfo, Converter={c:BoolToVisibilityConverter}}" />
+              Visibility="{Binding ShowPathInfo, Converter={c:BoolToVisibilityConverter}}" />
 
             <TextBlock
               Grid.Row="1"
@@ -89,25 +86,24 @@
               Margin="0 6 16 0"
               Foreground="{DynamicResource SearchResultPath}"
               Text="{x:Static properties:Resources.PreviewPaneSize}"
-              Visibility="{Binding ElementName=Root, Path=ShowSizeInfo, Converter={c:BoolToVisibilityConverter}}" />
+              Visibility="{Binding ShowSizeInfo, Converter={c:BoolToVisibilityConverter}}" />
             <TextBlock
               Grid.Row="1"
               Grid.Column="1"
               Margin="0 6 0 0"
               Foreground="{DynamicResource SearchResultFileName}"
-              Text="{Binding ElementName=Root, Path=SelectedResult.HumanReadableFileSize}"
-              Visibility="{Binding ElementName=Root, Path=ShowSizeInfo, Converter={c:BoolToVisibilityConverter}}" />
+              Text="{Binding PrimaryResult.HumanReadableFileSize}"
+              Visibility="{Binding ShowSizeInfo, Converter={c:BoolToVisibilityConverter}}" />
           </Grid>
 
           <Border
             Grid.Row="4"
             Height="1"
             Margin="0 17 0 17"
-            Background="{DynamicResource TextBoxBorder}"
-            Visibility="{Binding ElementName=Root, Path=HasSelection, Converter={c:BoolToVisibilityConverter}}" />
+            Background="{DynamicResource TextBoxBorder}" />
 
-          <StackPanel Grid.Row="5" Visibility="{Binding ElementName=Root, Path=HasSelection, Converter={c:BoolToVisibilityConverter}}">
-            <ItemsControl ItemsSource="{Binding ElementName=Root, Path=PreviewActions}">
+          <StackPanel Grid.Row="5">
+            <ItemsControl ItemsSource="{Binding PreviewActions}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
                   <Button Click="OnActionButtonClick" Style="{DynamicResource PreviewActionButtonStyle}">
@@ -141,26 +137,12 @@
       </ScrollViewer>
 
       <TextBlock
-        Grid.Row="0"
-        Grid.RowSpan="6"
         HorizontalAlignment="Center"
         VerticalAlignment="Center"
         FontSize="16"
         Foreground="{DynamicResource SearchResultPath}"
         Text="{x:Static properties:Resources.PreviewPaneSelectResult}"
-        Visibility="{Binding ElementName=Root, Path=HasNoSelection, Converter={c:BoolToVisibilityConverter}}" />
-
-      <TextBlock
-        Grid.Row="0"
-        Grid.RowSpan="6"
-        HorizontalAlignment="Center"
-        VerticalAlignment="Center"
-        FontSize="16"
-        Foreground="{DynamicResource SearchResultPath}"
-        Text="{x:Static properties:Resources.PreviewPaneMultipleResultsSelected}"
-        TextAlignment="Center"
-        TextWrapping="Wrap"
-        Visibility="{Binding ElementName=Root, Path=HasMultipleSelection, Converter={c:BoolToVisibilityConverter}}" />
+        Visibility="{Binding HasSelection, Converter={c:InvertedBoolToVisibilityConverter}}" />
     </Grid>
   </Border>
 </UserControl>
