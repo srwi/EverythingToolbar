@@ -297,6 +297,9 @@
   <data name="SettingsMatchPath" xml:space="preserve">
     <value>يولى ماس كېلىش</value>
   </data>
+  <data name="SettingsHideHiddenFilesAndFolders" xml:space="preserve">
+    <value>Hide hidden items</value>
+  </data>
   <data name="SettingsMatchWholeWord" xml:space="preserve">
     <value>پۈتۈن سۆز ماس كېلىش</value>
   </data>
@@ -482,6 +485,18 @@
   </data>
   <data name="SettingsShortcuts" xml:space="preserve">
     <value>Shortcuts</value>
+  </data>
+  <data name="SettingsShortcutMonitor" xml:space="preserve">
+    <value>Search window monitor</value>
+  </data>
+  <data name="SettingsShortcutMonitorCursor" xml:space="preserve">
+    <value>Monitor with mouse cursor</value>
+  </data>
+  <data name="SettingsShortcutMonitorHelp" xml:space="preserve">
+    <value>Choose where the keyboard shortcut opens search when using the standalone Launcher icon.</value>
+  </data>
+  <data name="SettingsShortcutMonitorPrimary" xml:space="preserve">
+    <value>Primary monitor</value>
   </data>
   <data name="SettingsCustomShortcuts" xml:space="preserve">
     <value>Custom shortcuts</value>
