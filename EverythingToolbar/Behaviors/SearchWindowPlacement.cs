@@ -56,18 +56,18 @@ namespace EverythingToolbar.Behaviors
 
         private void OnShowing(object? sender, ShowingEventArgs e)
         {
-            var useCursor = e.AtCursor || PlacementTarget == null;
+            bool useTaskbar = e.Placement == SearchWindowPlacementMode.CursorMonitor || PlacementTarget == null;
 
             RECT placementTargetRect = default;
-            if (!useCursor && !TryGetPlacementTargetRect(out placementTargetRect))
+            if (!useTaskbar && !TryGetPlacementTargetRect(out placementTargetRect))
             {
                 Logger.Error("Failed to get PlacementTarget bounds. Falling back to cursor placement.");
-                useCursor = true;
+                useTaskbar = true;
             }
 
             // Everything below works in physical pixels, so the scale has to come from the monitor the
             // window is about to appear on, not from the placement target pinned to the primary taskbar.
-            var screen = useCursor
+            Screen screen = useTaskbar
                 ? Screen.FromPoint(Cursor.Position)
                 : Screen.FromPoint(new Point(placementTargetRect.left, placementTargetRect.top));
             _pixelsPerDip = GetPixelsPerDip(screen);
@@ -77,7 +77,7 @@ namespace EverythingToolbar.Behaviors
 
             EnsureWindowDpiTransition(screen, taskbar);
 
-            var position = useCursor
+            var position = useTaskbar
                 ? CalculatePositionFromTaskbar(screen, taskbar)
                 : CalculatePositionFromTarget(placementTargetRect, screen, taskbar);
 

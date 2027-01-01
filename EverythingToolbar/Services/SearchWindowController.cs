@@ -63,11 +63,11 @@ namespace EverythingToolbar.Services
             OnPropertyChanged(nameof(IsIconMode));
         }
 
-        public void Show() => RunOnUi(() => ShowInternal(atCursor: false));
+        public void Show() => RunOnUi(() => ShowInternal(SearchWindowPlacementMode.Default));
 
         public void Hide() => RunOnUi(HideInternal);
 
-        public void Toggle() => RunOnUi(ToggleInternal);
+        public void Toggle() => RunOnUi(() => ToggleInternal(SearchWindowPlacementMode.Default));
 
         public void Dismiss() =>
             RunOnUi(() =>
@@ -80,7 +80,7 @@ namespace EverythingToolbar.Services
             RunOnUi(() =>
             {
                 if (IsIconMode)
-                    ToggleInternal();
+                    ToggleInternal(SearchWindowPlacementMode.Default);
                 else if (_toolbarBoxIsFocused?.Invoke() == true)
                     HideInternal();
                 else
@@ -183,9 +183,9 @@ namespace EverythingToolbar.Services
                 _focusSelectedResult = null;
         }
 
-        private void ShowInternal(bool atCursor)
+        private void ShowInternal(SearchWindowPlacementMode placement)
         {
-            Window.Show(new ShowOptions(IsIconMode, atCursor));
+            Window.Show(new ShowOptions(IsIconMode, placement));
             _state = WindowState.Visible;
         }
 
@@ -194,7 +194,7 @@ namespace EverythingToolbar.Services
             if (!_structuralIconMode)
                 SetTemporaryPopupMode(true);
 
-            ShowInternal(atCursor: true);
+            ShowInternal(SearchWindowPlacementMode.CursorMonitor);
         }
 
         private void HideInternal()
@@ -208,10 +208,10 @@ namespace EverythingToolbar.Services
             Hiding?.Invoke(this, EventArgs.Empty);
         }
 
-        private void ToggleInternal()
+        private void ToggleInternal(SearchWindowPlacementMode placement)
         {
             if (_state == WindowState.Hidden)
-                ShowInternal(atCursor: false);
+                ShowInternal(placement);
             else
                 HideInternal();
         }

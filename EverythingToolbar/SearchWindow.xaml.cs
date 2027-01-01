@@ -15,13 +15,17 @@ using Windows.Win32.UI.WindowsAndMessaging;
 
 namespace EverythingToolbar
 {
-    public sealed record ShowOptions(bool Activate, bool AtCursor);
-
-    public sealed class ShowingEventArgs : EventArgs
+    public enum SearchWindowPlacementMode
     {
-        public ShowingEventArgs(bool atCursor) => AtCursor = atCursor;
+        Default,
+        CursorMonitor,
+    }
 
-        public bool AtCursor { get; }
+    public sealed record ShowOptions(bool Activate, SearchWindowPlacementMode Placement);
+
+    public sealed class ShowingEventArgs(SearchWindowPlacementMode placement) : EventArgs
+    {
+        public SearchWindowPlacementMode Placement { get; } = placement;
     }
 
     public partial class SearchWindow
@@ -141,7 +145,7 @@ namespace EverythingToolbar
                 Dispatcher.BeginInvoke(new Action(ActivateAndBringToFront), DispatcherPriority.Input);
             }
 
-            Showing?.Invoke(this, new ShowingEventArgs(options.AtCursor));
+            Showing?.Invoke(this, new ShowingEventArgs(options.Placement));
         }
 
         internal void HideAnimated()
