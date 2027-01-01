@@ -13,9 +13,15 @@ using EverythingToolbar.Behaviors;
 using EverythingToolbar.Core.Data;
 using EverythingToolbar.Icons;
 using EverythingToolbar.ViewModels;
+using NLog;
 
 namespace EverythingToolbar.Controls
 {
+    public sealed class SearchResultsList : ListView
+    {
+        internal bool SelectResults(IEnumerable<SearchResult> results) => SetSelectedItems(results);
+    }
+
     public partial class SearchResultsView
     {
         public static readonly DependencyProperty SelectedSearchResultProperty = DependencyProperty.Register(
@@ -31,14 +37,22 @@ namespace EverythingToolbar.Controls
             set => SetValue(SelectedSearchResultProperty, value);
         }
 
+        private static readonly ILogger Logger = ToolbarLogger.GetLogger<SearchResultsView>();
         private Point _dragStart;
         private int _lastScrolledIndex = -1;
         private ScrollViewer? _scrollViewer;
         private Action? _focusSelectedItem;
         private int? _touchId;
+        private ListViewItem? _deferredSelectionItem;
+        private bool _isDragging;
         private bool _isSlowQuerySpinnerVisible;
         private readonly DispatcherTimer _busyIndicatorTimer;
         private const int BusyIndicatorDelayMilliseconds = 2000;
+        private int _selectionVersion;
+        private int _anchor = -1;
+        private int _extent = -1;
+        private IReadOnlyList<SearchResult>? _additiveBase;
+        private bool _applyingRange;
         private readonly SearchResultsViewModel _viewModel = Ioc.Default.GetRequiredService<SearchResultsViewModel>();
         private readonly DetailsView _detailsView;
 
@@ -55,6 +69,7 @@ namespace EverythingToolbar.Controls
             SearchResultsListView.PreviewKeyDown += OnKeyPressed;
             SearchResultsListView.SelectionChanged += OnListSelectionChanged;
             SearchResultsListView.PreviewMouseLeftButtonDown += OnPreviewLeftMouseButtonDown;
+            UpdateSelectionMode();
 
             SearchResultsListView.AddHandler(
                 ScrollViewer.ScrollChangedEvent,
@@ -81,6 +96,8 @@ namespace EverythingToolbar.Controls
 
         private void OnIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
         {
+            if (!IsVisible)
+                CancelRangeSelection();
             if (IsLoaded)
                 _viewModel.Session.SetVisible(IsVisible);
         }
@@ -91,7 +108,10 @@ namespace EverythingToolbar.Controls
             _viewModel.Session.PropertyChanged += OnSessionPropertyChanged;
             _viewModel.Session.ResultsReset -= OnResultsReset;
             _viewModel.Session.ResultsReset += OnResultsReset;
+            _viewModel.Settings.PropertyChanged -= OnSettingsPropertyChanged;
+            _viewModel.Settings.PropertyChanged += OnSettingsPropertyChanged;
 
+            UpdateSelectionMode();
             _viewModel.Session.SetVisible(IsVisible);
             UpdateOverlays();
 
@@ -104,6 +124,7 @@ namespace EverythingToolbar.Controls
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
+            CancelRangeSelection();
             _viewModel.Session.SetVisible(false);
             if (_focusSelectedItem != null)
                 _viewModel.UnregisterResultsList(_focusSelectedItem);
@@ -112,15 +133,109 @@ namespace EverythingToolbar.Controls
 
             _viewModel.Session.PropertyChanged -= OnSessionPropertyChanged;
             _viewModel.Session.ResultsReset -= OnResultsReset;
+            _viewModel.Settings.PropertyChanged -= OnSettingsPropertyChanged;
         }
 
-        private void FocusSelectedItem()
+        private void OnSettingsPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(ISettings.IsDoubleClickToOpen))
+                UpdateSelectionMode();
+        }
+
+        private void UpdateSelectionMode()
+        {
+            SelectionMode targetMode = _viewModel.IsDoubleClickToOpen ? SelectionMode.Extended : SelectionMode.Single;
+            if (SearchResultsListView.SelectionMode == targetMode)
+                return;
+
+            CancelRangeSelection();
+            if (targetMode == SelectionMode.Single && SearchResultsListView.SelectedItems.Count > 1)
+            {
+                int primary = SearchResultsListView.SelectedIndex;
+                SearchResultsListView.SelectedItems.Clear();
+                SearchResultsListView.SelectedIndex = primary;
+            }
+
+            SearchResultsListView.SelectionMode = targetMode;
+        }
+
+        private void CancelRangeSelection(bool resetAdditiveBase = true)
+        {
+            _selectionVersion++;
+            if (resetAdditiveBase)
+                _additiveBase = null;
+        }
+
+        private async void SelectRange(int anchor, int target, bool additive, bool scroll = true)
+        {
+            try
+            {
+                CancelRangeSelection(resetAdditiveBase: !additive);
+                int version = _selectionVersion;
+                int count = Math.Abs(target - anchor) + 1;
+                if (count > SearchSession.MaxSelectionRange)
+                {
+                    string message = string.Format(
+                        Properties.Resources.SelectionRangeLimit,
+                        SearchSession.MaxSelectionRange
+                    );
+                    _ = FluentMessageBox.CreateRegular(message, string.Empty).ShowDialogAsync();
+                    return;
+                }
+
+                if (additive)
+                    _additiveBase ??= _viewModel.Session.SelectedResults;
+
+                IReadOnlyList<SearchResult> range = await _viewModel.Session.GetSelectionRangeAsync(
+                    Math.Min(anchor, target),
+                    count
+                );
+                if (
+                    version != _selectionVersion
+                    || range.Count != count
+                    || range.Any(r => string.IsNullOrEmpty(r.FullPathAndFileName))
+                )
+                    return;
+
+                _applyingRange = true;
+                try
+                {
+                    IReadOnlyList<SearchResult> selection =
+                        additive && _additiveBase != null ? _additiveBase.Union(range).ToList() : range;
+                    if (!_viewModel.Session.WithCachedResults(() => SearchResultsListView.SelectResults(selection)))
+                    {
+                        Logger.Warn("Could not resolve all items in the selection.");
+                        return;
+                    }
+                }
+                finally
+                {
+                    _applyingRange = false;
+                }
+
+                _anchor = anchor;
+                _extent = target;
+                if (scroll)
+                {
+                    _lastScrolledIndex = target;
+                    ScrollIndexIntoView(target);
+                    FocusItemAtIndex(target);
+                }
+            }
+            catch (Exception e)
+            {
+                Logger.Warn(e, "Failed to apply range selection.");
+            }
+        }
+
+        private void FocusSelectedItem() => FocusItemAtIndex(SearchResultsListView.SelectedIndex);
+
+        private void FocusItemAtIndex(int index)
         {
             // Defer past the pending scroll/layout so the container exists even after a jump (virtualization).
             Dispatcher.BeginInvoke(
                 new Action(() =>
                 {
-                    var index = SearchResultsListView.SelectedIndex;
                     if (
                         index >= 0
                         && SearchResultsListView.ItemContainerGenerator.ContainerFromIndex(index)
@@ -142,6 +257,18 @@ namespace EverythingToolbar.Controls
 
         private void OnListSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (!_applyingRange)
+            {
+                CancelRangeSelection();
+                int addedIndex = e.AddedItems.Count == 1 ? SearchResultsListView.Items.IndexOf(e.AddedItems[0]) : -1;
+                _anchor = _extent = addedIndex >= 0 ? addedIndex : SearchResultsListView.SelectedIndex;
+            }
+            List<SearchResult> selectedResults = SearchResultsListView
+                .SelectedItems.OfType<SearchResult>()
+                .Where(r => !string.IsNullOrEmpty(r.FullPathAndFileName))
+                .ToList();
+            _viewModel.Session.SetSelectedResults(selectedResults);
+
             var selectedIndex = SearchResultsListView.SelectedIndex;
             if (selectedIndex < 0)
             {
@@ -149,7 +276,7 @@ namespace EverythingToolbar.Controls
                 return;
             }
 
-            if (selectedIndex == _lastScrolledIndex)
+            if (_applyingRange || selectedIndex == _lastScrolledIndex)
                 return;
 
             _lastScrolledIndex = selectedIndex;
@@ -215,6 +342,8 @@ namespace EverythingToolbar.Controls
 
         private void OnResultsReset(bool preservePosition)
         {
+            CancelRangeSelection();
+            _anchor = _extent = -1;
             if (preservePosition)
             {
                 int savedIndex = _viewModel.Session.SelectedIndex;
@@ -303,23 +432,99 @@ namespace EverythingToolbar.Controls
 
         private void OnPreviewLeftMouseButtonDown(object sender, MouseButtonEventArgs e)
         {
-            // Prevents deselecting an item when Ctrl is held down and clicking on an already selected item
-            if (Keyboard.Modifiers == ModifierKeys.Control)
-            {
-                if (e.OriginalSource is not DependencyObject source)
-                    return;
+            _deferredSelectionItem = null;
 
-                ListViewItem? item = ItemsControl.ContainerFromElement(SearchResultsListView, source) as ListViewItem;
-                if (item?.IsSelected == true)
+            if (e.OriginalSource is not DependencyObject source)
+                return;
+
+            ListViewItem? item = ItemsControl.ContainerFromElement(SearchResultsListView, source) as ListViewItem;
+            if (item == null)
+                return;
+
+            if (!_viewModel.IsDoubleClickToOpen)
+            {
+                // Prevents deselecting an item when Ctrl is held down and clicking on an already selected item
+                if (Keyboard.Modifiers == ModifierKeys.Control && item.IsSelected)
                     e.Handled = true;
+                return;
+            }
+
+            int index = SearchResultsListView.ItemContainerGenerator.IndexFromContainer(item);
+            if (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) && index >= 0)
+            {
+                e.Handled = true;
+                item.Focus();
+                SelectRange(Math.Max(0, _anchor), index, Keyboard.Modifiers.HasFlag(ModifierKeys.Control));
+                return;
+            }
+            CancelRangeSelection();
+
+            // Preserve multi-selection on mouse down so dragging multiple selected items does not collapse
+            // the selection before MouseMove starts DragDrop. If no drag occurs, MouseUp collapses it.
+            if (
+                Keyboard.Modifiers == ModifierKeys.None
+                && e.ClickCount == 1
+                && item.IsSelected
+                && SearchResultsListView.SelectedItems.Count > 1
+            )
+            {
+                _deferredSelectionItem = item;
+                _dragStart = PointToScreen(Mouse.GetPosition(this));
+                item.Focus();
+                e.Handled = true;
             }
         }
 
         private void OnKeyPressed(object? sender, KeyEventArgs e)
         {
+            if (
+                _viewModel.IsDoubleClickToOpen
+                && Keyboard.Modifiers is ModifierKeys.Shift or (ModifierKeys.Shift | ModifierKeys.Control)
+            )
+            {
+                int last = _viewModel.Session.TotalCount - 1;
+                int current = _extent;
+                int page = _viewModel.Session.VisiblePageCount;
+                int? target = e.Key switch
+                {
+                    Key.Up => current - 1,
+                    Key.Down => current + 1,
+                    Key.PageUp => current - page,
+                    Key.PageDown => current + page,
+                    Key.Home => 0,
+                    Key.End => last,
+                    _ => null,
+                };
+                if (target.HasValue && last >= 0)
+                {
+                    e.Handled = true;
+                    SelectRange(
+                        Math.Max(0, _anchor),
+                        Math.Clamp(target.Value, 0, last),
+                        Keyboard.Modifiers.HasFlag(ModifierKeys.Control)
+                    );
+                    return;
+                }
+            }
+            if (
+                Keyboard.Modifiers == ModifierKeys.None
+                && _viewModel.Session.SelectedCount > 1
+                && _extent >= 0
+                && e.Key is Key.Up or Key.Down or Key.PageUp or Key.PageDown
+            )
+            {
+                _viewModel.Session.SelectedIndex = _extent;
+            }
             if (e.Key == Key.Space)
             {
                 _viewModel.PreviewSelected();
+                e.Handled = true;
+                return;
+            }
+            if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.A)
+            {
+                if (_viewModel.IsDoubleClickToOpen && _viewModel.Session.TotalCount > 0)
+                    SelectRange(0, _viewModel.Session.TotalCount - 1, additive: false, scroll: false);
                 e.Handled = true;
                 return;
             }
@@ -378,12 +583,31 @@ namespace EverythingToolbar.Controls
 
         private void SingleClickSearchResult(object sender, MouseEventArgs e)
         {
+            if (_deferredSelectionItem != null)
+            {
+                ListViewItem deferred = _deferredSelectionItem;
+                _deferredSelectionItem = null;
+
+                if (!_isDragging)
+                {
+                    int index = SearchResultsListView.ItemContainerGenerator.IndexFromContainer(deferred);
+                    SearchResultsListView.SelectedItems.Clear();
+                    SearchResultsListView.SelectedIndex = index;
+                }
+            }
+
             if (!_viewModel.IsDoubleClickToOpen)
                 OpenWithMouseClick();
         }
 
         private void DoubleClickSearchResult(object sender, MouseEventArgs e)
         {
+            _deferredSelectionItem = null;
+            if (
+                _viewModel.IsDoubleClickToOpen
+                && (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) || Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+            )
+                return;
             if (_viewModel.IsDoubleClickToOpen)
                 OpenWithMouseClick();
         }
@@ -430,7 +654,8 @@ namespace EverythingToolbar.Controls
 
         private void OnOpenWithSubmenuOpened(object sender, RoutedEventArgs e)
         {
-            if (sender is not MenuItem menuItem || SelectedSearchResult == null)
+            IReadOnlyList<SearchResult> selectedResults = _viewModel.Session.SelectedResults;
+            if (sender is not MenuItem menuItem || selectedResults.Count == 0)
                 return;
 
             // Remove previously injected custom-action items (everything before the static separator),
@@ -438,7 +663,7 @@ namespace EverythingToolbar.Controls
             while (menuItem.Items.Count > 0 && menuItem.Items[0] is not Separator)
                 menuItem.Items.RemoveAt(0);
 
-            List<Rule> actions = _viewModel.GetMatchingCustomActions(SelectedSearchResult);
+            List<Rule> actions = _viewModel.GetMatchingCustomActions(selectedResults);
 
             if (actions.Count == 0)
             {
@@ -478,12 +703,14 @@ namespace EverythingToolbar.Controls
 
         private void OpenWithCustomAction(object sender, RoutedEventArgs e)
         {
-            if (SelectedSearchResult == null)
+            IReadOnlyList<SearchResult> selectedResults = _viewModel.Session.SelectedResults;
+            if (selectedResults.Count == 0)
                 return;
 
             var menuItem = sender as MenuItem;
             var command = menuItem?.Tag?.ToString() ?? "";
-            _viewModel.TryRunCustomAction(SelectedSearchResult, command);
+            foreach (SearchResult result in selectedResults)
+                _viewModel.TryRunCustomAction(result, command);
         }
 
         private void OnListViewItemMouseDown(object sender, MouseButtonEventArgs e)
@@ -522,7 +749,8 @@ namespace EverythingToolbar.Controls
 
         private bool TryStartDragDrop(Point currentPosition)
         {
-            if (SelectedSearchResult == null)
+            IReadOnlyList<SearchResult> selectedResults = _viewModel.Session.SelectedResults;
+            if (selectedResults.Count == 0)
                 return false;
 
             var diff = _dragStart - currentPosition;
@@ -533,16 +761,26 @@ namespace EverythingToolbar.Controls
             )
                 return false;
 
-            string[] files = [SelectedSearchResult.FullPathAndFileName];
+            string[] files = selectedResults.Select(r => r.FullPathAndFileName).ToArray();
             var data = new DataObject(DataFormats.FileDrop, files);
-            data.SetData(DataFormats.Text, files[0]);
-            DragDrop.DoDragDrop(SearchResultsListView, data, DragDropEffects.All);
+            data.SetData(DataFormats.Text, string.Join(Environment.NewLine, files));
+
+            _deferredSelectionItem = null;
+            _isDragging = true;
+            try
+            {
+                DragDrop.DoDragDrop(SearchResultsListView, data, DragDropEffects.All);
+            }
+            finally
+            {
+                _isDragging = false;
+            }
             return true;
         }
 
         private void OnContextMenuOpening(object sender, ContextMenuEventArgs e)
         {
-            if (SelectedSearchResult == null || _detailsView.IsInHeader(e.OriginalSource))
+            if (_viewModel.Session.SelectedCount == 0 || _detailsView.IsInHeader(e.OriginalSource))
                 return;
 
             if (_viewModel.IsSystemContextMenuDefault != (Keyboard.Modifiers == ModifierKeys.Shift))
@@ -554,29 +792,51 @@ namespace EverythingToolbar.Controls
 
             if (Resources["ListViewItemContextMenu"] is ContextMenu contextMenu)
             {
-                UpdateRunAsAdminVisibility(contextMenu);
+                UpdateContextMenuItems(contextMenu);
             }
         }
 
-        private void UpdateRunAsAdminVisibility(ContextMenu contextMenu)
+        private void UpdateContextMenuItems(ContextMenu contextMenu)
         {
-            if (SelectedSearchResult == null)
+            IReadOnlyList<SearchResult> selectedResults = _viewModel.Session.SelectedResults;
+            if (selectedResults.Count == 0)
                 return;
+
+            bool isMultiSelect = selectedResults.Count > 1;
 
             MenuItem? runAsAdminItem = contextMenu
                 .Items.OfType<MenuItem>()
                 .FirstOrDefault(mi => mi.Name == "OpenAsAdminMenuItem");
-            if (runAsAdminItem == null)
-                return;
-
-            string[] extensions = [".exe", ".bat", ".cmd"];
-            bool isExecutable =
-                SelectedSearchResult.IsFile
-                && extensions.Any(ext =>
-                    SelectedSearchResult.FullPathAndFileName.EndsWith(ext, StringComparison.OrdinalIgnoreCase)
+            if (runAsAdminItem != null)
+            {
+                string[] extensions = [".exe", ".bat", ".cmd"];
+                bool allExecutable = selectedResults.All(result =>
+                    result.IsFile
+                    && extensions.Any(ext =>
+                        result.FullPathAndFileName.EndsWith(ext, StringComparison.OrdinalIgnoreCase)
+                    )
                 );
 
-            runAsAdminItem.Visibility = isExecutable ? Visibility.Visible : Visibility.Collapsed;
+                runAsAdminItem.Visibility = allExecutable ? Visibility.Visible : Visibility.Collapsed;
+            }
+
+            MenuItem? showInEverythingItem = contextMenu
+                .Items.OfType<MenuItem>()
+                .FirstOrDefault(mi => mi.Name == "ShowInEverythingMenuItem");
+            if (showInEverythingItem != null)
+                showInEverythingItem.IsEnabled = !isMultiSelect;
+
+            foreach (MenuItem item in contextMenu.Items.OfType<MenuItem>())
+            {
+                MenuItem? chooseAppItem = item
+                    .Items.OfType<MenuItem>()
+                    .FirstOrDefault(mi => mi.Name == "OpenWithChooseAppMenuItem");
+                if (chooseAppItem != null)
+                {
+                    chooseAppItem.IsEnabled = !isMultiSelect;
+                    break;
+                }
+            }
         }
     }
 }

@@ -6,6 +6,7 @@
   xmlns:appsearch="clr-namespace:EverythingToolbar.App.Search;assembly=EverythingToolbar.App"
   xmlns:b="clr-namespace:EverythingToolbar.Behaviors"
   xmlns:c="clr-namespace:EverythingToolbar.Converters"
+  xmlns:controls="clr-namespace:EverythingToolbar.Controls"
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
   xmlns:markup="clr-namespace:EverythingToolbar.Markup"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -47,12 +48,14 @@
           SubmenuOpened="OnOpenWithSubmenuOpened">
           <Separator />
           <MenuItem
+            x:Name="OpenWithChooseAppMenuItem"
             b:MenuAccessKeys.PreferredKey="C"
             Click="OpenWith"
             Header="{x:Static properties:Resources.ContextMenuOpenWithChooseApp}"
             Icon="&#xE7AC;" />
         </MenuItem>
         <MenuItem
+          x:Name="ShowInEverythingMenuItem"
           b:MenuAccessKeys.PreferredKey="E"
           Click="ShowInEverything"
           Header="{x:Static properties:Resources.ContextMenuShowInEverything}"
@@ -155,8 +158,8 @@
   </UserControl.Resources>
 
   <Grid>
-    <ListView
-      Name="SearchResultsListView"
+    <controls:SearchResultsList
+      x:Name="SearchResultsListView"
       HorizontalContentAlignment="Stretch"
       Background="{DynamicResource SearchResultsViewBackground}"
       BorderThickness="0"

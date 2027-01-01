@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Windows.Input;
 using EverythingToolbar.Core.Data;
 
@@ -34,7 +35,7 @@ namespace EverythingToolbar.Search
         {
             if (key == Key.Enter && modifiers == ModifierKeys.None)
             {
-                if (_session.SelectedResult == null)
+                if (_session.SelectedResults.Count == 0)
                 {
                     _session.MoveDown();
                     SyncFocusToSelection();
@@ -163,11 +164,27 @@ namespace EverythingToolbar.Search
             return false;
         }
 
-        private static bool CanArrowNavigate(ModifierKeys modifiers, bool fromSearchBox) =>
-            !fromSearchBox || modifiers == ModifierKeys.None;
+        private bool CanArrowNavigate(ModifierKeys modifiers, bool fromSearchBox)
+        {
+            if (fromSearchBox)
+                return modifiers == ModifierKeys.None;
 
-        private bool CanHomeEndNavigate(ModifierKeys modifiers, bool fromSearchBox) =>
-            !fromSearchBox || (modifiers != ModifierKeys.Shift && _settings.IsHomeEndNavigateResults);
+            if (_settings.IsDoubleClickToOpen && modifiers.HasFlag(ModifierKeys.Shift))
+                return false;
+
+            return true;
+        }
+
+        private bool CanHomeEndNavigate(ModifierKeys modifiers, bool fromSearchBox)
+        {
+            if (fromSearchBox)
+                return modifiers != ModifierKeys.Shift && _settings.IsHomeEndNavigateResults;
+
+            if (_settings.IsDoubleClickToOpen && modifiers.HasFlag(ModifierKeys.Shift))
+                return false;
+
+            return true;
+        }
 
         private void SyncFocusToSelection()
         {
@@ -181,49 +198,75 @@ namespace EverythingToolbar.Search
         }
 
         public void OpenSelected(SearchResult? target = null) =>
-            Act(target, RunOrOpen, hide: true, clearSelection: true);
+            ActMany(target, RunOrOpen, hide: true, clearSelection: true);
 
         public void OpenSelectedPath(SearchResult? target = null) =>
-            Act(target, _actions.OpenPath, hide: true, clearSelection: true);
+            ActMany(target, _actions.OpenPath, hide: true, clearSelection: true);
 
         public void RunSelectedAsAdmin(SearchResult? target = null) =>
-            Act(target, _actions.RunAsAdmin, hide: true, clearSelection: true);
+            ActMany(target, _actions.RunAsAdmin, hide: true, clearSelection: true);
 
         public void ShowSelectedProperties(SearchResult? target = null) =>
-            Act(target, _actions.ShowProperties, hide: true, clearSelection: true);
+            ActMany(target, _actions.ShowProperties, hide: true, clearSelection: true);
 
         public void OpenSelectedWith(SearchResult? target = null) =>
-            Act(target, _actions.OpenWith, hide: true, clearSelection: true);
+            ActSingleOnly(target, _actions.OpenWith, hide: true, clearSelection: true);
 
         public void ShowSelectedInEverything(SearchResult? target = null) =>
-            Act(target, _actions.ShowInEverything, hide: true, clearSelection: true);
+            ActSingleOnly(target, _actions.ShowInEverything, hide: true, clearSelection: true);
 
         public void CopySelected(SearchResult? target = null) =>
-            Act(target, _actions.CopyToClipboard, hide: false, clearSelection: false);
+            ActMany(target, _actions.CopyToClipboard, hide: false, clearSelection: false);
 
         public void CopySelectedPath(SearchResult? target = null) =>
-            Act(target, _actions.CopyPathToClipboard, hide: false, clearSelection: false);
+            ActMany(target, _actions.CopyPathToClipboard, hide: false, clearSelection: false);
 
         public void CopySelectedFileName(SearchResult? target = null) =>
-            Act(target, _actions.CopyFileNameToClipboard, hide: false, clearSelection: false);
+            ActMany(target, _actions.CopyFileNameToClipboard, hide: false, clearSelection: false);
 
         public void ShowSelectedWindowsContextMenu(SearchResult? target = null) =>
-            Act(target, _actions.ShowWindowsContextMenu, hide: false, clearSelection: false);
+            ActMany(target, _actions.ShowWindowsContextMenu, hide: false, clearSelection: false);
 
         public void PreviewSelected(SearchResult? target = null) =>
-            Act(target, _actions.Preview, hide: false, clearSelection: false);
+            ActSingleOnly(target, _actions.Preview, hide: false, clearSelection: false);
 
-        private void RunOrOpen(SearchResult item)
+        private void RunOrOpen(IReadOnlyList<SearchResult> items)
         {
-            if (!_customActions.TryRun(item))
-                _actions.Open(item);
+            foreach (SearchResult item in items)
+            {
+                if (!_customActions.TryRun(item))
+                    _actions.Open(item);
+            }
         }
 
-        private void Act(SearchResult? target, Action<SearchResult> action, bool hide, bool clearSelection)
+        private void ActMany(
+            SearchResult? target,
+            Action<IReadOnlyList<SearchResult>> action,
+            bool hide,
+            bool clearSelection
+        )
         {
-            var item = target ?? _session.SelectedResult;
-            if (item != null)
-                action(item);
+            IReadOnlyList<SearchResult> items = target != null ? [target] : _session.SelectedResults;
+            if (items.Count > 0)
+                action(items);
+            if (hide)
+                _controller.Hide();
+            if (clearSelection)
+                _session.ClearSelection();
+        }
+
+        private void ActSingleOnly(SearchResult? target, Action<SearchResult> action, bool hide, bool clearSelection)
+        {
+            SearchResult? item = target;
+            if (item == null)
+            {
+                IReadOnlyList<SearchResult> items = _session.SelectedResults;
+                if (items.Count != 1)
+                    return;
+                item = items[0];
+            }
+
+            action(item);
             if (hide)
                 _controller.Hide();
             if (clearSelection)

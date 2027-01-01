@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EverythingToolbar.Core.Data;
 using EverythingToolbar.Core.Search;
@@ -11,12 +13,14 @@ namespace EverythingToolbar.App.Search
     public sealed partial class SearchSession : ObservableObject, IDisposable
     {
         private const int PageSize = 256;
+        public const int MaxSelectionRange = PageSize;
         private readonly SearchState _searchState;
         private readonly EverythingConnection _connection;
         private readonly ISettings _settings;
 
         private VirtualizingCollection<SearchResult>? _collection;
         private bool _isRefreshing;
+        private IReadOnlyList<SearchResult> _selectedResults = [];
 
         public SearchSession(SearchState searchState, EverythingConnection connection, ISettings settings)
         {
@@ -40,12 +44,63 @@ namespace EverythingToolbar.App.Search
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(SelectedResult))]
+        [NotifyPropertyChangedFor(nameof(SelectedResults))]
+        [NotifyPropertyChangedFor(nameof(SelectedCount))]
         private int _selectedIndex = -1;
 
         public SearchResult? SelectedResult =>
             _collection != null && SelectedIndex >= 0 && SelectedIndex < _collection.Count
                 ? _collection[SelectedIndex]
                 : null;
+
+        public IReadOnlyList<SearchResult> SelectedResults =>
+            _selectedResults.Count > 0 ? _selectedResults
+            : SelectedResult is { } single ? [single]
+            : [];
+
+        public int SelectedCount => SelectedResults.Count;
+
+        public bool WithCachedResults(Func<bool> applySelection)
+        {
+            if (_collection is not { } collection)
+                return false;
+
+            collection.CachedItemsOnly = true;
+            try
+            {
+                return applySelection();
+            }
+            finally
+            {
+                collection.CachedItemsOnly = false;
+            }
+        }
+
+        public Task<IReadOnlyList<SearchResult>> GetSelectionRangeAsync(int start, int count)
+        {
+            if (_collection == null || start < 0 || count is <= 0 or > MaxSelectionRange || start > TotalCount - count)
+                return Task.FromResult<IReadOnlyList<SearchResult>>([]);
+
+            return _collection.GetRangeAsync(start, count);
+        }
+
+        public void SetSelectedResults(IReadOnlyList<SearchResult> results)
+        {
+            _collection?.RetainSelection(results);
+            _selectedResults = results;
+            OnPropertyChanged(nameof(SelectedResults));
+            OnPropertyChanged(nameof(SelectedCount));
+        }
+
+        partial void OnSelectedIndexChanged(int value)
+        {
+            if (value < 0 && _selectedResults.Count > 0)
+            {
+                _selectedResults = [];
+                OnPropertyChanged(nameof(SelectedResults));
+                OnPropertyChanged(nameof(SelectedCount));
+            }
+        }
 
         public int VisiblePageCount { get; set; } = 1;
 
@@ -62,7 +117,13 @@ namespace EverythingToolbar.App.Search
             SelectedIndex = targetIndex;
         }
 
-        public void ClearSelection() => SelectedIndex = -1;
+        public void ClearSelection()
+        {
+            _selectedResults = [];
+            SelectedIndex = -1;
+            OnPropertyChanged(nameof(SelectedResults));
+            OnPropertyChanged(nameof(SelectedCount));
+        }
 
         public void MoveDown()
         {
@@ -120,16 +181,19 @@ namespace EverythingToolbar.App.Search
             }
         }
 
-        public void SelectFirst()
-        {
-            if (TotalCount > 0)
-                SelectedIndex = 0;
-        }
+        public void SelectFirst() => SelectBoundary(0);
 
-        public void SelectLast()
+        public void SelectLast() => SelectBoundary(TotalCount - 1);
+
+        private void SelectBoundary(int index)
         {
-            if (TotalCount > 0)
-                SelectedIndex = TotalCount - 1;
+            if (TotalCount == 0)
+                return;
+
+            // WPF won't collapse a range if the bound index already equals the destination.
+            if (SelectedIndex == index && SelectedCount > 1)
+                SelectedIndex = -1;
+            SelectedIndex = index;
         }
 
         public void PageDown() => SelectByOffset(VisiblePageCount);
@@ -237,8 +301,11 @@ namespace EverythingToolbar.App.Search
             TotalCount = _collection?.Count ?? 0;
             bool isRefreshing = _isRefreshing;
             _isRefreshing = false;
+            _selectedResults = [];
             OnPropertyChanged(nameof(TotalCount));
             OnPropertyChanged(nameof(SelectedResult));
+            OnPropertyChanged(nameof(SelectedResults));
+            OnPropertyChanged(nameof(SelectedCount));
             ResultsReset?.Invoke(isRefreshing);
 
             if (_connection.IsVisible && TotalCount == 0)

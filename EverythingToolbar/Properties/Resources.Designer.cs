@@ -706,6 +706,21 @@ namespace EverythingToolbar.Properties {
                 return ResourceManager.GetString("PreviewPaneSelectResult", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Multiple items selected.
+        /// </summary>
+        public static string PreviewPaneMultipleResultsSelected {
+            get {
+                return ResourceManager.GetString("PreviewPaneMultipleResultsSelected", resourceCulture);
+            }
+        }
+
+        public static string SelectionRangeLimit {
+            get {
+                return ResourceManager.GetString("SelectionRangeLimit", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Size.

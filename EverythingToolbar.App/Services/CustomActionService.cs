@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
+using System.Linq;
 using System.Xml;
 using System.Xml.Serialization;
 using EverythingToolbar.App.Data;
@@ -44,13 +45,13 @@ namespace EverythingToolbar.App.Services
             serializer.Serialize(writer, rules);
         }
 
-        public List<Rule> GetMatchingActions(SearchResult? searchResult)
+        public List<Rule> GetMatchingActions(IReadOnlyList<SearchResult> searchResults)
         {
             List<Rule> rules = Load();
-            if (searchResult == null)
+            if (searchResults.Count == 0)
                 return rules;
 
-            return rules.FindAll(r => r.Matches(searchResult, requireExpression: false));
+            return rules.FindAll(r => searchResults.All(item => r.Matches(item, requireExpression: false)));
         }
 
         public bool TryRun(SearchResult? searchResult, string command = "")

@@ -1,4 +1,5 @@
-using System.IO;
+using System.Collections.Generic;
+using System.Linq;
 using System.Windows.Forms;
 using EverythingToolbar.Core.Platform;
 using Peter;
@@ -19,22 +20,24 @@ namespace EverythingToolbar.Services
             ShellUtils.OpenWithDialog(filePath);
         }
 
-        public void OpenParentFolderAndSelect(string filePath)
+        public void OpenParentFolderAndSelect(IEnumerable<string> filePaths)
         {
-            ShellUtils.OpenParentFolderAndSelect(filePath);
+            ShellUtils.OpenParentFolderAndSelect(filePaths);
         }
 
-        public void ShowFileProperties(string filePath)
+        public void ShowFileProperties(IEnumerable<string> filePaths)
         {
-            ShellUtils.ShowFileProperties(filePath);
+            ShellUtils.ShowFileProperties(filePaths);
         }
 
-        public void ShowWindowsContextMenu(string filePath)
+        public void ShowWindowsContextMenu(IEnumerable<string> filePaths)
         {
+            string[] paths = filePaths.Where(p => !string.IsNullOrEmpty(p)).ToArray();
+            if (paths.Length == 0)
+                return;
+
             var menu = new ShellContextMenu(_themeService.IsLightTheme);
-            var arrFi = new FileInfo[1];
-            arrFi[0] = new FileInfo(filePath);
-            menu.ShowContextMenu(arrFi, Control.MousePosition);
+            menu.ShowContextMenu(paths, Control.MousePosition);
         }
 
         public string? BrowseForFile(string filterLabel, string filterPattern, string? initialDirectory)

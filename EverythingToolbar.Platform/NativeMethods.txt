@@ -28,8 +28,13 @@ CreateProcess
 STARTUPINFOW
 PROCESS_INFORMATION
 CloseHandle
+ILFindLastID
 SHOpenFolderAndSelectItems
 SHParseDisplayName
+SHMultiFileProperties
+SHCreateShellItemArrayFromIDLists
+IShellItemArray
+BHID_DataObject
 CreateWindowEx
 SetWindowLongPtr
 DefWindowProc

@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using EverythingToolbar.App.Helpers;
 using EverythingToolbar.Core.Data;
 using EverythingToolbar.Core.Platform;
@@ -33,30 +35,37 @@ namespace EverythingToolbar.App.Search
             }
         }
 
-        public void RunAsAdmin(SearchResult r)
+        public void RunAsAdmin(IReadOnlyList<SearchResult> results)
         {
-            try
+            foreach (SearchResult r in results)
             {
-                fileLauncher.OpenAsAdmin(r.FullPathAndFileName);
-                connection.Current.Client?.IncrementRunCount(r.FullPathAndFileName);
-            }
-            catch (OperationCanceledException)
-            {
-                // The user dismissed the UAC elevation prompt; nothing to run and nothing to report.
-            }
-            catch (Exception e)
-            {
-                Logger.Error(e, "Failed to open search result.");
-                notifier.ShowError("MessageBoxFailedToOpen", e.Message);
+                try
+                {
+                    fileLauncher.OpenAsAdmin(r.FullPathAndFileName);
+                    connection.Current.Client?.IncrementRunCount(r.FullPathAndFileName);
+                }
+                catch (OperationCanceledException)
+                {
+                    // The user dismissed the UAC elevation prompt; nothing to run and nothing to report.
+                }
+                catch (Exception e)
+                {
+                    Logger.Error(e, "Failed to open search result.");
+                    notifier.ShowError("MessageBoxFailedToOpen", e.Message);
+                }
             }
         }
 
-        public void OpenPath(SearchResult r)
+        public void OpenPath(IReadOnlyList<SearchResult> results)
         {
+            if (results.Count == 0)
+                return;
+
             try
             {
-                shellDialogs.OpenParentFolderAndSelect(r.FullPathAndFileName);
-                connection.Current.Client?.IncrementRunCount(r.FullPathAndFileName);
+                shellDialogs.OpenParentFolderAndSelect(results.Select(r => r.FullPathAndFileName));
+                foreach (SearchResult r in results)
+                    connection.Current.Client?.IncrementRunCount(r.FullPathAndFileName);
             }
             catch (Exception e)
             {
@@ -78,11 +87,14 @@ namespace EverythingToolbar.App.Search
             }
         }
 
-        public void CopyToClipboard(SearchResult r)
+        public void CopyToClipboard(IReadOnlyList<SearchResult> results)
         {
+            if (results.Count == 0)
+                return;
+
             try
             {
-                clipboard.SetFileDropList(new[] { r.FullPathAndFileName });
+                clipboard.SetFileDropList(results.Select(r => r.FullPathAndFileName));
             }
             catch (Exception e)
             {
@@ -91,11 +103,14 @@ namespace EverythingToolbar.App.Search
             }
         }
 
-        public void CopyPathToClipboard(SearchResult r)
+        public void CopyPathToClipboard(IReadOnlyList<SearchResult> results)
         {
+            if (results.Count == 0)
+                return;
+
             try
             {
-                clipboard.SetText(r.FullPathAndFileName);
+                clipboard.SetText(string.Join(Environment.NewLine, results.Select(r => r.FullPathAndFileName)));
             }
             catch (Exception e)
             {
@@ -104,11 +119,14 @@ namespace EverythingToolbar.App.Search
             }
         }
 
-        public void CopyFileNameToClipboard(SearchResult r)
+        public void CopyFileNameToClipboard(IReadOnlyList<SearchResult> results)
         {
+            if (results.Count == 0)
+                return;
+
             try
             {
-                clipboard.SetText(r.FileName);
+                clipboard.SetText(string.Join(Environment.NewLine, results.Select(r => r.FileName)));
             }
             catch (Exception e)
             {
@@ -117,14 +135,20 @@ namespace EverythingToolbar.App.Search
             }
         }
 
-        public void ShowProperties(SearchResult r)
+        public void ShowProperties(IReadOnlyList<SearchResult> results)
         {
-            shellDialogs.ShowFileProperties(r.FullPathAndFileName);
+            if (results.Count == 0)
+                return;
+
+            shellDialogs.ShowFileProperties(results.Select(r => r.FullPathAndFileName));
         }
 
-        public void ShowWindowsContextMenu(SearchResult r)
+        public void ShowWindowsContextMenu(IReadOnlyList<SearchResult> results)
         {
-            shellDialogs.ShowWindowsContextMenu(r.FullPathAndFileName);
+            if (results.Count == 0)
+                return;
+
+            shellDialogs.ShowWindowsContextMenu(results.Select(r => r.FullPathAndFileName));
         }
 
         public void ShowInEverything(SearchResult r)

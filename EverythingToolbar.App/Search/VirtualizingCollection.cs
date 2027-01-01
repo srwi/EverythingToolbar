@@ -77,6 +77,8 @@ namespace EverythingToolbar.App.Search
             _cancellationTokenSource = new CancellationTokenSource();
 
             _pages = new Dictionary<int, List<T>?>();
+            _retainedSelection.Clear();
+            _pendingPages.Clear();
             _pageAccessOrder.Clear();
             _pageAccessNodes.Clear();
 
@@ -160,7 +162,36 @@ namespace EverythingToolbar.App.Search
             return page;
         }
 
-        private async void LoadPageAsync(int index)
+        private readonly Dictionary<int, Task> _pendingPages = new();
+
+        internal async Task<IReadOnlyList<T>> GetRangeAsync(int start, int count)
+        {
+            var token = _cancellationTokenSource.Token;
+            List<T> results = new(count);
+            while (results.Count < count)
+            {
+                int index = start + results.Count;
+                int pageIndex = index / PageSize;
+                int offset = index % PageSize;
+                int length = Math.Min(PageSize - offset, count - results.Count);
+                _ = GetItemAtIndex(index);
+                if (_pendingPages.TryGetValue(pageIndex, out Task? pending))
+                    await pending;
+
+                if (
+                    token.IsCancellationRequested
+                    || !_pages.TryGetValue(pageIndex, out var page)
+                    || page == null
+                    || page.Count < offset + length
+                )
+                    return [];
+
+                results.AddRange(page.GetRange(offset, length));
+            }
+            return results;
+        }
+
+        private async Task LoadPageAsync(int index)
         {
             var cancellationToken = _cancellationTokenSource.Token;
 
@@ -236,12 +267,60 @@ namespace EverythingToolbar.App.Search
                     RemovePageTracking(index);
                 }
             }
+            finally
+            {
+                if (!cancellationToken.IsCancellationRequested)
+                    _pendingPages.Remove(index);
+            }
+        }
+
+        // Keep only selected rows addressable when their pages leave the cache.
+        // WPF resolves both the existing and the new items when extending a selection.
+        private readonly Dictionary<int, T> _retainedSelection = new();
+
+        internal void RetainSelection(IReadOnlyList<T> items)
+        {
+            if (items.Count == 0)
+            {
+                _retainedSelection.Clear();
+                return;
+            }
+
+            HashSet<T> added = new(items);
+            foreach (var (index, item) in _retainedSelection)
+            {
+                if (!added.Remove(item))
+                    _retainedSelection.Remove(index);
+            }
+
+            foreach (T item in added)
+            {
+                int index = IndexOf(item);
+                if (index >= 0)
+                    _retainedSelection[index] = item;
+            }
         }
 
         public T this[int index]
         {
             get
             {
+                if (_retainedSelection.TryGetValue(index, out T? selected))
+                    return selected;
+
+                // WPF scans the indexer to resolve a batch selection. Only the requested
+                // range is needed, so don't load or retain placeholders for intervening pages.
+                if (CachedItemsOnly)
+                {
+                    if (
+                        _pages.TryGetValue(index / PageSize, out var page)
+                        && page != null
+                        && index % PageSize < page.Count
+                    )
+                        return page[index % PageSize];
+                    return default!;
+                }
+
                 var item = GetItemAtIndex(index);
 
                 _displayedItems[index] = item;
@@ -249,6 +328,8 @@ namespace EverythingToolbar.App.Search
             }
             set => throw new NotSupportedException();
         }
+
+        internal bool CachedItemsOnly { get; set; }
 
         private T GetItemAtIndex(int index)
         {
@@ -277,7 +358,7 @@ namespace EverythingToolbar.App.Search
                 TouchPage(pageIndex);
                 TrimPages();
 
-                LoadPageAsync(pageIndex);
+                _pendingPages[pageIndex] = LoadPageAsync(pageIndex);
 
                 if (_displayedItems.TryGetValue(index, out var displayedItem))
                     return displayedItem;
@@ -365,12 +446,12 @@ namespace EverythingToolbar.App.Search
 
         bool IList.Contains(object? value)
         {
-            return Contains((T)value!);
+            return value is T typed && Contains(typed);
         }
 
         public bool Contains(T item)
         {
-            return false;
+            return IndexOf(item) >= 0;
         }
 
         public void Clear()
@@ -380,12 +461,24 @@ namespace EverythingToolbar.App.Search
 
         int IList.IndexOf(object? value)
         {
-            return IndexOf((T)value!);
+            return value is T typed ? IndexOf(typed) : -1;
         }
 
         public int IndexOf(T item)
         {
-            return 0;
+            // WPF validates programmatic selections through IList. Never fetch pages for a lookup.
+            foreach (var (index, selected) in _retainedSelection)
+            {
+                if (EqualityComparer<T>.Default.Equals(selected, item))
+                    return index;
+            }
+            foreach (var (index, page) in _pages)
+            {
+                int offset = page?.IndexOf(item) ?? -1;
+                if (offset >= 0)
+                    return index * PageSize + offset;
+            }
+            return -1;
         }
 
         public void Insert(int index, T item)

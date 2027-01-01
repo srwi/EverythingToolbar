@@ -25,11 +25,32 @@ namespace EverythingToolbar.Controls
             nameof(SelectedResult),
             typeof(SearchResult),
             typeof(SearchResultPreviewPane),
-            new PropertyMetadata(null, OnSelectedResultChanged)
+            new PropertyMetadata(null, OnSelectionChanged)
+        );
+
+        public static readonly DependencyProperty SelectedCountProperty = DependencyProperty.Register(
+            nameof(SelectedCount),
+            typeof(int),
+            typeof(SearchResultPreviewPane),
+            new PropertyMetadata(0, OnSelectionChanged)
         );
 
         public static readonly DependencyProperty HasSelectionProperty = DependencyProperty.Register(
             nameof(HasSelection),
+            typeof(bool),
+            typeof(SearchResultPreviewPane),
+            new PropertyMetadata(false)
+        );
+
+        public static readonly DependencyProperty HasNoSelectionProperty = DependencyProperty.Register(
+            nameof(HasNoSelection),
+            typeof(bool),
+            typeof(SearchResultPreviewPane),
+            new PropertyMetadata(true)
+        );
+
+        public static readonly DependencyProperty HasMultipleSelectionProperty = DependencyProperty.Register(
+            nameof(HasMultipleSelection),
             typeof(bool),
             typeof(SearchResultPreviewPane),
             new PropertyMetadata(false)
@@ -62,10 +83,28 @@ namespace EverythingToolbar.Controls
             set => SetValue(SelectedResultProperty, value);
         }
 
+        public int SelectedCount
+        {
+            get => (int)GetValue(SelectedCountProperty);
+            set => SetValue(SelectedCountProperty, value);
+        }
+
         public bool HasSelection
         {
             get => (bool)GetValue(HasSelectionProperty);
             private set => SetValue(HasSelectionProperty, value);
+        }
+
+        public bool HasNoSelection
+        {
+            get => (bool)GetValue(HasNoSelectionProperty);
+            private set => SetValue(HasNoSelectionProperty, value);
+        }
+
+        public bool HasMultipleSelection
+        {
+            get => (bool)GetValue(HasMultipleSelectionProperty);
+            private set => SetValue(HasMultipleSelectionProperty, value);
         }
 
         public bool ShowPathInfo
@@ -95,7 +134,7 @@ namespace EverythingToolbar.Controls
             Unloaded += OnUnloaded;
         }
 
-        private static void OnSelectedResultChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void OnSelectionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (d is SearchResultPreviewPane pane)
                 pane.RefreshActions();
@@ -115,10 +154,15 @@ namespace EverythingToolbar.Controls
 
         private void RefreshActions()
         {
-            HasSelection = SelectedResult != null;
+            bool isMultiple = SelectedCount > 1;
+            bool isSingle = !isMultiple && SelectedResult != null;
+
+            HasMultipleSelection = isMultiple;
+            HasSelection = isSingle;
+            HasNoSelection = !isSingle && !isMultiple;
             PreviewActions.Clear();
 
-            if (SelectedResult == null)
+            if (!isSingle)
             {
                 ShowPathInfo = false;
                 ShowSizeInfo = false;

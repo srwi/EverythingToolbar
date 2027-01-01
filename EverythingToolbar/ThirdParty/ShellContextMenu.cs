@@ -440,31 +440,145 @@ namespace Peter
         }
 
         /// <summary>
+        /// Shows the context menu for one or more files/folders, even across different directories.
+        /// </summary>
+        /// <param name="paths">Full paths to files or directories</param>
+        /// <param name="pointScreen">Where to show the menu</param>
+        public void ShowContextMenu(string[] paths, Point pointScreen)
+        {
+            ReleaseAll();
+            if (paths == null || paths.Length == 0)
+                return;
+
+            IntPtr[] pidls = new IntPtr[paths.Length];
+            int count = 0;
+            IShellItemArray? itemArray = null;
+            try
+            {
+                foreach (string path in paths)
+                {
+                    if (
+                        !string.IsNullOrEmpty(path)
+                        && SHParseDisplayName(path, IntPtr.Zero, out IntPtr pidl, 0, out _) == S_OK
+                        && pidl != IntPtr.Zero
+                    )
+                    {
+                        pidls[count++] = pidl;
+                    }
+                }
+
+                if (count == 0)
+                    return;
+
+                IntPtr[] validPidls = count == pidls.Length ? pidls : pidls[..count];
+                if (
+                    SHCreateShellItemArrayFromIDLists((uint)count, validPidls, out itemArray) != S_OK
+                    || itemArray == null
+                )
+                    return;
+
+                Guid bhid = BHID_SFUIObject;
+                Guid iid = IID_IContextMenu;
+                if (
+                    (
+                        itemArray.BindToHandler(IntPtr.Zero, ref bhid, ref iid, out IntPtr ctxMenuPtr) != S_OK
+                        || ctxMenuPtr == IntPtr.Zero
+                    ) && !TryCreateMultiFolderContextMenu(itemArray, validPidls, out ctxMenuPtr)
+                )
+                    return;
+
+                _strParentFolder = Path.GetDirectoryName(paths[0]) ?? "";
+                _oContextMenu = (IContextMenu)Marshal.GetTypedObjectForIUnknown(ctxMenuPtr, typeof(IContextMenu));
+                ShowContextMenuFromInterface(ctxMenuPtr, pointScreen);
+            }
+            finally
+            {
+                if (itemArray != null)
+                    Marshal.ReleaseComObject(itemArray);
+                FreePIDLs(pidls);
+            }
+        }
+
+        private bool TryCreateMultiFolderContextMenu(
+            IShellItemArray itemArray,
+            IntPtr[] absolutePidls,
+            out IntPtr ctxMenuPtr
+        )
+        {
+            ctxMenuPtr = IntPtr.Zero;
+            IntPtr assocPtr = IntPtr.Zero;
+            GCHandle pinnedPidls = default;
+            try
+            {
+                IShellFolder desktop = GetDesktopFolder();
+
+                Guid bhidAssoc = BHID_AssociationArray;
+                Guid iidAssoc = IID_IQueryAssociations;
+                if (itemArray.BindToHandler(IntPtr.Zero, ref bhidAssoc, ref iidAssoc, out assocPtr) != S_OK)
+                    assocPtr = IntPtr.Zero;
+
+                pinnedPidls = GCHandle.Alloc(absolutePidls, GCHandleType.Pinned);
+                var dcm = new DEFCONTEXTMENU
+                {
+                    hwnd = GetOwnerWindow(),
+                    pcmcb = DefaultContextMenuCallback.Instance,
+                    pidlFolder = IntPtr.Zero,
+                    psf = desktop,
+                    cidl = (uint)absolutePidls.Length,
+                    apidl = pinnedPidls.AddrOfPinnedObject(),
+                    punkAssociationInfo = assocPtr,
+                    cKeys = 0,
+                    aKeys = IntPtr.Zero,
+                };
+
+                Guid iid = IID_IContextMenu;
+                return SHCreateDefaultContextMenu(ref dcm, ref iid, out ctxMenuPtr) == S_OK
+                    && ctxMenuPtr != IntPtr.Zero;
+            }
+            catch
+            {
+                ctxMenuPtr = IntPtr.Zero;
+                return false;
+            }
+            finally
+            {
+                if (pinnedPidls.IsAllocated)
+                    pinnedPidls.Free();
+                if (assocPtr != IntPtr.Zero)
+                    Marshal.Release(assocPtr);
+            }
+        }
+
+        /// <summary>
         /// Shows the context menu
         /// </summary>
         /// <param name="arrFI">FileInfos (should all be in same directory)</param>
         /// <param name="pointScreen">Where to show the menu</param>
         private void ShowContextMenu(Point pointScreen)
         {
+            if (null == _arrPIDLs || null == _oParentFolder)
+            {
+                ReleaseAll();
+                return;
+            }
+
+            if (false == GetContextMenuInterfaces(_oParentFolder, _arrPIDLs, out IntPtr iContextMenuPtr))
+            {
+                ReleaseAll();
+                return;
+            }
+
+            ShowContextMenuFromInterface(iContextMenuPtr, pointScreen);
+        }
+
+        private void ShowContextMenuFromInterface(IntPtr iContextMenuPtr, Point pointScreen)
+        {
             IntPtr pMenu = IntPtr.Zero,
-                iContextMenuPtr = IntPtr.Zero,
                 iContextMenuPtr2 = IntPtr.Zero,
                 iContextMenuPtr3 = IntPtr.Zero;
 
             try
             {
-                if (null == _arrPIDLs || null == _oParentFolder)
-                {
-                    ReleaseAll();
-                    return;
-                }
-
-                if (false == GetContextMenuInterfaces(_oParentFolder, _arrPIDLs, out iContextMenuPtr))
-                {
-                    ReleaseAll();
-                    return;
-                }
-
                 ApplyDarkModeToWindow();
 
                 pMenu = CreatePopupMenu();
@@ -480,10 +594,16 @@ namespace Peter
                 Marshal.QueryInterface(iContextMenuPtr, ref IID_IContextMenu2, out iContextMenuPtr2);
                 Marshal.QueryInterface(iContextMenuPtr, ref IID_IContextMenu3, out iContextMenuPtr3);
 
-                _oContextMenu2 = (IContextMenu2)
-                    Marshal.GetTypedObjectForIUnknown(iContextMenuPtr2, typeof(IContextMenu2));
-                _oContextMenu3 = (IContextMenu3)
-                    Marshal.GetTypedObjectForIUnknown(iContextMenuPtr3, typeof(IContextMenu3));
+                if (iContextMenuPtr2 != IntPtr.Zero)
+                {
+                    _oContextMenu2 = (IContextMenu2)
+                        Marshal.GetTypedObjectForIUnknown(iContextMenuPtr2, typeof(IContextMenu2));
+                }
+                if (iContextMenuPtr3 != IntPtr.Zero)
+                {
+                    _oContextMenu3 = (IContextMenu3)
+                        Marshal.GetTypedObjectForIUnknown(iContextMenuPtr3, typeof(IContextMenu3));
+                }
 
                 var nSelected = TrackPopupMenuEx(
                     pMenu,
@@ -551,6 +671,92 @@ namespace Peter
         // Retrieves the IShellFolder interface for the desktop folder, which is the root of the Shell's namespace.
         [DllImport("shell32.dll")]
         private static extern Int32 SHGetDesktopFolder(out IntPtr ppshf);
+
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+        private static extern int SHParseDisplayName(
+            string pszName,
+            IntPtr pbc,
+            out IntPtr ppidl,
+            uint sfgaoIn,
+            out uint psfgaoOut
+        );
+
+        [DllImport("shell32.dll")]
+        private static extern int SHCreateShellItemArrayFromIDLists(
+            uint cidl,
+            [MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 0)] IntPtr[] rgpidl,
+            out IShellItemArray ppsiItemArray
+        );
+
+        [DllImport("shell32.dll")]
+        private static extern int SHCreateDefaultContextMenu(
+            ref DEFCONTEXTMENU pdcm,
+            [In] ref Guid riid,
+            out IntPtr ppv
+        );
+
+        [DllImport("shell32.dll")]
+        private static extern int SHMultiFileProperties(IntPtr pdtobj, uint dwFlags);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct DEFCONTEXTMENU
+        {
+            public IntPtr hwnd;
+            public IContextMenuCB? pcmcb;
+            public IntPtr pidlFolder;
+            public IShellFolder psf;
+            public uint cidl;
+            public IntPtr apidl;
+            public IntPtr punkAssociationInfo;
+            public uint cKeys;
+            public IntPtr aKeys;
+        }
+
+        [ComImport]
+        [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        [Guid("3409e930-5a39-11d1-83fa-00a0c90dc849")]
+        private interface IContextMenuCB
+        {
+            [PreserveSig]
+            int CallBack(IntPtr psf, IntPtr hwndOwner, IntPtr pdtobj, uint uMsg, IntPtr wParam, IntPtr lParam);
+        }
+
+        private sealed class DefaultContextMenuCallback : IContextMenuCB
+        {
+            public static readonly DefaultContextMenuCallback Instance = new();
+
+            private const uint DFM_MERGECONTEXTMENU = 1;
+            private const uint DFM_INVOKECOMMAND = 2;
+            private const uint DFM_INVOKECOMMANDEX = 12;
+            private const uint DFM_CMD_PROPERTIES = unchecked((uint)-5);
+            private const int S_FALSE = 1;
+            private const int E_NOTIMPL = unchecked((int)0x80004001);
+
+            public int CallBack(IntPtr psf, IntPtr hwndOwner, IntPtr pdtobj, uint uMsg, IntPtr wParam, IntPtr lParam)
+            {
+                if (uMsg == DFM_MERGECONTEXTMENU)
+                    return S_OK;
+
+                if (uMsg == DFM_INVOKECOMMAND || uMsg == DFM_INVOKECOMMANDEX)
+                {
+                    if (unchecked((uint)wParam.ToInt64()) == DFM_CMD_PROPERTIES && pdtobj != IntPtr.Zero)
+                        return SHMultiFileProperties(pdtobj, 0);
+
+                    return S_FALSE;
+                }
+
+                return E_NOTIMPL;
+            }
+        }
+
+        [ComImport]
+        [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        [Guid("b63ea76d-1f85-456f-a19c-48159efa858b")]
+        private interface IShellItemArray
+        {
+            [PreserveSig]
+            int BindToHandler(IntPtr pbc, [In] ref Guid bhid, [In] ref Guid riid, out IntPtr ppvOut);
+        }
 
         // Takes a STRRET structure returned by IShellFolder::GetDisplayNameOf, converts it to a string, and places the result in a buffer.
         [DllImport(
@@ -676,6 +882,9 @@ namespace Peter
         private static Guid IID_IContextMenu = new Guid("{000214e4-0000-0000-c000-000000000046}");
         private static Guid IID_IContextMenu2 = new Guid("{000214f4-0000-0000-c000-000000000046}");
         private static Guid IID_IContextMenu3 = new Guid("{bcfce0a0-ec17-11d0-8d10-00a0c90f2719}");
+        private static Guid IID_IQueryAssociations = new Guid("{c46ca590-3c3f-11d2-bee6-0000f805ca57}");
+        private static Guid BHID_SFUIObject = new Guid("{3981e225-f559-11d3-8e3a-00c04f6837d5}");
+        private static Guid BHID_AssociationArray = new Guid("{bea9ef17-82f1-4f60-9284-4f8db75c3be9}");
 
         #endregion
 

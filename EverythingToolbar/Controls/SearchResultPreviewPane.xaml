@@ -148,7 +148,19 @@
         FontSize="16"
         Foreground="{DynamicResource SearchResultPath}"
         Text="{x:Static properties:Resources.PreviewPaneSelectResult}"
-        Visibility="{Binding ElementName=Root, Path=HasSelection, Converter={c:InvertedBoolToVisibilityConverter}}" />
+        Visibility="{Binding ElementName=Root, Path=HasNoSelection, Converter={c:BoolToVisibilityConverter}}" />
+
+      <TextBlock
+        Grid.Row="0"
+        Grid.RowSpan="6"
+        HorizontalAlignment="Center"
+        VerticalAlignment="Center"
+        FontSize="16"
+        Foreground="{DynamicResource SearchResultPath}"
+        Text="{x:Static properties:Resources.PreviewPaneMultipleResultsSelected}"
+        TextAlignment="Center"
+        TextWrapping="Wrap"
+        Visibility="{Binding ElementName=Root, Path=HasMultipleSelection, Converter={c:BoolToVisibilityConverter}}" />
     </Grid>
   </Border>
 </UserControl>
