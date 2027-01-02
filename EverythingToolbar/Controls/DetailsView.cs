@@ -45,7 +45,8 @@ namespace EverythingToolbar.Controls
                 MinSizeWidth,
                 "DetailsSizeCell",
                 true,
-                TextAlignment.Right
+                TextAlignment.Right,
+                MaxWidthFraction: 0.25
             ),
             new(
                 "Extension",
@@ -63,7 +64,8 @@ namespace EverythingToolbar.Controls
                 115,
                 MinColumnWidth,
                 "DetailsDateModifiedCell",
-                true
+                true,
+                MaxWidthFraction: 0.35
             ),
         ];
 
@@ -74,6 +76,7 @@ namespace EverythingToolbar.Controls
         private readonly Style _defaultItemStyle;
         private readonly ISettings _settings;
         private readonly SearchState _searchState;
+        private readonly TextScaleService _textScale;
         private readonly List<DetailsColumnHeader> _headers = [];
 
         // The widths the user chose, apart from what fitting the window made of them.
@@ -88,11 +91,12 @@ namespace EverythingToolbar.Controls
         private bool _isCompact;
         private bool _isFitting;
 
-        public DetailsView(ListView listView, ISettings settings, SearchState searchState)
+        public DetailsView(ListView listView, ISettings settings, SearchState searchState, TextScaleService textScale)
         {
             _listView = listView;
             _settings = settings;
             _searchState = searchState;
+            _textScale = textScale;
             _defaultItemStyle = listView.ItemContainerStyle;
 
             listView.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(OnHeaderClicked));
@@ -105,7 +109,7 @@ namespace EverythingToolbar.Controls
             listView.Unloaded += (_, _) => UnwatchColumns();
             listView.Loaded += (_, _) =>
             {
-                if (_isActive && _chosenWidths.Count == 0)
+                if (_isActive && _laidOutWidths.Count == 0)
                     Apply();
             };
 
@@ -122,6 +126,7 @@ namespace EverythingToolbar.Controls
             );
             PropertyChangedEventManager.AddHandler(_settings, OnSettingsChanged, string.Empty);
             PropertyChangedEventManager.AddHandler(_searchState, OnSearchStateChanged, string.Empty);
+            PropertyChangedEventManager.AddHandler(_textScale, OnTextScaleChanged, nameof(TextScaleService.Factor));
 
             Apply();
         }
@@ -186,14 +191,23 @@ namespace EverythingToolbar.Controls
 
         private void ApplyDensityResources()
         {
-            _listView.Resources["DetailsNameFontSize"] = Pt(_isCompact ? 9 : 12);
-            _listView.Resources["DetailsSecondaryFontSize"] = Pt(_isCompact ? 9 : 10);
+            _listView.Resources["DetailsNameFontSize"] = Pt(_isCompact ? 9 : 12) * _textScale.Factor;
+            _listView.Resources["DetailsSecondaryFontSize"] = Pt(_isCompact ? 9 : 10) * _textScale.Factor;
             _listView.Resources["DetailsRowMargin"] = _isCompact
                 ? new Thickness(0, 3, 0, 3)
                 : new Thickness(0, 6, 0, 6);
         }
 
         private static double Pt(double points) => points * 96.0 / 72.0;
+
+        private void OnTextScaleChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (!_isActive)
+                return;
+
+            ApplyDensityResources();
+            FitColumns();
+        }
 
         private GridView BuildGridView()
         {
@@ -215,18 +229,16 @@ namespace EverythingToolbar.Controls
             {
                 var header = new DetailsColumnHeader(column);
                 _headers.Add(header);
-                var width = widths.TryGetValue(column.Key, out var saved)
-                    ? saved
-                    : Math.Round(column.DefaultWidth * WidthScale);
-                if (column.SortBy == SortBy.Size)
-                    width = Math.Max(width, Math.Ceiling(column.MinWidth * WidthScale));
 
                 var gridColumn = new GridViewColumn
                 {
                     Header = header,
-                    Width = width,
                     CellTemplate = (DataTemplate)_listView.FindResource(column.CellTemplateKey),
                 };
+                if (widths.TryGetValue(column.Key, out double saved))
+                    _chosenWidths[gridColumn] =
+                        column.SortBy == SortBy.Size ? Math.Max(saved, MinWidth(gridColumn)) : saved;
+                gridColumn.Width = PreferredWidth(gridColumn, 0);
                 view.Columns.Add(gridColumn);
 
                 if (column.Key == NameKey)
@@ -236,8 +248,7 @@ namespace EverythingToolbar.Controls
                 if (column.Key == fillKey)
                     _fillColumn = gridColumn;
 
-                _chosenWidths[gridColumn] = width;
-                _laidOutWidths[gridColumn] = width;
+                _laidOutWidths[gridColumn] = gridColumn.Width;
                 ColumnWidthDescriptor.AddValueChanged(gridColumn, OnColumnWidthChanged);
             }
 
@@ -246,7 +257,7 @@ namespace EverythingToolbar.Controls
 
         private void UnwatchColumns()
         {
-            foreach (var gridColumn in _chosenWidths.Keys)
+            foreach (var gridColumn in _laidOutWidths.Keys)
                 ColumnWidthDescriptor.RemoveValueChanged(gridColumn, OnColumnWidthChanged);
             _chosenWidths.Clear();
             _laidOutWidths.Clear();
@@ -332,6 +343,16 @@ namespace EverythingToolbar.Controls
                 (gridColumn.Header is DetailsColumnHeader header ? header.Column.MinWidth : MinColumnWidth) * WidthScale
             );
 
+        private double PreferredWidth(GridViewColumn gridColumn, double available)
+        {
+            if (_chosenWidths.TryGetValue(gridColumn, out double width))
+                return width;
+
+            DetailsColumn column = ((DetailsColumnHeader)gridColumn.Header).Column;
+            double baseline = Math.Max(MinWidth(gridColumn), Math.Round(column.DefaultWidth * WidthScale));
+            return Math.Max(baseline, Math.Min(available * column.MaxWidthFraction, baseline * _textScale.Factor));
+        }
+
         private void FitColumns()
         {
             if (!_isActive || _isFitting || _fillColumn == null || _listView.View is not GridView view)
@@ -343,7 +364,10 @@ namespace EverythingToolbar.Controls
 
             var margin = ItemMargin();
             var available = viewport - margin.Left - margin.Right - 1;
-            var widths = view.Columns.ToDictionary(c => c, c => _chosenWidths.GetValueOrDefault(c, c.ActualWidth));
+            if (available <= 0)
+                return;
+
+            var widths = view.Columns.ToDictionary(c => c, c => PreferredWidth(c, available));
             var name = _nameColumn != null && _nameColumn != _fillColumn ? _nameColumn : null;
             var room = available - view.Columns.Where(c => c != _fillColumn && c != name).Sum(c => widths[c]);
 
@@ -553,7 +577,8 @@ namespace EverythingToolbar.Controls
             double MinWidth,
             string CellTemplateKey,
             bool DescendingFirst,
-            TextAlignment TextAlignment = TextAlignment.Left
+            TextAlignment TextAlignment = TextAlignment.Left,
+            double MaxWidthFraction = 0
         );
 
         internal sealed class DetailsColumnHeader(DetailsColumn column) : ObservableObject

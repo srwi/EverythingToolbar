@@ -149,7 +149,9 @@
       FontSize="{DynamicResource DetailsSecondaryFontSize}"
       Foreground="{DynamicResource SearchResultFileSize}"
       Text="{Binding HumanReadableFileSize, Mode=OneTime}"
-      TextAlignment="Right" />
+      TextAlignment="Right"
+      TextTrimming="CharacterEllipsis"
+      ToolTip="{Binding HumanReadableFileSize, Mode=OneTime}" />
   </DataTemplate>
 
   <DataTemplate x:Key="DetailsExtensionCell">
@@ -158,7 +160,8 @@
       FontSize="{DynamicResource DetailsSecondaryFontSize}"
       Foreground="{DynamicResource SearchResultPath}"
       Text="{Binding Extension, Mode=OneTime}"
-      TextTrimming="CharacterEllipsis" />
+      TextTrimming="CharacterEllipsis"
+      ToolTip="{Binding Extension, Mode=OneTime}" />
   </DataTemplate>
 
   <DataTemplate x:Key="DetailsDateModifiedCell">
@@ -167,6 +170,7 @@
       FontSize="{DynamicResource DetailsSecondaryFontSize}"
       Foreground="{DynamicResource SearchResultDateModified}"
       Text="{Binding HumanReadableDateModified, Mode=OneTime}"
-      TextTrimming="CharacterEllipsis" />
+      TextTrimming="CharacterEllipsis"
+      ToolTip="{Binding HumanReadableDateModified, Mode=OneTime}" />
   </DataTemplate>
 </ResourceDictionary>

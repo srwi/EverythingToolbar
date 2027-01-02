@@ -53,7 +53,8 @@ namespace EverythingToolbar.Controls
             _detailsView = new DetailsView(
                 SearchResultsListView,
                 _viewModel.Settings,
-                Ioc.Default.GetRequiredService<SearchState>()
+                Ioc.Default.GetRequiredService<SearchState>(),
+                Ioc.Default.GetRequiredService<TextScaleService>()
             );
 
             SearchResultsListView.PreviewKeyDown += OnKeyPressed;

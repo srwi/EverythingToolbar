@@ -23,7 +23,12 @@ namespace EverythingToolbar.Settings
             var viewModel = new UserInterfaceViewModel();
             DataContext = viewModel;
             ColorPickerPopup.DataContext = viewModel;
-            _ = new DetailsView(PreviewListView, viewModel.Settings, Ioc.Default.GetRequiredService<SearchState>());
+            _ = new DetailsView(
+                PreviewListView,
+                viewModel.Settings,
+                Ioc.Default.GetRequiredService<SearchState>(),
+                Ioc.Default.GetRequiredService<TextScaleService>()
+            );
         }
 
         private void OnColorPickerButtonClick(object sender, RoutedEventArgs e)

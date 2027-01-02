@@ -42,6 +42,8 @@ The method for rearranging filters depends on your settings:
 - Rearrange filters in Everything: `Everything → Search → Organize Filters...`
 - Changes in Everything will update in EverythingToolbar in real time
 
+The filter bar shows up to the configured maximum number of tabs. Filters that exceed the limit or fit only in a wider window are available in the dropdown.
+
 ### ❓ Can I create more complicated search macros?
 Yes! You can use the full power of Everything's custom filters:
 

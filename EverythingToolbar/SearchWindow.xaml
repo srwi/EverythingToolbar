@@ -53,6 +53,7 @@
             <Button
               Click="OpenSearchInEverything"
               Content="{Binding Source={markup:Service {x:Type appsearch:SearchSession}}, Path=TotalCount, Converter={c:SearchResultsCountConverter}}"
+              FontSize="{markup:ScaledSize 12}"
               Style="{DynamicResource TabBarButtonStyle}"
               Visibility="{Binding Source={markup:Service {x:Type app:ISettings}}, Path=IsShowResultsCount, Converter={c:BoolToVisibilityConverter}}" />
           </Border>
@@ -114,7 +115,7 @@
       <controls:SearchBox
         x:Name="SearchBox"
         Grid.Row="{DynamicResource SearchBoxGridRow}"
-        Height="40"
+        MinHeight="40"
         Margin="{DynamicResource SearchBoxMargin}"
         SearchTerm="{Binding Source={markup:Service {x:Type appsearch:SearchState}}, Path=SearchTerm, Mode=TwoWay}"
         TabIndex="999"

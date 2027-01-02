@@ -4,6 +4,7 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
   xmlns:behaviors="clr-namespace:EverythingToolbar.Behaviors"
+  xmlns:markup="clr-namespace:EverythingToolbar.Markup"
   xmlns:properties="clr-namespace:EverythingToolbar.Properties"
   xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
   Foreground="{DynamicResource TextFillColorPrimaryBrush}"
@@ -173,24 +174,28 @@
           Margin="8 8 0 0"
           Padding="4"
           Content="{x:Static properties:Resources.AboutFAQ}"
+          FontSize="{markup:ScaledSize 14}"
           NavigateUri="https://github.com/srwi/EverythingToolbar/blob/develop/FAQ.md"
           ToolTip="https://github.com/srwi/EverythingToolbar/blob/develop/FAQ.md" />
         <ui:HyperlinkButton
           Margin="8 0 0 0"
           Padding="4"
           Content="{x:Static properties:Resources.AboutSourceCode}"
+          FontSize="{markup:ScaledSize 14}"
           NavigateUri="https://github.com/srwi/EverythingToolbar"
           ToolTip="https://github.com/srwi/EverythingToolbar" />
         <ui:HyperlinkButton
           Margin="8 0 0 0"
           Padding="4"
           Content="{x:Static properties:Resources.AboutStarOnGitHub}"
+          FontSize="{markup:ScaledSize 14}"
           NavigateUri="https://github.com/srwi/EverythingToolbar"
           ToolTip="https://github.com/srwi/EverythingToolbar" />
         <ui:HyperlinkButton
           Margin="8 0 0 0"
           Padding="4"
           Content="{x:Static properties:Resources.AboutDonation}"
+          FontSize="{markup:ScaledSize 14}"
           NavigateUri="https://github.com/srwi/EverythingToolbar#-support"
           ToolTip="https://github.com/srwi/EverythingToolbar#-support" />
       </StackPanel>

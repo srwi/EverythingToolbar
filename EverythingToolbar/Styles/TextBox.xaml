@@ -2,11 +2,13 @@
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:c="clr-namespace:EverythingToolbar.Converters"
-  xmlns:controls="clr-namespace:EverythingToolbar.Controls">
-  <Style TargetType="{x:Type TextBox}">
-    <Setter Property="MaxHeight" Value="{DynamicResource TextBoxMaxHeight}" />
+  xmlns:controls="clr-namespace:EverythingToolbar.Controls"
+  xmlns:markup="clr-namespace:EverythingToolbar.Markup"
+  xmlns:services="clr-namespace:EverythingToolbar.Services">
+  <Style x:Key="SearchTextBoxBaseStyle" TargetType="{x:Type TextBox}">
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="FontSize" Value="{Binding ActualHeight, RelativeSource={RelativeSource Self}, Converter={c:FontSizeFromHeightConverter}, FallbackValue=15.0}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="FontSize" Value="{markup:ScaledSize 15}" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Foreground" Value="{DynamicResource TextBoxWatermarkForeground}" />
     <Setter Property="Padding" Value="0 2" />
@@ -20,7 +22,7 @@
             controls:SearchBox.CornerRadiusRatio="{DynamicResource TextBoxCornerRadiusRatio}"
             Background="{DynamicResource TextBoxBackground}"
             BorderBrush="{DynamicResource TextBoxBorder}"
-            BorderThickness="1"
+            BorderThickness="{TemplateBinding BorderThickness}"
             CornerRadius="{DynamicResource TextBoxCornerRadius}">
             <Grid x:Name="TextBoxGrid">
               <Grid.ColumnDefinitions>
@@ -37,12 +39,14 @@
               <Grid
                 Grid.Column="1"
                 Margin="0 0 8 0"
-                VerticalAlignment="Center">
+                VerticalAlignment="Center"
+                UseLayoutRounding="False">
                 <TextBlock
                   x:Name="TextBoxWatermark"
                   Margin="2 0 0 0"
                   Padding="{TemplateBinding Padding}"
                   VerticalAlignment="Center"
+                  FontSize="{TemplateBinding FontSize}"
                   Foreground="{DynamicResource TextBoxWatermarkForeground}"
                   IsHitTestVisible="False"
                   Opacity="0"
@@ -65,13 +69,11 @@
           <ControlTemplate.Triggers>
             <Trigger Property="Control.IsMouseOver" Value="true">
               <Setter TargetName="TextBoxBorder" Property="Background" Value="{DynamicResource TextBoxBackgroundHover}" />
-              <Setter TargetName="TextBoxBorder" Property="BorderThickness" Value="1" />
               <Setter TargetName="TextBoxBorder" Property="BorderBrush" Value="{DynamicResource TextBoxBorderHover}" />
               <Setter TargetName="TextBoxWatermark" Property="Foreground" Value="{DynamicResource TextBoxWatermarkForegroundHover}" />
             </Trigger>
             <Trigger Property="Control.IsKeyboardFocused" Value="true">
               <Setter TargetName="TextBoxBorder" Property="Background" Value="{DynamicResource TextBoxBackgroundActive}" />
-              <Setter TargetName="TextBoxBorder" Property="BorderThickness" Value="{DynamicResource TextBoxBorderActiveThickness}" />
               <Setter TargetName="TextBoxBorder" Property="BorderBrush" Value="{DynamicResource TextBoxBorderActive}" />
               <Setter TargetName="TextBoxWatermark" Property="Foreground" Value="{DynamicResource TextBoxWatermarkForegroundActive}" />
               <Setter Property="Foreground" Value="{DynamicResource TextBoxForegroundActive}" />
@@ -83,5 +85,23 @@
         </ControlTemplate>
       </Setter.Value>
     </Setter>
+    <Style.Triggers>
+      <Trigger Property="IsKeyboardFocused" Value="True">
+        <Setter Property="BorderThickness" Value="{DynamicResource TextBoxBorderActiveThickness}" />
+      </Trigger>
+      <DataTrigger Binding="{Binding IsHeightConstrained, RelativeSource={RelativeSource AncestorType={x:Type controls:SearchBox}}}" Value="True">
+        <Setter Property="FontSize">
+          <Setter.Value>
+            <MultiBinding Converter="{c:FontSizeFromHeightConverter}" FallbackValue="15.0">
+              <Binding Path="ActualHeight" RelativeSource="{RelativeSource AncestorType={x:Type controls:SearchBox}}" />
+              <Binding Path="FontFamily.LineSpacing" RelativeSource="{RelativeSource Self}" />
+              <Binding Path="Factor" Source="{markup:Service {x:Type services:TextScaleService}}" />
+              <Binding Path="Padding" RelativeSource="{RelativeSource Self}" />
+              <Binding Path="BorderThickness" RelativeSource="{RelativeSource Self}" />
+            </MultiBinding>
+          </Setter.Value>
+        </Setter>
+      </DataTrigger>
+    </Style.Triggers>
   </Style>
 </ResourceDictionary>

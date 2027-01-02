@@ -1,4 +1,4 @@
-﻿<UserControl
+<UserControl
   x:Class="EverythingToolbar.Controls.SearchResultsView"
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -203,7 +203,7 @@
       Visibility="Collapsed">
       <TextBlock
         HorizontalAlignment="Center"
-        FontSize="15"
+        FontSize="{markup:ScaledSize 15}"
         Foreground="{DynamicResource SearchResultPath}"
         Text="{x:Static properties:Resources.EverythingNotRunning}"
         TextAlignment="Center"
@@ -266,7 +266,7 @@
         x:Name="SpinnerStatusText"
         Margin="0 12 0 0"
         HorizontalAlignment="Center"
-        FontSize="14"
+        FontSize="{markup:ScaledSize 14}"
         Foreground="{DynamicResource SearchResultPath}"
         Text="{x:Static properties:Resources.LoadingEverythingDatabase}"
         TextAlignment="Center"

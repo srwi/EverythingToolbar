@@ -79,6 +79,7 @@ namespace EverythingToolbar
             return services
                 .AddSingleton<WindowsPolicy>()
                 .AddSingleton<ThemeService>()
+                .AddSingleton<TextScaleService>()
                 .AddSingleton<StartMenuSearchInterceptor>()
                 .AddSingleton<GlobalShortcutListener>()
                 .AddSingleton<SearchWindow>()
@@ -94,7 +95,6 @@ namespace EverythingToolbar
                 .AddTransient<SearchResultsViewModel>()
                 .AddTransient<SearchResultPreviewPaneViewModel>()
                 .AddTransient<SearchBoxViewModel>()
-                .AddTransient<FilterSelectorViewModel>()
                 .AddTransient<SettingsControlViewModel>()
                 .AddTransient<SearchWindowViewModel>()
                 .AddTransient<SearchButtonViewModel>()

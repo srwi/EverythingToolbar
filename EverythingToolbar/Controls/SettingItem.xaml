@@ -2,6 +2,7 @@
   x:Class="EverythingToolbar.Controls.SettingItem"
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:markup="clr-namespace:EverythingToolbar.Markup"
   xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
   x:Name="Root">
   <Grid>
@@ -11,11 +12,11 @@
     </Grid.ColumnDefinitions>
     <StackPanel VerticalAlignment="Center">
       <ui:TextBlock
-        FontSize="14"
+        FontSize="{markup:ScaledSize 14}"
         Text="{Binding Title, ElementName=Root}"
         TextWrapping="Wrap" />
       <ui:TextBlock
-        FontSize="12"
+        FontSize="{markup:ScaledSize 12}"
         Foreground="{DynamicResource TextFillColorSecondaryBrush}"
         Text="{Binding HelpText, ElementName=Root}">
         <ui:TextBlock.Style>
@@ -32,6 +33,8 @@
     </StackPanel>
     <ContentPresenter
       Grid.Column="1"
+      MaxWidth="{markup:WidthFraction Root,
+                                      0.55}"
       Margin="16 0 0 0"
       HorizontalAlignment="Right"
       VerticalAlignment="Center"

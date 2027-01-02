@@ -1,7 +1,12 @@
-<ResourceDictionary
+﻿<ResourceDictionary
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-  xmlns:Sys="clr-namespace:System;assembly=mscorlib">
+  xmlns:Sys="clr-namespace:System;assembly=mscorlib"
+  xmlns:controls="clr-namespace:EverythingToolbar.Controls">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="../../../Styles/TextBox.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+
   <Thickness
     x:Key="TextBoxBorderActiveThickness"
     Bottom="1"
@@ -15,9 +20,13 @@
     TopLeft="15"
     TopRight="15" />
   <Sys:Double x:Key="TextBoxCornerRadiusRatio">0.5</Sys:Double>
-  <Sys:Double x:Key="TextBoxMaxHeight">32</Sys:Double>
 
-  <ResourceDictionary.MergedDictionaries>
-    <ResourceDictionary Source="../../../Styles/TextBox.xaml" />
-  </ResourceDictionary.MergedDictionaries>
+  <Style BasedOn="{StaticResource SearchTextBoxBaseStyle}" TargetType="TextBox">
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding IsHeightConstrained, RelativeSource={RelativeSource AncestorType={x:Type controls:SearchBox}}}" Value="False">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Padding" Value="0 5" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
 </ResourceDictionary>

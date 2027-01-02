@@ -12,6 +12,19 @@ namespace EverythingToolbar.Controls
 {
     public partial class SearchBox
     {
+        public static readonly DependencyProperty IsHeightConstrainedProperty = DependencyProperty.Register(
+            nameof(IsHeightConstrained),
+            typeof(bool),
+            typeof(SearchBox),
+            new PropertyMetadata(false)
+        );
+
+        public bool IsHeightConstrained
+        {
+            get => (bool)GetValue(IsHeightConstrainedProperty);
+            set => SetValue(IsHeightConstrainedProperty, value);
+        }
+
         public static readonly DependencyProperty CornerRadiusRatioProperty = DependencyProperty.RegisterAttached(
             "CornerRadiusRatio",
             typeof(double),

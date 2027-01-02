@@ -6,6 +6,7 @@
   xmlns:c="clr-namespace:EverythingToolbar.Converters"
   xmlns:controls="clr-namespace:EverythingToolbar.Controls"
   xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+  xmlns:markup="clr-namespace:EverythingToolbar.Markup"
   xmlns:properties="clr-namespace:EverythingToolbar.Properties"
   xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
   Foreground="{DynamicResource TextFillColorPrimaryBrush}"
@@ -57,6 +58,7 @@
                 <ComboBox
                   HorizontalAlignment="Right"
                   DisplayMemberPath="Key"
+                  FontSize="{markup:ScaledSize 14}"
                   ItemsSource="{Binding ItemTemplates}"
                   SelectedValue="{Binding Settings.ItemTemplate, Mode=TwoWay}"
                   SelectedValuePath="Value" />
@@ -103,6 +105,7 @@
               <ComboBox
                 HorizontalAlignment="Right"
                 DisplayMemberPath="Key"
+                FontSize="{markup:ScaledSize 14}"
                 ItemsSource="{Binding Languages}"
                 SelectedValue="{Binding SelectedLanguage, Mode=TwoWay}"
                 SelectedValuePath="Value" />
@@ -138,6 +141,7 @@
                 </Button>
                 <ComboBox
                   DisplayMemberPath="Key"
+                  FontSize="{markup:ScaledSize 14}"
                   ItemsSource="{Binding SearchWindowBackgroundOptions}"
                   SelectedValue="{Binding SearchWindowBackground, Mode=TwoWay}"
                   SelectedValuePath="Value" />
@@ -256,12 +260,12 @@
               <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <ui:TextBlock
-              FontSize="12"
+              FontSize="{markup:ScaledSize 12}"
               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
               Text="{x:Static properties:Resources.ColorPickerAlpha}" />
             <ui:TextBlock
               Grid.Column="1"
-              FontSize="12"
+              FontSize="{markup:ScaledSize 12}"
               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
               Text="{Binding CustomColorAlpha}" />
             <Slider
@@ -284,12 +288,12 @@
               <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <ui:TextBlock
-              FontSize="12"
+              FontSize="{markup:ScaledSize 12}"
               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
               Text="{x:Static properties:Resources.ColorPickerBrightness}" />
             <ui:TextBlock
               Grid.Column="1"
-              FontSize="12"
+              FontSize="{markup:ScaledSize 12}"
               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
               Text="{Binding CustomColorBrightness}" />
             <Slider

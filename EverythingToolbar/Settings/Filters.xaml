@@ -5,6 +5,7 @@
   xmlns:b="clr-namespace:EverythingToolbar.Behaviors"
   xmlns:controls="clr-namespace:EverythingToolbar.Controls"
   xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+  xmlns:markup="clr-namespace:EverythingToolbar.Markup"
   xmlns:properties="clr-namespace:EverythingToolbar.Properties"
   xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
   Foreground="{DynamicResource TextFillColorPrimaryBrush}"
@@ -131,6 +132,7 @@
           <controls:SettingItem.SettingContent>
             <ui:NumberBox
               Width="120"
+              FontSize="{markup:ScaledSize 14}"
               Minimum="0"
               Value="{Binding Settings.MaxTabItems, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
           </controls:SettingItem.SettingContent>

@@ -7,6 +7,7 @@
   xmlns:controls="clr-namespace:EverythingToolbar.Controls;assembly=EverythingToolbar"
   xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
   xmlns:lprops="clr-namespace:EverythingToolbar.Launcher.Properties"
+  xmlns:markup="clr-namespace:EverythingToolbar.Markup;assembly=EverythingToolbar"
   xmlns:properties="clr-namespace:EverythingToolbar.Properties;assembly=EverythingToolbar"
   xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
   Foreground="{DynamicResource TextFillColorPrimaryBrush}"
@@ -105,6 +106,7 @@
                 <ComboBox
                   MinWidth="150"
                   HorizontalAlignment="Right"
+                  FontSize="{markup:ScaledSize 14}"
                   IsEnabled="{Binding IsTaskbarIconPinned}"
                   ItemTemplate="{StaticResource IconItemTemplate}"
                   ItemsSource="{Binding IconItems}"
@@ -164,6 +166,7 @@
               <ComboBox
                 HorizontalAlignment="Right"
                 DisplayMemberPath="Key"
+                FontSize="{markup:ScaledSize 14}"
                 IsEnabled="{Binding Settings.TaskbarWindowEnabled}"
                 ItemsSource="{Binding TaskbarWindowAlignmentOptions}"
                 SelectedValue="{Binding SelectedTaskbarWindowAlignment, Mode=TwoWay}"

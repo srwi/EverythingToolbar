@@ -1,4 +1,7 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+﻿<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:markup="clr-namespace:EverythingToolbar.Markup">
   <Style TargetType="{x:Type TabItem}">
     <Setter Property="SnapsToDevicePixels" Value="True" />
     <Setter Property="Template">
@@ -6,7 +9,7 @@
         <ControlTemplate TargetType="{x:Type TabItem}">
           <Border
             x:Name="Border"
-            Height="32"
+            MinHeight="32"
             Margin="0 0 4 0"
             Padding="14 0"
             Background="{DynamicResource TabBackground}"
@@ -28,7 +31,7 @@
                 x:Name="ContentSite"
                 Margin="0 0 0 2"
                 VerticalAlignment="Center"
-                FontSize="10pt"
+                FontSize="{markup:ScaledSize 10pt}"
                 Foreground="{DynamicResource TabForeground}"
                 Text="{Binding Name}" />
             </StackPanel>

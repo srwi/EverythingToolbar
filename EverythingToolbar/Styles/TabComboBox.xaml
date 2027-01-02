@@ -1,4 +1,4 @@
-﻿<ResourceDictionary
+<ResourceDictionary
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:markup="clr-namespace:EverythingToolbar.Markup"
@@ -24,7 +24,7 @@
                 <TextBlock
                   Name="ContentSite"
                   Margin="16 14 7 14"
-                  FontSize="10pt"
+                  FontSize="{markup:ScaledSize 10pt}"
                   FontWeight="Medium"
                   Foreground="{DynamicResource TabForegroundActive}"
                   IsHitTestVisible="False"
@@ -80,12 +80,12 @@
               Background="{DynamicResource AccentColor}" />
           </StackPanel>
           <ControlTemplate.Triggers>
-            <DataTrigger Binding="{Binding ElementName=ComboBox, Path=SelectedItem}" Value="{x:Null}">
+            <Trigger Property="SelectedItem" Value="{x:Null}">
               <Setter TargetName="ContentSite" Property="Text" Value="{x:Static properties:Resources.UserFilterPlaceholder}" />
               <Setter TargetName="ContentSite" Property="TextBlock.Foreground" Value="{DynamicResource TabForeground}" />
               <Setter TargetName="ContentSite" Property="TextBlock.FontWeight" Value="Normal" />
               <Setter TargetName="SelectedIndicator" Property="Background" Value="Transparent" />
-            </DataTrigger>
+            </Trigger>
             <DataTrigger Binding="{Binding HasItems, RelativeSource={RelativeSource Self}}" Value="False">
               <Setter Property="Visibility" Value="Hidden" />
             </DataTrigger>
@@ -122,7 +122,7 @@
   </Style>
 
   <Style TargetType="{x:Type ComboBoxItem}">
-    <Setter Property="FontSize" Value="10pt" />
+    <Setter Property="FontSize" Value="{markup:ScaledSize 10pt}" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type ComboBoxItem}">

@@ -26,7 +26,7 @@
       <Setter Property="BorderThickness" Value="1 1 1 3" />
       <Setter Property="Padding" Value="4 2" />
       <Setter Property="Margin" Value="3 2" />
-      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontSize" Value="{markup:ScaledSize 13}" />
       <Setter Property="MinWidth" Value="24" />
       <Setter Property="IsHitTestVisible" Value="False" />
       <Setter Property="Focusable" Value="False" />
@@ -73,6 +73,7 @@
             <ui:TextBox
               Width="150"
               HorizontalAlignment="Right"
+              FontSize="{markup:ScaledSize 14}"
               GotKeyboardFocus="OnGotKeyboardFocus"
               Loaded="OnShortcutTextBoxLoaded"
               LostKeyboardFocus="OnLostKeyboardFocus" />
@@ -89,14 +90,15 @@
           <controls:SettingItem.SettingContent>
             <ComboBox
               MinWidth="150"
+              FontSize="{markup:ScaledSize 14}"
               SelectedValue="{Binding Source={markup:Service {x:Type app:ISettings}}, Path=ShortcutOpensOnPrimaryMonitor, Mode=TwoWay}"
               SelectedValuePath="Tag">
-              <ComboBoxItem Content="{x:Static properties:Resources.SettingsShortcutMonitorPrimary}">
+              <ComboBoxItem Content="{x:Static properties:Resources.SettingsShortcutMonitorPrimary}" FontSize="{markup:ScaledSize 14}">
                 <ComboBoxItem.Tag>
                   <sys:Boolean>True</sys:Boolean>
                 </ComboBoxItem.Tag>
               </ComboBoxItem>
-              <ComboBoxItem Content="{x:Static properties:Resources.SettingsShortcutMonitorCursor}">
+              <ComboBoxItem Content="{x:Static properties:Resources.SettingsShortcutMonitorCursor}" FontSize="{markup:ScaledSize 14}">
                 <ComboBoxItem.Tag>
                   <sys:Boolean>False</sys:Boolean>
                 </ComboBoxItem.Tag>

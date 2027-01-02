@@ -1,48 +1,41 @@
 using System;
 using System.Globalization;
+using System.Windows;
 using System.Windows.Data;
 using System.Windows.Markup;
 
 namespace EverythingToolbar.Converters
 {
-    public class FontSizeFromHeightConverter : MarkupExtension, IValueConverter
+    public class FontSizeFromHeightConverter : MarkupExtension, IMultiValueConverter
     {
-        public static readonly FontSizeFromHeightConverter Instance = new();
-
         private const double BaseHeight = 32.0;
-        private const double DefaultBaseFontSize = 15.0;
+        private const double BaseFontSize = 15.0;
         private const double ScaleRate = 0.25; // 1 DIP font reduction per 4 DIP height reduction
 
-        public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+        public object Convert(object[] values, Type targetType, object? parameter, CultureInfo culture)
         {
-            double baseFontSize = DefaultBaseFontSize;
-            if (parameter is double d)
-                baseFontSize = d;
-            else if (
-                parameter is string s
-                && double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed)
+            if (values[0] is not double height || !double.IsFinite(height) || height <= 0)
+                return BaseFontSize;
+
+            double baseSize = Math.Clamp(Math.Round(BaseFontSize - (BaseHeight - height) * ScaleRate, 1), 12, 15);
+            if (
+                values[2] is not double factor
+                || factor <= 1
+                || values[1] is not double lineSpacing
+                || lineSpacing <= 0
+                || values[3] is not Thickness padding
+                || values[4] is not Thickness border
             )
-                baseFontSize = parsed;
+                return baseSize;
 
-            double minFontSize = Math.Max(baseFontSize - 3.0, 9.0);
-            double maxFontSize = baseFontSize;
-
-            if (value is double height && !double.IsInfinity(height) && !double.IsNaN(height) && height > 0)
-            {
-                if (height >= BaseHeight)
-                    return maxFontSize;
-
-                double calculated = baseFontSize - (BaseHeight - height) * ScaleRate;
-                return Math.Clamp(Math.Round(calculated, 1), minFontSize, maxFontSize);
-            }
-
-            return baseFontSize;
+            // The shell fixes the taskbar height. Leave room for the text box border and padding.
+            double contentHeight = height - padding.Top - padding.Bottom - border.Top - border.Bottom;
+            double available = Math.Max(baseSize, contentHeight / lineSpacing);
+            return Math.Min(baseSize * factor, available);
         }
 
-        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
+        public object[] ConvertBack(object value, Type[] targetTypes, object? parameter, CultureInfo culture) =>
             throw new NotSupportedException("This converter cannot be used in two-way binding.");
-        }
 
         public override object ProvideValue(IServiceProvider serviceProvider) => this;
     }

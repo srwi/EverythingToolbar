@@ -4,6 +4,7 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:b="clr-namespace:EverythingToolbar.Behaviors"
   xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+  xmlns:markup="clr-namespace:EverythingToolbar.Markup"
   xmlns:properties="clr-namespace:EverythingToolbar.Properties"
   xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
   Foreground="{DynamicResource TextFillColorPrimaryBrush}"
@@ -66,7 +67,10 @@
         BorderBrush="{ui:ThemeResource CardStrokeColorDefaultBrush}"
         BorderThickness="1 1 1 0"
         CornerRadius="8, 8, 0, 0">
-        <CheckBox Name="AutoApplyCustomActionsCheckbox" Content="{x:Static properties:Resources.CustomActionsAutoApply}" />
+        <CheckBox
+          Name="AutoApplyCustomActionsCheckbox"
+          Content="{x:Static properties:Resources.CustomActionsAutoApply}"
+          FontSize="{markup:ScaledSize 14}" />
       </Border>
       <Border
         Padding="16"
@@ -94,6 +98,7 @@
             AutoGenerateColumns="False"
             CanUserAddRows="False"
             CanUserSortColumns="False"
+            FontSize="{markup:ScaledSize 14}"
             HorizontalScrollBarVisibility="Disabled"
             RowBackground="{ui:ThemeResource CardBackgroundFillColorDefaultBrush}"
             SelectionChanged="OnGridSelectionChanged">
@@ -107,7 +112,7 @@
                     <Style.Triggers>
                       <DataTrigger Binding="{Binding Name}" Value="">
                         <Setter Property="Background" Value="{DynamicResource ErrorBackgroundBrush}" />
-                        <Setter Property="Height" Value="37" />
+                        <Setter Property="MinHeight" Value="37" />
                       </DataTrigger>
                     </Style.Triggers>
                   </Style>
@@ -120,6 +125,7 @@
                       Background="Transparent"
                       BorderThickness="0"
                       DisplayMemberPath="Key"
+                      FontSize="{markup:ScaledSize 14}"
                       IsEditable="False"
                       ItemsSource="{Binding FileTypeOptions, RelativeSource={RelativeSource AncestorType={x:Type Page}}}"
                       SelectedValue="{Binding Type, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -136,7 +142,7 @@
                     <Style.Triggers>
                       <DataTrigger Binding="{Binding ExpressionValid}" Value="False">
                         <Setter Property="Background" Value="{DynamicResource ErrorBackgroundBrush}" />
-                        <Setter Property="Height" Value="37" />
+                        <Setter Property="MinHeight" Value="37" />
                         <Setter Property="Padding" Value="0 8 0 0" />
                       </DataTrigger>
                     </Style.Triggers>
@@ -146,6 +152,7 @@
               <DataGridTextColumn
                 Width="2*"
                 Binding="{Binding Command}"
+                FontSize="{markup:ScaledSize 14}"
                 Header="{x:Static properties:Resources.CustomActionsCommand}" />
             </ui:DataGrid.Columns>
           </ui:DataGrid>
@@ -185,6 +192,7 @@
             Grid.ColumnSpan="2"
             HorizontalAlignment="Stretch"
             VerticalAlignment="Stretch"
+            FontSize="{markup:ScaledSize 14}"
             IsClosable="False"
             IsOpen="True"
             Message="{x:Static properties:Resources.CustomActionsHelpText}" />

@@ -19,11 +19,13 @@
     <TextBox
       Name="KeyboardFocusCapture"
       IsHitTestVisible="False"
-      Opacity="0" />
+      Opacity="0"
+      Style="{x:Null}" />
 
     <controls:SearchBox
       x:Name="SearchBox"
       GotKeyboardFocus="OnSearchBoxGotKeyboardFocus"
+      IsHeightConstrained="True"
       LostKeyboardFocus="OnSearchBoxLostKeyboardFocus"
       SearchTerm="{Binding Source={markup:Service {x:Type appsearch:SearchState}}, Path=SearchTerm, Mode=TwoWay}"
       Visibility="{Binding Path=IsIconOnly, RelativeSource={RelativeSource AncestorType={x:Type controls:ToolbarControl}}, Converter={converters:InvertedBoolToVisibilityConverter}}" />

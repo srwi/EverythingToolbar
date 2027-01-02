@@ -1,6 +1,5 @@
 ﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EverythingToolbar.Core.Data;
 
@@ -12,19 +11,9 @@ namespace EverythingToolbar.App.Services
         private readonly EverythingFilterProvider _everythingLoader;
         private readonly ISettings _settings;
 
-        // Cached so repeated reads return the same instances; invalidated (nulled) whenever an input
-        // changes, via NotifyFilterCollectionsChanged. Previously every get allocated a fresh collection.
         private ObservableCollection<Filter>? _filters;
-        private ObservableCollection<Filter>? _visibleFilters;
-        private ObservableCollection<Filter>? _overflowFilters;
 
         public ObservableCollection<Filter> Filters => _filters ??= BuildFilters();
-
-        public ObservableCollection<Filter> VisibleFilters =>
-            _visibleFilters ??= new ObservableCollection<Filter>(Filters.Take(_settings.MaxTabItems));
-
-        public ObservableCollection<Filter> OverflowFilters =>
-            _overflowFilters ??= new ObservableCollection<Filter>(Filters.Skip(_settings.MaxTabItems));
 
         private ObservableCollection<Filter> BuildFilters()
         {
@@ -55,47 +44,26 @@ namespace EverythingToolbar.App.Services
             _settings = settings;
 
             _settings.PropertyChanged += OnSettingsChanged;
-            _everythingLoader.PropertyChanged += OnEverythingFiltersChanged;
-            _defaultLoader.PropertyChanged += OnDefaultFiltersChanged;
+            _everythingLoader.PropertyChanged += OnFiltersChanged;
+            _defaultLoader.PropertyChanged += OnFiltersChanged;
         }
 
-        private void OnDefaultFiltersChanged(object? sender, PropertyChangedEventArgs e)
+        private void OnFiltersChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == nameof(DefaultFilterProvider.Filters))
-            {
-                NotifyFilterCollectionsChanged();
-            }
-        }
-
-        private void OnEverythingFiltersChanged(object? sender, PropertyChangedEventArgs e)
-        {
-            if (e.PropertyName == nameof(EverythingFilterProvider.Filters))
-            {
-                NotifyFilterCollectionsChanged();
-            }
+            if (e.PropertyName == nameof(Filters))
+                InvalidateFilters();
         }
 
         private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
         {
-            switch (e.PropertyName)
-            {
-                case nameof(ISettings.IsRegExEnabled):
-                case nameof(ISettings.IsImportFilters):
-                case nameof(ISettings.MaxTabItems):
-                    NotifyFilterCollectionsChanged();
-                    break;
-            }
+            if (e.PropertyName is nameof(ISettings.IsRegExEnabled) or nameof(ISettings.IsImportFilters))
+                InvalidateFilters();
         }
 
-        private void NotifyFilterCollectionsChanged()
+        private void InvalidateFilters()
         {
             _filters = null;
-            _visibleFilters = null;
-            _overflowFilters = null;
-
             OnPropertyChanged(nameof(Filters));
-            OnPropertyChanged(nameof(VisibleFilters));
-            OnPropertyChanged(nameof(OverflowFilters));
         }
 
         public Filter GetInitialFilter()

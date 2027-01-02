@@ -75,6 +75,13 @@ namespace EverythingToolbar.Services
             public required WeakReference<FrameworkElement> Root { get; init; }
             public ThemedSurface Surface { get; init; }
             public List<ResourceDictionary> AddedDictionaries { get; } = new();
+
+            public void RemoveDictionaries(FrameworkElement root)
+            {
+                foreach (ResourceDictionary dictionary in AddedDictionaries)
+                    root.Resources.MergedDictionaries.Remove(dictionary);
+                AddedDictionaries.Clear();
+            }
         }
 
         private readonly ISettings _settings;
@@ -170,8 +177,13 @@ namespace EverythingToolbar.Services
         {
             for (var i = _registrations.Count - 1; i >= 0; i--)
             {
-                if (!_registrations[i].Root.TryGetTarget(out var target) || ReferenceEquals(target, root))
+                Registration registration = _registrations[i];
+                if (!registration.Root.TryGetTarget(out var target) || ReferenceEquals(target, root))
+                {
+                    if (target != null)
+                        registration.RemoveDictionaries(target);
                     _registrations.RemoveAt(i);
+                }
             }
         }
 
@@ -237,10 +249,13 @@ namespace EverythingToolbar.Services
             if (!registration.Root.TryGetTarget(out var root))
                 return;
 
+            registration.RemoveDictionaries(root);
             switch (registration.Surface)
             {
                 case ThemedSurface.AppWindow:
                     ApplicationThemeManager.Apply(root);
+                    // Keep typography after WPF UI's resources on both windows and navigated pages.
+                    AddResource(registration, root, "Styles/SettingsTypography.xaml");
                     break;
                 case ThemedSurface.TaskbarSurface:
                     ApplyCustomLayers(registration, root, systemTheme);
@@ -250,10 +265,6 @@ namespace EverythingToolbar.Services
 
         private void ApplyCustomLayers(Registration registration, FrameworkElement root, Theme systemTheme)
         {
-            foreach (var dict in registration.AddedDictionaries)
-                root.Resources.MergedDictionaries.Remove(dict);
-            registration.AddedDictionaries.Clear();
-
             var profile = _windowsPolicy.GetEffectiveWindowsVersion() >= WindowsVersion.Windows11 ? "Win11" : "Win10";
 
             AddWpfUiBase(registration, root, systemTheme);
