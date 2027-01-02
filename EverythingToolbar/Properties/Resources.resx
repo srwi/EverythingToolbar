@@ -493,7 +493,7 @@
     <value>Monitor with mouse cursor</value>
   </data>
   <data name="SettingsShortcutMonitorHelp" xml:space="preserve">
-    <value>Choose where the keyboard shortcut opens search when using the standalone Launcher icon.</value>
+    <value>Choose where the keyboard shortcut opens search when using the Launcher.</value>
   </data>
   <data name="SettingsShortcutMonitorPrimary" xml:space="preserve">
     <value>Primary monitor</value>

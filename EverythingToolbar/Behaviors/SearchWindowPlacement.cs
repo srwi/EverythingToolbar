@@ -341,10 +341,7 @@ namespace EverythingToolbar.Behaviors
                 MONITOR_FROM_FLAGS.MONITOR_DEFAULTTONEAREST
             );
 
-            IntPtr hwnd = IntPtr.Zero;
-            while (
-                (hwnd = NativeMethods.FindWindowEx(IntPtr.Zero, hwnd, "Shell_SecondaryTrayWnd", null)) != IntPtr.Zero
-            )
+            foreach (var hwnd in NativeMethods.FindSecondaryTaskbarHandles())
             {
                 if (PInvoke.MonitorFromWindow((HWND)hwnd, MONITOR_FROM_FLAGS.MONITOR_DEFAULTTONEAREST) == targetMonitor)
                     return (HWND)hwnd;

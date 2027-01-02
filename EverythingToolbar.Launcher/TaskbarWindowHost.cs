@@ -1,5 +1,7 @@
 using System;
-using System.Windows.Interop;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows.Forms;
 using System.Windows.Threading;
 using NLog;
 
@@ -16,9 +18,9 @@ namespace EverythingToolbar.Launcher
         private const int AttachRetryCount = 5;
         private static readonly TimeSpan AttachRetryInterval = TimeSpan.FromSeconds(2);
 
-        private TaskbarWindow? _taskbarWindow;
-        private bool _closingTaskbarWindowIntentionally;
-        private int _attachRetriesLeft = AttachRetryCount;
+        private readonly Dictionary<IntPtr, TaskbarWindow> _windows = [];
+        private readonly DispatcherTimer _refreshTimer = new() { Interval = AttachRetryInterval };
+        private int _attachRetriesLeft;
 
         public TaskbarWindowHost(
             WindowsPolicy windowsPolicy,
@@ -31,9 +33,11 @@ namespace EverythingToolbar.Launcher
             _settings = settings;
             _controller = controller;
             _searchHost = searchHost;
+            _refreshTimer.Tick += (_, _) => Refresh();
+            _controller.ShortcutInvoked += SelectShortcutTarget;
         }
 
-        public bool IsRunning => _taskbarWindow != null;
+        public bool IsRunning => _windows.Count != 0;
 
         // Raised once the taskbar window is known not to be coming up, so that callers can fall back.
         // Until then a missing taskbar window means nothing: the taskbar may simply be mid-build.
@@ -41,110 +45,116 @@ namespace EverythingToolbar.Launcher
 
         public void Create()
         {
-            if (!_windowsPolicy.IsTaskbarWindowActive() || _taskbarWindow != null)
-                return;
-
-            if (!_windowsPolicy.CanEnableTaskbarWindow())
-            {
-                Logger.Info("Taskbar does not currently host a search box; falling back to the pinned icon.");
-                Close();
-                ScheduleAttachRetry();
-                return;
-            }
-
-            _taskbarWindow = new TaskbarWindow(_windowsPolicy, _settings);
-            _taskbarWindow.Closed += OnTaskbarWindowClosed;
-
-            new WindowInteropHelper(_taskbarWindow).EnsureHandle();
-            if (!_taskbarWindow.IsAttachedToTaskbar)
-            {
-                Logger.Warn("Taskbar window could not attach to the taskbar.");
-                Close();
-                ScheduleAttachRetry();
-                return;
-            }
-
-            _taskbarWindow.Show();
-            _controller.SetIconMode(false);
-            _searchHost.SetPlacementTarget(_taskbarWindow.PlacementTarget);
-
             _attachRetriesLeft = AttachRetryCount;
+            Refresh();
         }
 
-        public void Close()
-        {
-            if (_taskbarWindow != null)
-            {
-                _closingTaskbarWindowIntentionally = true;
-                try
-                {
-                    _taskbarWindow.Closed -= OnTaskbarWindowClosed;
-                    _taskbarWindow.Close();
-                }
-                catch
-                {
-                    // Window may already be destroyed (e.g. explorer restarted); ignore.
-                }
-                finally
-                {
-                    _taskbarWindow = null;
-                    _closingTaskbarWindowIntentionally = false;
-                }
-            }
-
-            _controller.SetIconMode(true);
-            _searchHost.SetPlacementTarget(null);
-        }
-
-        public void HandleExplorerRestart()
+        public void ScheduleRefresh()
         {
             if (!_windowsPolicy.IsTaskbarWindowActive())
                 return;
 
+            // Explorer may still be rebuilding the secondary taskbars when Windows broadcasts the change.
             _attachRetriesLeft = AttachRetryCount;
-
-            // Delay so the new taskbar's UIA tree (Widgets button / tray) is ready for positioning.
-            var timer = new DispatcherTimer { Interval = AttachRetryInterval };
-            timer.Tick += (_, _) =>
-            {
-                timer.Stop();
-                Close();
-                Create();
-            };
-            timer.Start();
+            _refreshTimer.Start();
         }
 
-        // A taskbar that is mid-build looks unsupported or refuses the attach, and at logon the toolbar
-        // can easily win the race against explorer. TaskbarCreated only helps when it arrives after we
-        // started listening, so give the taskbar a few seconds to appear before settling for the icon.
-        private void ScheduleAttachRetry()
+        private void Refresh()
         {
-            if (_attachRetriesLeft <= 0)
+            _refreshTimer.Stop();
+            if (!_windowsPolicy.IsTaskbarWindowActive())
+                return;
+
+            var primary = NativeMethods.FindTaskbarHandle();
+            HashSet<IntPtr> handles = [];
+            if (primary != IntPtr.Zero && _windowsPolicy.CanEnableTaskbarWindow())
+            {
+                handles.Add(primary);
+                handles.UnionWith(NativeMethods.FindSecondaryTaskbarHandles());
+            }
+
+            foreach (var window in _windows.Values.ToArray())
+            {
+                if (!handles.Contains(window.TaskbarHandle) || !window.IsAttachedToTaskbar)
+                    Remove(window);
+                else if (_attachRetriesLeft == AttachRetryCount)
+                    window.RefreshLayout();
+            }
+
+            foreach (var handle in handles)
+            {
+                if (!_windows.ContainsKey(handle))
+                    Attach(handle);
+            }
+
+            if (_searchHost.ActiveTaskbarWindow == null)
+                _searchHost.SetTaskbarWindow(_windows.GetValueOrDefault(primary) ?? _windows.Values.FirstOrDefault());
+
+            // Explorer may create secondary taskbars after all currently visible taskbars have attached.
+            if (_attachRetriesLeft-- > 0)
+                _refreshTimer.Start();
+            else if (!IsRunning)
             {
                 Logger.Info("Giving up on the taskbar search box; the pinned icon stays the way in.");
                 AttachAbandoned?.Invoke();
-                return;
             }
-
-            _attachRetriesLeft--;
-
-            var timer = new DispatcherTimer { Interval = AttachRetryInterval };
-            timer.Tick += (_, _) =>
-            {
-                timer.Stop();
-                Create();
-            };
-            timer.Start();
         }
 
-        private void OnTaskbarWindowClosed(object? sender, EventArgs e)
+        private void Attach(IntPtr handle)
         {
-            if (_closingTaskbarWindowIntentionally)
+            var window = TaskbarWindow.TryCreate(_windowsPolicy, _settings, handle);
+            if (window == null)
                 return;
 
-            _taskbarWindow = null;
-            _controller.SetIconMode(true);
-            _searchHost.SetPlacementTarget(null);
+            _windows.Add(handle, window);
+            window.ActivationRequested += _searchHost.SetTaskbarWindow;
+            window.Closed += OnClosed;
+        }
+
+        private void SelectShortcutTarget()
+        {
+            if (!IsRunning)
+                return;
+
+            var primary = NativeMethods.FindTaskbarHandle();
+            var target = _settings.ShortcutOpensOnPrimaryMonitor
+                ? Screen.PrimaryScreen
+                : Screen.FromPoint(Cursor.Position);
+            var available = _windows.Values.Where(window => window.IsPositioned && window.IsAttachedToTaskbar);
+            _searchHost.SetTaskbarWindow(
+                available.FirstOrDefault(window => Screen.FromHandle(window.TaskbarHandle).Equals(target))
+                    ?? available.FirstOrDefault(window => window.TaskbarHandle == primary)
+                    ?? available.FirstOrDefault()
+            );
+        }
+
+        public void Close()
+        {
+            _refreshTimer.Stop();
+            foreach (var window in _windows.Values.ToArray())
+                Remove(window);
+        }
+
+        private void OnClosed(object? sender, EventArgs e)
+        {
+            if (sender is TaskbarWindow window)
+            {
+                Remove(window);
+                ScheduleRefresh();
+            }
+        }
+
+        private void Remove(TaskbarWindow window)
+        {
+            _windows.Remove(window.TaskbarHandle);
+            window.ActivationRequested -= _searchHost.SetTaskbarWindow;
+            window.Closed -= OnClosed;
+            if (_searchHost.ActiveTaskbarWindow == window)
+            {
+                _searchHost.SetTaskbarWindow(null);
+                _controller.Hide();
+            }
+            window.Dispose();
         }
     }
 }

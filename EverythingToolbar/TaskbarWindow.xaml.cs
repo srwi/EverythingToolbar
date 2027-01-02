@@ -14,16 +14,16 @@ using Windows.Win32.UI.WindowsAndMessaging;
 
 namespace EverythingToolbar
 {
-    public partial class TaskbarWindow
+    public partial class TaskbarWindow : IDisposable
     {
         private static readonly ILogger Logger = ToolbarLogger.GetLogger<TaskbarWindow>();
         private readonly ISettings _settings;
         private readonly WindowsPolicy _windowsPolicy;
 
+        private readonly IntPtr _taskbarHandle;
         private HWND _handle;
-        private IntPtr _taskbarHandle;
+        private bool _disposed;
         private TaskbarWindowAnimator? _animator;
-        private TaskbarComMessageFilter? _comMessageFilter;
 
         private WINEVENTPROC? _taskbarEventCallback;
         private HWINEVENTHOOK _taskbarLocationHook;
@@ -73,16 +73,47 @@ namespace EverythingToolbar
         // measurement would read the old geometry. Keep re-measuring for this long instead.
         private static readonly TimeSpan TaskbarSettleWindow = TimeSpan.FromMilliseconds(1200);
 
-        public FrameworkElement PlacementTarget => ToolbarControl;
+        public bool IsAttachedToTaskbar => !_handle.IsNull && PInvoke.GetParent(_handle) == (HWND)_taskbarHandle;
 
-        public bool IsAttachedToTaskbar { get; private set; }
+        public IntPtr TaskbarHandle => _taskbarHandle;
+        public bool IsPositioned => _animator?.Target != null;
+        public event Action<TaskbarWindow>? ActivationRequested;
 
-        public TaskbarWindow(WindowsPolicy windowsPolicy, ISettings settings)
+        internal void RequestActivation() => ActivationRequested?.Invoke(this);
+
+        public static TaskbarWindow? TryCreate(WindowsPolicy windowsPolicy, ISettings settings, IntPtr taskbarHandle)
+        {
+            TaskbarWindow? window = null;
+            try
+            {
+                window = new TaskbarWindow(windowsPolicy, settings, taskbarHandle);
+                new WindowInteropHelper(window).EnsureHandle();
+                if (window.IsAttachedToTaskbar)
+                {
+                    window.Show();
+                    return window;
+                }
+                Logger.Warn("Could not attach search box to taskbar {Handle}", taskbarHandle);
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn(ex, "Failed to show search box on taskbar {Handle}", taskbarHandle);
+            }
+
+            window?.Dispose();
+            return null;
+        }
+
+        private TaskbarWindow(WindowsPolicy windowsPolicy, ISettings settings, IntPtr taskbarHandle)
         {
             _windowsPolicy = windowsPolicy;
             _settings = settings;
+            _taskbarHandle = taskbarHandle;
 
             InitializeComponent();
+            ShowActivated = false;
+            ToolbarControl.SetActiveToolbar(false);
+            ToolbarControl.TaskbarWindow = this;
 
             _repositionTimer = new DispatcherTimer
             {
@@ -92,7 +123,6 @@ namespace EverythingToolbar
 
             Loaded += OnLoaded;
             _settings.PropertyChanged += OnSettingsChanged;
-            Microsoft.Win32.SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
         }
 
         protected override void OnSourceInitialized(EventArgs e)
@@ -103,30 +133,61 @@ namespace EverythingToolbar
             _animator = new TaskbarWindowAnimator(_handle, () => _windowsPolicy.IsEffectiveAnimationsDisabled);
 
             SetupAsTaskbarChild();
-            _comMessageFilter = new TaskbarComMessageFilter(_handle);
+            if (IsAttachedToTaskbar)
+                TaskbarComMessageFilter.Register(_handle);
+        }
+
+        public void Dispose()
+        {
+            if (_disposed)
+                return;
+
+            Detach();
+            try
+            {
+                Close();
+            }
+            catch (Exception ex)
+            {
+                Logger.Debug(ex, "Taskbar window may already have been destroyed by Explorer");
+            }
         }
 
         protected override void OnClosed(EventArgs e)
         {
+            Detach();
+            base.OnClosed(e);
+        }
+
+        // Explorer can destroy its child HWND without WPF ever raising Closed.
+        private void Detach()
+        {
+            if (_disposed)
+                return;
+            _disposed = true;
+            _settings.PropertyChanged -= OnSettingsChanged;
+            _repositionTimer.Stop();
+            _animator?.StopAnimation();
+            UnhookTaskbarEvents();
+            if (_handle.IsNull)
+                return;
+
             try
             {
-                _comMessageFilter?.Dispose();
+                TaskbarComMessageFilter.Unregister(_handle);
             }
             catch (Exception error)
             {
                 Logger.Error(error, "Could not restore the OLE message filter");
             }
-            _repositionTimer.Stop();
-            _animator?.StopAnimation();
-            UnhookTaskbarEvents();
-            _settings.PropertyChanged -= OnSettingsChanged;
-            Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
-            base.OnClosed(e);
+            _handle = HWND.Null;
         }
 
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
-            UpdatePosition();
+            // Do not cover the Start button while waiting for the first usable layout.
+            _animator?.Hide();
+            RefreshLayout();
         }
 
         private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
@@ -137,17 +198,12 @@ namespace EverythingToolbar
             }
         }
 
-        private void OnDisplaySettingsChanged(object? sender, EventArgs e)
+        public void RefreshLayout()
         {
-            // SystemEvents raises on a worker thread; marshal back to the UI thread.
-            // Reset the cached taskbar handle so a stale one is re-resolved after the change.
-            Dispatcher.BeginInvoke(() =>
-            {
-                _taskbarHandle = IntPtr.Zero;
-                _lastTrayLeft = null;
-                _lastGapLeft = null;
-                UpdatePosition();
-            });
+            _lastTrayLeft = null;
+            _lastGapLeft = null;
+            _refreshLayoutElements = true;
+            RestartRepositionTimer();
         }
 
         private void SetupAsTaskbarChild()
@@ -156,13 +212,6 @@ namespace EverythingToolbar
             {
                 if (_handle.IsNull)
                     return;
-
-                _taskbarHandle = NativeMethods.FindTaskbarHandle();
-                if (_taskbarHandle == IntPtr.Zero)
-                {
-                    Logger.Warn("Could not find taskbar handle");
-                    return;
-                }
 
                 var style = (WINDOW_STYLE)PInvoke.GetWindowLong(_handle, WINDOW_LONG_PTR_INDEX.GWL_STYLE);
                 style = (style & ~WINDOW_STYLE.WS_POPUP) | WINDOW_STYLE.WS_CHILD;
@@ -173,7 +222,8 @@ namespace EverythingToolbar
                 PInvoke.SetWindowLong(_handle, WINDOW_LONG_PTR_INDEX.GWL_EXSTYLE, (int)exStyle);
 
                 PInvoke.SetParent(_handle, (HWND)_taskbarHandle);
-                IsAttachedToTaskbar = true;
+                if (!IsAttachedToTaskbar)
+                    return;
 
                 HookTaskbarEvents();
                 HookWindowEvents();
@@ -406,17 +456,8 @@ namespace EverythingToolbar
             if (!IsLoaded || _handle.IsNull || !_settings.TaskbarWindowEnabled)
                 return;
 
-            if (_taskbarHandle == IntPtr.Zero)
-                _taskbarHandle = NativeMethods.FindTaskbarHandle();
-
-            if (_taskbarHandle == IntPtr.Zero)
-            {
-                Logger.Warn("Could not find taskbar handle");
+            if (!IsAttachedToTaskbar)
                 return;
-            }
-
-            if (PInvoke.GetParent(_handle) != (HWND)_taskbarHandle)
-                PInvoke.SetParent(_handle, (HWND)_taskbarHandle);
 
             if (!TryGetVisibleTaskbarRect(_taskbarHandle, out var taskbarRect))
             {
@@ -458,7 +499,7 @@ namespace EverythingToolbar
         private void ApplyMeasuredLayout(IntPtr taskbarHandle, TaskbarLayout? measured)
         {
             // Drop the result if the box went away meanwhile.
-            if (!IsLoaded)
+            if (!IsLoaded || !IsAttachedToTaskbar)
                 return;
 
             // Re-check until the taskbar has finished moving; a new burst of events pushes the deadline.

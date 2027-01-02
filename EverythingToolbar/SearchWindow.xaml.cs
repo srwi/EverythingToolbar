@@ -22,7 +22,7 @@ namespace EverythingToolbar
         PreferPrimaryMonitor,
     }
 
-    public sealed record ShowOptions(bool Activate, SearchWindowPlacementMode Placement);
+    public sealed record ShowOptions(bool Activate, SearchWindowPlacementMode Placement, IntPtr Taskbar);
 
     public sealed class ShowingEventArgs(SearchWindowPlacementMode placement) : EventArgs
     {
@@ -123,10 +123,17 @@ namespace EverythingToolbar
             _viewModel.OpenSearchInEverything();
         }
 
+        internal IntPtr ShownTaskbar { get; private set; }
+
         internal void Show(ShowOptions options)
         {
+            bool moved = ShownTaskbar != options.Taskbar;
+            ShownTaskbar = options.Taskbar;
             if (Visibility == Visibility.Visible && !_isHiding)
             {
+                if (moved)
+                    Showing?.Invoke(this, new ShowingEventArgs(options.Placement));
+
                 if (options.Activate)
                     ActivateAndBringToFront();
 
@@ -270,6 +277,7 @@ namespace EverythingToolbar
                 DispatcherPriority.ApplicationIdle
             );
 
+            ShownTaskbar = IntPtr.Zero;
             Hidden?.Invoke(this, EventArgs.Empty);
         }
 
@@ -325,7 +333,9 @@ namespace EverythingToolbar
                 | SET_WINDOW_POS_FLAGS.SWP_SHOWWINDOW;
 
             var hwnd = new WindowInteropHelper(this).Handle;
-            var taskbarHwnd = NativeMethods.FindTaskbarHandle();
+            var taskbarHwnd = ShownTaskbar;
+            if (taskbarHwnd == IntPtr.Zero)
+                taskbarHwnd = NativeMethods.FindTaskbarHandle();
 
             PInvoke.SetWindowPos((HWND)hwnd, (HWND)(IntPtr)hwndTopmost, 0, 0, 0, 0, flags);
 

@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using EverythingToolbar.ViewModels;
@@ -63,15 +64,49 @@ namespace EverythingToolbar.Controls
 
         private readonly ToolbarControlViewModel _viewModel = Ioc.Default.GetRequiredService<ToolbarControlViewModel>();
 
-        private Action? _searchBoxFocus;
-        private Func<bool>? _searchBoxIsFocused;
+        private readonly BindingBase _searchTermBinding;
+        private bool _active = true;
+
+        internal TaskbarWindow? TaskbarWindow { get; set; }
+        internal bool IsSearchBoxFocused => SearchBox.IsKeyboardFocusWithin;
+
+        internal void FocusSearchBox() => SearchBox.Focus();
+
+        internal void CaptureFocus() => Keyboard.Focus(KeyboardFocusCapture);
+
+        internal void SetSearchActive(bool active) => SearchButton.SetActive(active);
+
+        internal void SetActiveToolbar(bool active)
+        {
+            if (_active == active)
+                return;
+
+            _active = active;
+            if (active)
+            {
+                SearchBox.SetBinding(SearchBox.SearchTermProperty, _searchTermBinding);
+                _viewModel.SetIconMode(IsIconOnly);
+            }
+            else
+            {
+                SetSearchActive(false);
+                BindingOperations.ClearBinding(SearchBox, SearchBox.SearchTermProperty);
+                // With search-as-you-type off there can also be unsubmitted text.
+                SearchBox.ClearInput();
+            }
+        }
 
         public ToolbarControl()
         {
             InitializeComponent();
-
-            Loaded += OnLoaded;
-            Unloaded += OnUnloaded;
+            _searchTermBinding = BindingOperations.GetBindingBase(SearchBox, SearchBox.SearchTermProperty);
+            SearchBox.PreviewGotKeyboardFocus += (_, _) => TaskbarWindow?.RequestActivation();
+            SearchButton.Click += (_, _) =>
+            {
+                TaskbarWindow?.RequestActivation();
+                _viewModel.ToggleSearchWindow();
+            };
+            Loaded += (_, _) => UpdateLayoutMode();
         }
 
         private static void OnLayoutModeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -96,21 +131,15 @@ namespace EverythingToolbar.Controls
         {
             var grid = (Grid)Content;
             if (IsFixedLayout)
-            {
                 grid.Margin = new Thickness(4, 2, 4, 2);
-                IsIconOnly = false;
-                return;
-            }
+            else
+                grid.ClearValue(MarginProperty);
 
-            grid.ClearValue(MarginProperty);
-
-            if (CollapseOnAutoHide && NativeMethods.IsTaskbarAutoHiding())
-            {
-                IsIconOnly = true;
-                return;
-            }
-
-            IsIconOnly = ActualWidth > 0 && ActualWidth < 70;
+            IsIconOnly =
+                !IsFixedLayout
+                && ((CollapseOnAutoHide && NativeMethods.IsTaskbarAutoHiding()) || ActualWidth is > 0 and < 70);
+            if (_active && IsLoaded)
+                _viewModel.SetIconMode(IsIconOnly);
         }
 
         protected override void OnInitialized(EventArgs e)
@@ -119,36 +148,11 @@ namespace EverythingToolbar.Controls
             UpdateLayoutMode();
         }
 
-        private void OnLoaded(object sender, RoutedEventArgs e)
-        {
-            UpdateLayoutMode();
-
-            _viewModel.Hiding -= OnSearchWindowHiding;
-            _viewModel.Hiding += OnSearchWindowHiding;
-
-            _searchBoxFocus ??= SearchBox.Focus;
-            _searchBoxIsFocused ??= () => SearchBox.IsKeyboardFocusWithin;
-            _viewModel.RegisterSearchBox(_searchBoxIsFocused, _searchBoxFocus);
-        }
-
-        private void OnUnloaded(object sender, RoutedEventArgs e)
-        {
-            _viewModel.Hiding -= OnSearchWindowHiding;
-
-            if (_searchBoxFocus != null)
-                _viewModel.UnregisterSearchBox(_searchBoxFocus);
-        }
-
-        private void OnSearchWindowHiding(object? sender, EventArgs e)
-        {
-            Keyboard.Focus(KeyboardFocusCapture);
-        }
-
         private void OnSearchBoxLostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
         {
             _viewModel.NotifyToolbarFocusChanged(false);
 
-            if (e.NewFocus == null) // New focus outside application
+            if (_active && e.NewFocus == null) // New focus outside application
             {
                 Keyboard.Focus(KeyboardFocusCapture);
             }

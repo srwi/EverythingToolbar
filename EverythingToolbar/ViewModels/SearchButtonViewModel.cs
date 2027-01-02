@@ -13,7 +13,6 @@ namespace EverythingToolbar.ViewModels
         private static readonly ILogger Logger = ToolbarLogger.GetLogger<SearchButtonViewModel>();
 
         private readonly ThemeService _themeService;
-        private readonly SearchWindowController _controller;
         private readonly ISettings _settings;
 
         [ObservableProperty]
@@ -21,33 +20,21 @@ namespace EverythingToolbar.ViewModels
 
         private ImageSource? _iconSource;
 
-        public SearchButtonViewModel(ThemeService themeService, SearchWindowController controller, ISettings settings)
+        public SearchButtonViewModel(ThemeService themeService, ISettings settings)
         {
             _themeService = themeService;
-            _controller = controller;
             _settings = settings;
 
             _settings.PropertyChanged += OnSettingsPropertyChanged;
             _themeService.ThemeChanged += OnThemeChanged;
-            _controller.ActiveChanged += OnActiveChanged;
         }
 
         public ImageSource? IconSource => _iconSource ??= LoadIconSource();
-
-        public void Toggle() => _controller.Toggle();
-
-        public void SetIconMode(bool isIcon) => _controller.SetIconMode(isIcon);
 
         public void Cleanup()
         {
             _settings.PropertyChanged -= OnSettingsPropertyChanged;
             _themeService.ThemeChanged -= OnThemeChanged;
-            _controller.ActiveChanged -= OnActiveChanged;
-        }
-
-        private void OnActiveChanged(object? sender, bool isActive)
-        {
-            IsActive = isActive;
         }
 
         private void OnSettingsPropertyChanged(object? sender, PropertyChangedEventArgs e)

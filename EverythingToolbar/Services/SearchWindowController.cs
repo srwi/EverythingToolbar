@@ -3,6 +3,7 @@ using System.Windows.Interop;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.DependencyInjection;
+using EverythingToolbar.Controls;
 using NLog;
 
 namespace EverythingToolbar.Services
@@ -25,12 +26,13 @@ namespace EverythingToolbar.Services
         private bool _temporaryPopupMode;
         private DateTime _lastHideStart = DateTime.MinValue;
 
-        private Func<bool>? _toolbarBoxIsFocused;
-        private Action? _toolbarBoxFocus;
         private Action? _focusSelectedResult;
 
+        public event Action? ShortcutInvoked;
+        internal ToolbarControl? ActiveToolbar { get; set; }
+        private IntPtr ActiveTaskbar => ActiveToolbar?.TaskbarWindow?.TaskbarHandle ?? IntPtr.Zero;
+
         public event EventHandler? Showing;
-        public event EventHandler? Hiding;
         public event EventHandler? Hidden;
         public event EventHandler<bool>? ActiveChanged;
         public event EventHandler? SearchBoxFocused;
@@ -77,19 +79,26 @@ namespace EverythingToolbar.Services
         public void Dismiss() =>
             RunOnUi(() =>
             {
-                NativeMethods.FocusTaskbarWindow();
+                if (Window.ShownTaskbar != IntPtr.Zero)
+                    NativeMethods.ForciblySetForegroundWindow(Window.ShownTaskbar);
+                else
+                    NativeMethods.FocusTaskbarWindow();
                 HideInternal();
             });
 
         public void ToggleSearchUi() =>
             RunOnUi(() =>
             {
-                if (IsIconMode)
+                if (!_temporaryPopupMode)
+                    ShortcutInvoked?.Invoke();
+                if (_temporaryPopupMode && _state == WindowState.Visible)
+                    HideInternal();
+                else if (IsIconMode)
                     ToggleInternal(ShortcutPlacement);
-                else if (_toolbarBoxIsFocused?.Invoke() == true)
+                else if (ActiveToolbar?.IsSearchBoxFocused == true)
                     HideInternal();
                 else
-                    _toolbarBoxFocus?.Invoke();
+                    ActiveToolbar?.FocusSearchBox();
             });
 
         public void TogglePopupAtCursor() =>
@@ -116,7 +125,7 @@ namespace EverythingToolbar.Services
                 if (IsIconMode)
                     Window.FocusSearchBox();
                 else
-                    _toolbarBoxFocus?.Invoke();
+                    ActiveToolbar?.FocusSearchBox();
             });
 
         public void FocusSelectedResult() => RunOnUi(() => _focusSelectedResult?.Invoke());
@@ -145,7 +154,7 @@ namespace EverythingToolbar.Services
                         // null while a window is losing activation.
                         var foregroundHandle = NativeMethods.GetForegroundWindow();
                         var foreground = foregroundHandle == IntPtr.Zero ? null : HwndSource.FromHwnd(foregroundHandle);
-                        if (_toolbarBoxIsFocused?.Invoke() == true || foreground?.Dispatcher == Window.Dispatcher)
+                        if (ActiveToolbar?.IsSearchBoxFocused == true || foreground?.Dispatcher == Window.Dispatcher)
                             return;
 
                         HideInternal();
@@ -155,24 +164,6 @@ namespace EverythingToolbar.Services
             });
 
         public void NotifySearchBoxFocused() => SearchBoxFocused?.Invoke(this, EventArgs.Empty);
-
-        public void RegisterToolbarSearchBox(Func<bool> isFocused, Action focus)
-        {
-            if (_toolbarBoxFocus != null)
-                Logger.Warn("A toolbar search box is already registered; overwriting.");
-
-            _toolbarBoxIsFocused = isFocused;
-            _toolbarBoxFocus = focus;
-        }
-
-        public void UnregisterToolbarSearchBox(Action focus)
-        {
-            if (!ReferenceEquals(_toolbarBoxFocus, focus))
-                return;
-
-            _toolbarBoxIsFocused = null;
-            _toolbarBoxFocus = null;
-        }
 
         public void RegisterResultsList(Action focusSelected)
         {
@@ -190,7 +181,11 @@ namespace EverythingToolbar.Services
 
         private void ShowInternal(SearchWindowPlacementMode placement)
         {
-            Window.Show(new ShowOptions(IsIconMode, placement));
+            if (placement != SearchWindowPlacementMode.CursorMonitor)
+                SetTemporaryPopupMode(false);
+
+            var taskbar = placement == SearchWindowPlacementMode.CursorMonitor ? IntPtr.Zero : ActiveTaskbar;
+            Window.Show(new ShowOptions(IsIconMode, placement, taskbar));
             _state = WindowState.Visible;
         }
 
@@ -210,12 +205,12 @@ namespace EverythingToolbar.Services
             _state = WindowState.HidingAnimation;
             _lastHideStart = DateTime.Now;
             Window.HideAnimated();
-            Hiding?.Invoke(this, EventArgs.Empty);
+            ActiveToolbar?.CaptureFocus();
         }
 
         private void ToggleInternal(SearchWindowPlacementMode placement)
         {
-            if (_state == WindowState.Hidden)
+            if (_state == WindowState.Hidden || Window.ShownTaskbar != ActiveTaskbar)
                 ShowInternal(placement);
             else
                 HideInternal();
@@ -232,6 +227,7 @@ namespace EverythingToolbar.Services
 
         private void OnWindowActivated(object? sender, EventArgs e)
         {
+            ActiveToolbar?.SetSearchActive(true);
             ActiveChanged?.Invoke(this, true);
 
             if (IsIconMode)
@@ -240,6 +236,7 @@ namespace EverythingToolbar.Services
 
         private void OnWindowDeactivated(object? sender, EventArgs e)
         {
+            ActiveToolbar?.SetSearchActive(false);
             ActiveChanged?.Invoke(this, false);
         }
 

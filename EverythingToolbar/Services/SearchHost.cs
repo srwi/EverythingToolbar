@@ -1,6 +1,6 @@
-using System.Windows;
 using System.Windows.Threading;
 using EverythingToolbar.Behaviors;
+using EverythingToolbar.Controls;
 using Microsoft.Xaml.Behaviors;
 
 namespace EverythingToolbar.Services
@@ -34,12 +34,13 @@ namespace EverythingToolbar.Services
             _windowsPolicy = windowsPolicy;
         }
 
-        public void Attach(FrameworkElement? placementTarget, bool iconMode)
+        public void Attach(ToolbarControl? placementTarget, bool iconMode)
         {
             if (_placement != null)
                 Detach();
 
-            _controller.SetIconMode(iconMode);
+            _controller.ActiveToolbar = placementTarget;
+            _controller.SetIconMode(placementTarget?.IsIconOnly ?? iconMode);
             _shortcutListener.Initialize(_controller.ToggleSearchUi);
             _startMenuInterceptor.Initialize(placementTarget != null ? ShowSearchUiAtToolbar : ShowSearchUiStandalone);
 
@@ -64,10 +65,23 @@ namespace EverythingToolbar.Services
             _controller.FocusSearchBox();
         }
 
-        public void SetPlacementTarget(FrameworkElement? target)
+        public TaskbarWindow? ActiveTaskbarWindow => _controller.ActiveToolbar?.TaskbarWindow;
+
+        public void SetTaskbarWindow(TaskbarWindow? window)
         {
+            var toolbar = window?.ToolbarControl;
+            if (_controller.ActiveToolbar != toolbar)
+            {
+                _controller.ActiveToolbar?.SetActiveToolbar(false);
+                _controller.ActiveToolbar = toolbar;
+                toolbar?.SetActiveToolbar(true);
+                toolbar?.SetSearchActive(_searchWindow.IsActive);
+            }
+
             if (_placement != null)
-                _placement.PlacementTarget = target;
+                _placement.PlacementTarget = toolbar;
+            if (toolbar == null)
+                _controller.SetIconMode(true);
         }
 
         public void Detach()
@@ -79,6 +93,7 @@ namespace EverythingToolbar.Services
             _startMenuInterceptor.Disable();
 
             _controller.Hide();
+            _controller.ActiveToolbar = null;
 
             if (_placement != null)
             {

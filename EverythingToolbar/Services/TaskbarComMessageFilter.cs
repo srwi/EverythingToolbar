@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
@@ -9,20 +10,26 @@ namespace EverythingToolbar
 {
     // COM waits can discard input from the queue shared with Explorer.
     [ComVisible(true)]
-    internal sealed class TaskbarComMessageFilter : IOleMessageFilter, IDisposable
+    internal sealed class TaskbarComMessageFilter : IOleMessageFilter
     {
-        private readonly IntPtr _window;
+        [ThreadStatic]
+        private static TaskbarComMessageFilter? Current;
+
+        private readonly HashSet<IntPtr> _windows = [];
         private readonly Dispatcher _dispatcher;
         private IOleMessageFilter? _previous;
-        private bool _registered;
-        private bool _stopping;
 
-        internal TaskbarComMessageFilter(IntPtr window)
+        // OLE registers one filter per thread. Taskbars can disappear in any order.
+        internal static void Register(IntPtr window)
         {
-            _window = window;
+            Current ??= new TaskbarComMessageFilter();
+            Current._windows.Add(window);
+        }
+
+        private TaskbarComMessageFilter()
+        {
             _dispatcher = Dispatcher.CurrentDispatcher;
             CheckRegistration(CoRegisterMessageFilter(this, out _previous));
-            _registered = true;
         }
 
         public int HandleInComingCall(int callType, IntPtr caller, int ticks, IntPtr interfaceInfo) =>
@@ -31,13 +38,15 @@ namespace EverythingToolbar
         public int RetryRejectedCall(IntPtr callee, int ticks, int rejectType) =>
             _previous?.RetryRejectedCall(callee, ticks, rejectType) ?? -1;
 
-        private bool CanPump => _registered && !_stopping && !_dispatcher.HasShutdownStarted && GetFocus() == _window;
+        private bool CanPump(IntPtr window) =>
+            !_dispatcher.HasShutdownStarted && _windows.Contains(window) && GetFocus() == window;
 
         public int MessagePending(IntPtr callee, int ticks, int pendingType)
         {
             try
             {
-                while (CanPump && PeekMessage(out var message, _window, 0x100, 0x109, 1))
+                var window = GetFocus();
+                while (CanPump(window) && PeekMessage(out var message, window, 0x100, 0x109, 1))
                 {
                     // PeekMessage returns WM_QUIT even with a keyboard-only range.
                     if (message.message == 0x12)
@@ -45,12 +54,12 @@ namespace EverythingToolbar
                         PostQuitMessage(message.wParam.ToInt32());
                         break;
                     }
-                    if (!IsWindow(_window) || _dispatcher.HasShutdownStarted)
+                    if (!IsWindow(window) || _dispatcher.HasShutdownStarted)
                         break;
                     // Finish the retrieved message if focus moved; reposting would reorder input.
                     if (!ComponentDispatcher.RaiseThreadMessage(ref message))
                     {
-                        if (!IsWindow(_window) || _dispatcher.HasShutdownStarted)
+                        if (!IsWindow(window) || _dispatcher.HasShutdownStarted)
                             break;
                         TranslateMessage(ref message);
                         DispatchMessage(ref message);
@@ -75,14 +84,13 @@ namespace EverythingToolbar
                 throw new COMException("Could not change the thread's OLE message filter.", result);
         }
 
-        public void Dispose()
+        internal static void Unregister(IntPtr window)
         {
-            _dispatcher.VerifyAccess();
-            _stopping = true;
-            if (!_registered)
+            if (Current is not { } filter || !filter._windows.Remove(window) || filter._windows.Count != 0)
                 return;
-            CheckRegistration(CoRegisterMessageFilter(_previous, out _));
-            _registered = false;
+
+            CheckRegistration(CoRegisterMessageFilter(filter._previous, out _));
+            Current = null;
         }
 
         [DllImport("ole32.dll")]

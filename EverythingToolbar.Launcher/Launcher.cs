@@ -193,10 +193,12 @@ namespace EverythingToolbar.Launcher
 
             private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
             {
-                if (_taskbarCreatedMsg != 0 && msg == _taskbarCreatedMsg)
+                if (
+                    (_taskbarCreatedMsg != 0 && msg == _taskbarCreatedMsg)
+                    || (uint)msg is PInvoke.WM_DISPLAYCHANGE or PInvoke.WM_SETTINGCHANGE
+                )
                 {
-                    // Explorer restarted; TaskbarCreated signals it's ready again.
-                    _taskbarWindowHost.HandleExplorerRestart();
+                    _taskbarWindowHost.ScheduleRefresh();
                 }
 
                 return IntPtr.Zero;

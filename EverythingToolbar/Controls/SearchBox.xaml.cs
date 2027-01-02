@@ -133,7 +133,11 @@ namespace EverythingToolbar.Controls
 
             InputMethod.SetPreferredImeState(this, InputMethodState.DoNotCare);
 
-            _viewModel.Settings.PropertyChanged += OnSettingsChanged;
+            PropertyChangedEventManager.AddHandler(
+                _viewModel.Settings,
+                OnSettingsChanged,
+                nameof(ISettings.IsShowQuickToggles)
+            );
         }
 
         private void OnTextChanged(object sender, TextChangedEventArgs e)
@@ -209,6 +213,8 @@ namespace EverythingToolbar.Controls
             QuickToggleButtons.Visibility =
                 _viewModel.Settings.IsShowQuickToggles && ActualWidth > 200 ? Visibility.Visible : Visibility.Collapsed;
         }
+
+        internal void ClearInput() => TextBox.Clear();
 
         public new void Focus()
         {

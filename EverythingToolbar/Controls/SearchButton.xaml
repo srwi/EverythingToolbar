@@ -11,8 +11,6 @@
   d:DesignHeight="40"
   d:DesignWidth="40"
   Background="Transparent"
-  Click="OnClick"
-  IsVisibleChanged="OnIsVisibleChanged"
   Style="{DynamicResource SearchButtonStyle}"
   ToolTip="{x:Static properties:Resources.TextBoxWatermark}"
   mc:Ignorable="d">

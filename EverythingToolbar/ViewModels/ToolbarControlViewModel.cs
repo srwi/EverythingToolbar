@@ -1,4 +1,3 @@
-using System;
 using CommunityToolkit.Mvvm.Messaging;
 
 namespace EverythingToolbar.ViewModels
@@ -12,17 +11,9 @@ namespace EverythingToolbar.ViewModels
             _controller = controller;
         }
 
-        // Forwarded so the control depends only on this view-model, not on SearchWindowController directly.
-        public event EventHandler Hiding
-        {
-            add => _controller.Hiding += value;
-            remove => _controller.Hiding -= value;
-        }
+        public void SetIconMode(bool iconOnly) => _controller.SetIconMode(iconOnly);
 
-        public void RegisterSearchBox(Func<bool> isFocused, Action focus) =>
-            _controller.RegisterToolbarSearchBox(isFocused, focus);
-
-        public void UnregisterSearchBox(Action focus) => _controller.UnregisterToolbarSearchBox(focus);
+        public void ToggleSearchWindow() => _controller.Toggle();
 
         public void ShowSearchWindow() => _controller.Show();
 

@@ -25,29 +25,9 @@ namespace EverythingToolbar.Controls
         {
             InitializeComponent();
             DataContext = _viewModel;
-
-            Loaded += OnLoaded;
-            Unloaded += OnUnloaded;
+            Unloaded += (_, _) => _viewModel.Cleanup();
         }
 
-        private void OnLoaded(object sender, RoutedEventArgs e)
-        {
-            _viewModel.SetIconMode(IsVisible);
-        }
-
-        private void OnUnloaded(object sender, RoutedEventArgs e)
-        {
-            _viewModel.Cleanup();
-        }
-
-        private void OnClick(object? sender, RoutedEventArgs e)
-        {
-            _viewModel.Toggle();
-        }
-
-        private void OnIsVisibleChanged(object? sender, DependencyPropertyChangedEventArgs e)
-        {
-            _viewModel.SetIconMode((bool)e.NewValue);
-        }
+        internal void SetActive(bool active) => _viewModel.IsActive = active;
     }
 }

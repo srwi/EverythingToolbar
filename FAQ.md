@@ -24,7 +24,7 @@ EverythingToolbar originally started as a search bar that could be fully integra
 #### Launcher
 The launcher runs EverythingToolbar as a regular background application instead of a shell extension. It offers two ways to reach the search from the taskbar, selectable in the setup assistant or later under `Settings → Taskbar integration`:
 
-- **Taskbar search box**: places an actual search box on the unmodified Windows 11 taskbar, similar to the deskband. This mode is not designed to be used with StartAllBack or ExplorerPatcher. If you use those, choose the deskband instead.
+- **Taskbar search box**: places a search box on each Windows 11 taskbar. This mode is not designed to be used with StartAllBack or ExplorerPatcher. If you use those, choose the deskband instead.
 - **Taskbar icon**: pins EverythingToolbar as a regular application icon that opens the search window when clicked. This works with any kind of taskbar, including StartAllBack and ExplorerPatcher.
 
 <img src="https://raw.githubusercontent.com/srwi/EverythingToolbar/develop/.github/images/taskbar_modes.png" alt="Taskbar search box and search icon" width="80%">
